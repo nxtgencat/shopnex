@@ -12,8 +12,8 @@
 //     took invites a second one, and the buyer is repaid twice.
 import type { RefundSessionRequest, ShopContext } from '@shopnex/app'
 import { decimalFor, formatMoney, toMinor } from './amount'
-import { CashfreeError, friendlyError, type CashfreeClient, type RefundEntity } from './client'
-import { idempotencyKey, refundIdFor, refundIdForOrder } from './identity'
+import { CashfreeError, friendlyError, type CashfreeClient, type PaymentEntity, type RefundEntity } from './client'
+import { cashfreeOrderId, idempotencyKey, refundIdFor, refundIdForOrder } from './identity'
 import { log } from './log'
 import { rememberRefundSession } from './state'
 
@@ -37,21 +37,31 @@ const isFailure = (status: string) => status === 'CANCELLED' || status === 'REJE
  * Collected is `payment_amount`, never `order_amount`: an offer can make the buyer pay less than the order, and the
  * order amount is the one figure the cap must not trust. PENDING and ONHOLD count as refunded, because the money
  * is already promised and refunding it again would exceed what was taken.
+ *
+ * A payment or refund in a different currency from the refund is skipped and logged: converting it with the refund's
+ * currency would scale it by the wrong exponent, and guessing is worse than not counting it.
  */
-export function capacityOf(
-  payments: { payment_status: string; payment_amount: number }[],
-  refunds: RefundEntity[],
-  currency: string,
-): number {
+export function capacityOf(payments: PaymentEntity[], refunds: RefundEntity[], currency: string): number {
+  const wanted = currency.toUpperCase()
   let collected = 0
   for (const payment of payments) {
     if (payment.payment_status !== 'SUCCESS') continue
-    collected += toMinor(payment.payment_amount, currency)
+    const paid = payment.payment_currency?.toUpperCase()
+    if (paid && paid !== wanted) {
+      log.warn({ paid, wanted }, 'a payment in another currency is not counted toward a refund')
+      continue
+    }
+    collected += toMinor(payment.payment_amount, wanted)
   }
   let refunded = 0
   for (const refund of refunds) {
     if (isFailure(refund.refund_status)) continue
-    refunded += toMinor(refund.refund_amount, currency)
+    const inCurrency = refund.refund_currency?.toUpperCase()
+    if (inCurrency && inCurrency !== wanted) {
+      log.warn({ inCurrency, wanted }, 'a refund in another currency is not counted toward the cap')
+      continue
+    }
+    refunded += toMinor(refund.refund_amount, wanted)
   }
   return Math.max(0, collected - refunded)
 }
@@ -84,13 +94,24 @@ export async function refund(deps: RefundDeps, shop: ShopContext, request: Refun
       return
     }
 
-    // What each provider order can still give back, read from Cashfree rather than from anything we stored
-    const readings = await Promise.all(
-      candidates.map(async (orderId) => {
-        const [payments, refunds] = await Promise.all([client.listPayments(orderId), client.listRefunds(orderId)])
-        return { orderId, payments, refunds, capacity: capacityOf(payments, refunds, currency) }
-      }),
-    )
+    // What each provider order can still give back, read from Cashfree rather than from anything we stored.
+    //
+    // A read that fails is not a refund that failed: it says nothing about whether the money went back. Rejecting on
+    // it tells staff the refund failed when it may be fine, and invites a second one, so the session is left pending
+    // and the re-check tries the read again. Nothing is issued until the capacity is known.
+    let readings: Reading[]
+    try {
+      readings = await Promise.all(
+        candidates.map(async (orderId) => {
+          const [payments, refunds] = await Promise.all([client.listPayments(orderId), client.listRefunds(orderId)])
+          return { orderId, payments, refunds, capacity: capacityOf(payments, refunds, currency) }
+        }),
+      )
+    } catch (error) {
+      log.warn({ err: error, refundId: request.id }, 'could not read Cashfree to work out what a refund may take')
+      await retryLater(deps, shop, request, client, [], 0)
+      return
+    }
 
     const available = readings.reduce((sum, reading) => sum + reading.capacity, 0)
     if (available < request.amount.cents) {
@@ -117,14 +138,16 @@ export async function refund(deps: RefundDeps, shop: ShopContext, request: Refun
       readings.map((reading) => reading.capacity),
     )
     const issued: Issued[] = []
+    // The plain, invertible session id goes to ONE stable provider order: the one ShopNex's own payment session names.
+    // Not "whichever comes first in this allocation", because that changes when the candidate set changes (an evicted
+    // index entry, an earlier refund turning terminal), and then a different order inherits the plain id while the
+    // order that had it can be refunded a second time.
+    const primary = primaryOrderFor(request, readings)
     for (const [index, reading] of readings.entries()) {
       const slice = slices[index]!
       if (slice <= 0) continue
-      // The first provider order keeps the plain session id, which the refund webhook can invert with no lookup.
-      // Further orders get an id derived from the *order*, not from its position: if the candidate set changes between
-      // two attempts on the same refund (an evicted index entry, an earlier refund turning terminal), a positional id
-      // would name a different refund for the same order and Cashfree would create a second one.
-      const refundId = issued.length === 0 ? refundIdFor(request.id) : refundIdForOrder(request.id, reading.orderId)
+      const refundId =
+        reading.orderId === primary ? refundIdFor(request.id) : refundIdForOrder(request.id, reading.orderId)
       if (refundId !== refundIdFor(request.id)) await rememberRefundSession(shop, refundId, request.id)
       const result = await issue(client, reading.orderId, refundId, slice, currency, request)
       if (result) issued.push({ orderId: reading.orderId, refund: result })
@@ -144,6 +167,14 @@ export async function refund(deps: RefundDeps, shop: ShopContext, request: Refun
 }
 
 type Issued = { orderId: string; refund: RefundEntity }
+
+/** One provider order's payment and refund lists, and what they leave refundable */
+type Reading = {
+  orderId: string
+  payments: PaymentEntity[]
+  refunds: RefundEntity[]
+  capacity: number
+}
 
 /**
  * One provider refund. A duplicate id means an earlier attempt already made it, so that refund is fetched rather
@@ -244,13 +275,33 @@ async function report(
 
   // Still PENDING, PENDING_APPROVAL or ONHOLD: the webhook will usually beat this, and the re-check covers the
   // statuses Cashfree never sends a webhook for (ONHOLD, REJECTED).
+  await retryLater(deps, shop, request, client, issued, attempt)
+}
+
+/**
+ * Try again later, with nothing decided. Used both for a refund still moving and for a read that failed before
+ * anything was issued: neither is an outcome, and the schedule is the same.
+ */
+async function retryLater(
+  deps: RefundDeps,
+  shop: ShopContext,
+  request: RefundSessionRequest,
+  client: CashfreeClient,
+  issued: Issued[],
+  attempt: number,
+): Promise<void> {
   const delay = RECHECK_MS[attempt]
   if (delay === undefined) {
-    log.warn({ refundId: request.id, statuses }, 'a refund is still pending after the last re-check')
+    log.warn({ refundId: request.id, issued: issued.length }, 'a refund is still unresolved after the last re-check')
     return
   }
   deps.schedule(delay, async () => {
     try {
+      // Nothing was issued: the whole refund is retried, which starts by reading Cashfree again.
+      if (issued.length === 0) {
+        await refund(deps, shop, request)
+        return
+      }
       const refreshed: Issued[] = []
       for (const entry of issued) {
         const refund = await find(client, entry.orderId, entry.refund.refund_id)
@@ -262,6 +313,19 @@ async function report(
       log.error({ err: error, refundId: request.id }, 'the refund re-check failed')
     }
   })
+}
+
+/**
+ * Which provider order gets the plain, invertible refund id.
+ *
+ * ShopNex names the payment session being refunded, and that session's provider order is derived from it — a value
+ * that does not change between attempts on the same refund. When that order is not among the candidates (an older
+ * attempt, an evicted index entry), none of them gets the plain id and every one is hashed, which is stable too.
+ */
+function primaryOrderFor(request: RefundSessionRequest, readings: { orderId: string }[]): string | null {
+  const named = request.payment.sessionId ? cashfreeOrderId(request.payment.sessionId) : null
+  if (!named) return null
+  return readings.some((reading) => reading.orderId === named) ? named : null
 }
 
 async function reject(shop: ShopContext, request: RefundSessionRequest, reason: string) {

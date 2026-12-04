@@ -59,9 +59,9 @@ beforeEach(() => {
   outcomes = []
   created = []
   scheduled = []
-  payments = { snxorder1: [paid(41)] }
-  refunds = { snxorder1: [] }
-  orderIds = ['snxorder1']
+  payments = { snxf937cc4db54940c289ffaa2929067878: [paid(41)] }
+  refunds = { snxf937cc4db54940c289ffaa2929067878: [] }
+  orderIds = ['snxf937cc4db54940c289ffaa2929067878']
   createError = null
   createReply = null
   conflictOnCreate = false
@@ -165,6 +165,19 @@ test('a currency with three decimals is capped in its own units', () => {
   assert.equal(capacityOf([bhd(1.235)], [bhdRefund(0.235)], 'BHD'), 1000)
 })
 
+test('a payment in another currency is not counted, rather than scaled by the wrong exponent', () => {
+  // Converting a USD payment with BHD's three decimals would overstate it by a factor of ten
+  const usd: PaymentEntity = { ...paid(10), payment_currency: 'USD' }
+  const bhd: PaymentEntity = { ...paid(1), payment_currency: 'BHD' }
+  assert.equal(capacityOf([usd, bhd], [], 'BHD'), 1000, 'only the BHD payment counts')
+})
+
+test('a refund in another currency is not counted against the cap', () => {
+  const bhdRefund: RefundEntity = { ...refunded(0.5), refund_currency: 'BHD' }
+  const usdRefund: RefundEntity = { ...refunded(5), refund_currency: 'USD' }
+  assert.equal(capacityOf([{ ...paid(2), payment_currency: 'BHD' }], [bhdRefund, usdRefund], 'BHD'), 1500)
+})
+
 // --- allocation ---
 
 test('a full refund of one order takes the same amount from it', () => {
@@ -196,8 +209,8 @@ test('the refund id is the session id in Cashfree’s alphabet', async () => {
 })
 
 test('a refund larger than what was collected is refused with the figures, and nothing is sent', async () => {
-  payments.snxorder1 = [paid(41)]
-  refunds.snxorder1 = [refunded(10)]
+  payments.snxf937cc4db54940c289ffaa2929067878 = [paid(41)]
+  refunds.snxf937cc4db54940c289ffaa2929067878 = [refunded(10)]
   // ₹31 is left; ask for the whole ₹41 again
   await refund(deps(), shop, request({ amount: { cents: 4100, currency: 'INR' } }))
   assert.equal(created.length, 0, 'nothing was sent to Cashfree')
@@ -220,10 +233,34 @@ test('an order paid twice is refunded across both provider orders', async () => 
       ['snxsecond', '25.00'],
     ],
   )
-  assert.equal(created[0]!.body.refund_id, refundIdFor(REFUND_SESSION))
+  // Neither order is the one ShopNex's payment session names, so neither gets the plain invertible id: both are
+  // hashed from their own order id, which is what keeps them stable if the allocation order changes.
+  assert.equal(created[0]!.body.refund_id, refundIdForOrder(REFUND_SESSION, 'snxfirst'))
   assert.equal(created[1]!.body.refund_id, refundIdForOrder(REFUND_SESSION, 'snxsecond'))
   assert.equal(outcomes.length, 1)
   assert.match(outcomes[0]!, /^resolve:/)
+})
+
+test('the order ShopNex’s session names gets the plain invertible refund id', async () => {
+  // The stable choice, not "whichever comes first": this id is read back by the refund webhook with no lookup.
+  // Both orders must be spent from, so the requested amount exceeds the first one's capacity.
+  orderIds = ['snxfirst', 'snxf937cc4db54940c289ffaa2929067878']
+  payments = { snxfirst: [paid(10)], snxf937cc4db54940c289ffaa2929067878: [paid(25)] }
+  refunds = { snxfirst: [], snxf937cc4db54940c289ffaa2929067878: [] }
+  await refund(deps(), shop, request({ amount: { cents: 3500, currency: 'INR' } }))
+  const byOrder = Object.fromEntries(created.map((c) => [c.orderId, c.body.refund_id]))
+  assert.equal(byOrder['snxf937cc4db54940c289ffaa2929067878'], refundIdFor(REFUND_SESSION))
+  assert.equal(byOrder['snxfirst'], refundIdForOrder(REFUND_SESSION, 'snxfirst'))
+})
+
+test('the plain id follows the named order even when it is allocated second', async () => {
+  // Position must not decide it: swap which order has capacity to spend, and the same order still gets the plain id.
+  orderIds = ['snxfirst', 'snxf937cc4db54940c289ffaa2929067878']
+  payments = { snxfirst: [paid(30)], snxf937cc4db54940c289ffaa2929067878: [paid(5)] }
+  refunds = { snxfirst: [], snxf937cc4db54940c289ffaa2929067878: [] }
+  await refund(deps(), shop, request({ amount: { cents: 3500, currency: 'INR' } }))
+  const byOrder = Object.fromEntries(created.map((c) => [c.orderId, c.body.refund_id]))
+  assert.equal(byOrder['snxf937cc4db54940c289ffaa2929067878'], refundIdFor(REFUND_SESSION))
 })
 
 test('a refund that fits in the first order does not touch the second', async () => {
@@ -270,7 +307,7 @@ test('PENDING leaves the session pending and the injected scheduler re-checks it
   assert.equal(scheduled.length, 1)
   assert.equal(scheduled[0]!.delay, 60_000)
 
-  refunds.snxorder1 = [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION))]
+  refunds.snxf937cc4db54940c289ffaa2929067878 = [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION))]
   await scheduled[0]!.run()
   // The re-check reads the refund from Cashfree, so the external id is the one Cashfree reports for it
   assert.deepEqual(outcomes, [`resolve:${REFUND_SESSION}:11325632`])
@@ -280,7 +317,7 @@ test('PENDING then CANCELLED rejects the session', async () => {
   createReply = { ...refunded(41, 'PENDING'), refund_id: refundIdFor(REFUND_SESSION) }
   await refund(deps(), shop, request())
   assert.deepEqual(outcomes, [])
-  refunds.snxorder1 = [refunded(41, 'CANCELLED', refundIdFor(REFUND_SESSION))]
+  refunds.snxf937cc4db54940c289ffaa2929067878 = [refunded(41, 'CANCELLED', refundIdFor(REFUND_SESSION))]
   await scheduled[0]!.run()
   assert.equal(outcomes.length, 1)
   assert.match(outcomes[0]!, /^reject:/)
@@ -291,7 +328,7 @@ test('ONHOLD is re-checked, because Cashfree never sends a webhook for it', asyn
   createReply = { ...refunded(41, 'ONHOLD'), refund_id: refundIdFor(REFUND_SESSION) }
   await refund(deps(), shop, request())
   assert.deepEqual(outcomes, [])
-  refunds.snxorder1 = [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION))]
+  refunds.snxf937cc4db54940c289ffaa2929067878 = [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION))]
   await scheduled[0]!.run()
   assert.match(outcomes[0]!, /^resolve:/)
 })
@@ -324,19 +361,43 @@ test('a timeout whose refund does exist is reported by its status, not as a fail
 
 test('a timeout whose refund does not exist rejects the session', async () => {
   createError = new CashfreeError(0, 'network_error', 'api_connection_error', 'timeout')
-  refunds.snxorder1 = []
+  refunds.snxf937cc4db54940c289ffaa2929067878 = []
   await refund(deps(), shop, request())
   assert.equal(outcomes.length, 1)
   assert.match(outcomes[0]!, /^reject:/)
   assert.match(outcomes[0]!, /could not be reached/)
 })
 
-test('a refund Cashfree refuses outright rejects with a sentence, not its raw description', async () => {
+test('a refund rejected by Cashfree rejects with a sentence, not its raw description', async () => {
   createError = new CashfreeError(400, 'refund_amount_invalid', 'invalid_request_error', 'INTERNAL SQL DETAIL')
   await refund(deps(), shop, request())
   assert.equal(outcomes.length, 1)
   assert.match(outcomes[0]!, /^reject:/)
   assert.doesNotMatch(outcomes[0]!, /SQL/)
+})
+
+test('a refund that cannot read Cashfree is not reported as failed', async () => {
+  // Cashfree being unreadable says nothing about whether a refund happened. Telling staff it failed invites a
+  // second refund, and the buyer is repaid twice. The session stays pending and the re-check tries again.
+  const unreadable = deps({
+    async clientFor() {
+      return {
+        async listPayments() {
+          throw new CashfreeError(0, 'network_error', 'api_connection_error', 'timeout')
+        },
+        async listRefunds() {
+          throw new CashfreeError(0, 'network_error', 'api_connection_error', 'timeout')
+        },
+        async createRefund() {
+          throw new Error('should not be reached: nothing is issued without knowing the capacity')
+        },
+      } as never
+    },
+  })
+  await refund(unreadable, shop, request())
+  assert.deepEqual(outcomes, [], 'no outcome is claimed while Cashfree could not be read')
+  assert.equal(created.length, 0, 'no refund is issued on an unread capacity')
+  assert.equal(scheduled.length, 1, 'it is re-checked instead of being called a failure')
 })
 
 test('a null payment.sessionId still refunds from the index rather than deriving an empty order id', async () => {
