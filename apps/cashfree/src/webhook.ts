@@ -17,9 +17,7 @@ export type WebhookDeps = {
   forShop(instance: string, shopId: string): Promise<ShopContext>
   secretFor(shop: ShopContext): Promise<string | null>
   clientFor(shop: ShopContext): Promise<CashfreeClient>
-  /** The key that proves a `?t=` token came from this app */
-  tokenKey: string
-  /** Reads and verifies the shop token; injected so the test can exercise a forged one */
+  /** Reads and verifies the shop token; injected so a test can exercise a forged one */
   readToken(token: string): { instance: string; shopId: string } | null
 }
 

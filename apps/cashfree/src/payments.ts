@@ -7,7 +7,7 @@ import type { PaymentSessionRequest, RefundSessionRequest, ShopContext } from '@
 import { friendlyError, type CashfreeClient } from './client'
 import { log } from './log'
 import { createOrderFor, terminateReplaced } from './orders'
-import type { PayPayload } from './pay-token'
+import type { PayPayload } from './tokens'
 import { rememberOrder } from './state'
 
 export type PaymentDeps = {
@@ -60,6 +60,7 @@ export function paymentRoutes(deps: PaymentDeps) {
         orderNumber: request.orderNumber,
         amountCents: request.amount.cents,
         currency: request.amount.currency,
+        returnUrl: request.returnUrl,
         expiresAt: request.expiresAt,
       }
       log.info({ sessionId: request.id, orderId: order.order_id, ms: Date.now() - started }, 'payment session started')

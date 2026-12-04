@@ -3,7 +3,7 @@
 //
 // It decides nothing: it shows the order and the amount, opens Cashfree, and hands the buyer back to ShopNex. The
 // confirmation page polls the payment status, and the webhook is what settles the order.
-import type { PayPayload } from './pay-token'
+import type { PayPayload } from './tokens'
 import { formatMoney } from './amount'
 
 export type PayPageProps = {

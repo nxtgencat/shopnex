@@ -167,7 +167,6 @@ function deps(patch: Partial<WebhookDeps> = {}): WebhookDeps {
     async clientFor() {
       return client as never
     },
-    tokenKey: 'key',
     readToken(token) {
       if (token !== TOKEN) return null
       return { instance: INSTANCE, shopId: SHOP }

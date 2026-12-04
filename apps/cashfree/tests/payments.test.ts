@@ -6,12 +6,12 @@ import { HTTPException } from 'hono/http-exception'
 import type { PaymentSessionRequest, RefundSessionRequest, ShopContext } from '@shopnex/app'
 import { CashfreeError } from '../src/client'
 import { paymentRoutes, type PaymentDeps } from '../src/payments'
-import { payTokenKey, readPayToken, sealPayToken } from '../src/pay-token'
+import { purposeKey, readPayToken, sealPayToken } from '../src/tokens'
 
 const SESSION_ID = 'f937cc4d-b549-40c2-89ff-aa2929067878'
 const ORDER_ID = 'snxf937cc4db54940c289ffaa2929067878'
 const APP_URL = 'https://cashfree.shop.example'
-const KEY = payTokenKey('snxk_test_key').toString('hex')
+const KEY = purposeKey('snxk_test_key', 'pay')
 
 let created: Record<string, unknown>[]
 let terminate: string[]
