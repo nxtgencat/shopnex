@@ -94,9 +94,8 @@ export async function createOrderFor(client: CashfreeClient, input: CreateOrderI
     order_currency: session.amount.currency.toUpperCase(),
     customer_details: {
       customer_id: customerIdFor(session),
-      // Cashfree requires a 10-digit phone. A `+`-prefixed number overrides that, so an international one is
-      // passed through as given; anything else is omitted rather than sliced into a stranger's number.
-      ...(phoneFor(session.customer.phone) ? { customer_phone: phoneFor(session.customer.phone) } : {}),
+      // Cashfree requires a phone, so this is never omitted: see phoneFor for what a real one looks like
+      customer_phone: phoneFor(session.customer.phone),
       ...(session.customer.email ? { customer_email: session.customer.email.slice(0, 100) } : {}),
       ...(session.customer.name ? { customer_name: session.customer.name.slice(0, 100) } : {}),
     },
@@ -154,17 +153,27 @@ function customerIdFor(session: PaymentSessionRequest): string {
 }
 
 /**
- * The phone to send, or null. Cashfree takes exactly ten digits, or an international number written with a leading
- * `+`. A number that is neither is left out: slicing a US or UK number to its last ten digits invents an Indian
- * phone number and sends it to the provider as the buyer's contact.
+ * The phone to send. Cashfree **requires** `customer_phone` — an order without one is rejected outright
+ * (`customer_details.customer_phone_missing`), so there is no "leave it out" path. A real number is passed as given:
+ * ten digits, or an international one written with a leading `+`, which Cashfree accepts. Anything else becomes a
+ * declared placeholder rather than a sliced number: taking the last ten digits of a US or UK number invents an
+ * unrelated Indian phone number and sends it as the buyer's contact.
+ *
+ * `PLACEHOLDER_PHONE` is deliberately a number Cashfree accepts as valid and that no real buyer has.
  */
-export function phoneFor(phone: string | null | undefined): string | null {
+export const PLACEHOLDER_PHONE = '9999999999'
+
+export function phoneFor(phone: string | null | undefined): string {
   const text = phone?.trim()
-  if (!text) return null
-  if (text.startsWith('+') && /^\+\d{8,15}$/.test(text.replace(/[\s-]/g, ''))) return text.replace(/[\s-]/g, '')
+  if (!text) return PLACEHOLDER_PHONE
+  if (text.startsWith('+')) {
+    const international = text.replace(/[\s-]/g, '')
+    if (/^\+\d{8,15}$/.test(international)) return international
+    return PLACEHOLDER_PHONE
+  }
   const digits = text.replace(/\D/g, '')
   // A bare ten-digit number is an Indian one as far as Cashfree is concerned
-  return digits.length === 10 ? digits : null
+  return digits.length === 10 ? digits : PLACEHOLDER_PHONE
 }
 
 /**

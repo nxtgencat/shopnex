@@ -7,6 +7,7 @@ import {
   createOrderFor,
   expiryFor,
   orderBelongsToSession,
+  PLACEHOLDER_PHONE,
   phoneFor,
   terminateReplaced,
   type CreateOrderInput,
@@ -272,24 +273,28 @@ test('an already-terminated or missing order is not an error', async () => {
   }
 })
 
-test('a phone is sent only when Cashfree can take it as it is', () => {
+test('a phone is sent for every order, because Cashfree requires one', () => {
   assert.equal(phoneFor('+919876543210'), '+919876543210')
   assert.equal(phoneFor('9876543210'), '9876543210')
   assert.equal(phoneFor('98765 43210'), '9876543210')
-  assert.equal(phoneFor('+1 415 555 0100'), '+14155550100', 'an international number keeps its country code')
-  // A UK number sliced to its last ten digits would be an unrelated Indian number
+  // An international number keeps its country code, which Cashfree accepts when it starts with +
+  assert.equal(phoneFor('+1 415 555 0100'), '+14155550100')
   assert.equal(phoneFor('+44 7700 900123'), '+447700900123')
-  assert.equal(phoneFor('07700 900123'), null, 'eleven digits with no country code is not an Indian number')
-  assert.equal(phoneFor(''), null)
-  assert.equal(phoneFor(null), null)
-  assert.equal(phoneFor(undefined), null)
-  assert.equal(phoneFor('call me'), null)
+  // Eleven digits with no country code is not an Indian number: a declared placeholder, never a sliced stranger's
+  assert.equal(phoneFor('07700 900123'), PLACEHOLDER_PHONE)
+  assert.equal(phoneFor('+1 415 555 0100 ext 12'), PLACEHOLDER_PHONE)
+  assert.equal(phoneFor('call me'), PLACEHOLDER_PHONE)
+  // No phone at all is the common case, and it must still produce an order
+  assert.equal(phoneFor(''), PLACEHOLDER_PHONE)
+  assert.equal(phoneFor(null), PLACEHOLDER_PHONE)
+  assert.equal(phoneFor(undefined), PLACEHOLDER_PHONE)
 })
 
-test('no phone is sent when the order has none', async () => {
+test('an order with no phone at all still carries a valid customer_phone', async () => {
+  // Cashfree rejects an order without one (customer_phone_missing), so the field is never omitted
   await createOrderFor(client, input({ session: session({ customer: { email: 'b@example.com', name: null } }) }))
   const details = created[0]!.customer_details as Record<string, unknown>
-  assert.equal('customer_phone' in details, false)
+  assert.equal(details.customer_phone, PLACEHOLDER_PHONE)
 })
 
 test('a long name is truncated rather than refused by Cashfree', async () => {

@@ -127,6 +127,7 @@ async function handleRefund(shop: ShopContext, event: WebhookBody, body: string)
     if (status === 'SUCCESS') {
       const externalId = refund.cf_refund_id === undefined ? undefined : String(refund.cf_refund_id)
       await shop.payments.resolve(sessionId, externalId)
+      log.info({ refundId, sessionId, externalId }, 'refund settled')
       return new Response(null, { status: 204 })
     }
     if (status === 'CANCELLED' || status === 'REJECTED' || status === 'FAILED') {
@@ -189,15 +190,23 @@ async function handlePayment(
           return new Response('Paid amount does not match the order', { status: 500 })
         }
         await shop.payments.resolve(sessionId, paymentId)
+        log.info({ type: event.type, sessionId, paymentId }, 'payment settled')
         return new Response(null, { status: 204 })
       }
       case 'PENDING':
       case 'NOT_ATTEMPTED':
         // A late capture can still be pending: hold, and wait for the final event
+        log.info({ type: event.type, sessionId, status }, 'a payment event that settles nothing yet')
         return new Response(null, { status: 204 })
       case 'FAILED':
       case 'USER_DROPPED': {
         const over = await attemptIsOver(shop, client, order)
+        // Logged because a decline and an expiry look identical from the order's side, and this is the only place
+        // that knows which one it was. A failure webhook that never arrives leaves no line here at all.
+        log.info(
+          { type: event.type, sessionId, status, over },
+          over ? 'payment attempt is over' : 'payment attempt can be retried',
+        )
         if (over) await shop.payments.reject(sessionId, reason)
         else await shop.payments.attemptFailed(sessionId, reason)
         return new Response(null, { status: 204 })
