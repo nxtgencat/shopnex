@@ -13,7 +13,7 @@
 import type { RefundSessionRequest, ShopContext } from '@shopnex/app'
 import { decimalFor, formatMoney, toMinor } from './amount'
 import { CashfreeError, friendlyError, type CashfreeClient, type RefundEntity } from './client'
-import { refundIdFor } from './identity'
+import { idempotencyKey, refundIdFor, refundIdForOrder } from './identity'
 import { log } from './log'
 import { rememberRefundSession } from './state'
 
@@ -120,9 +120,12 @@ export async function refund(deps: RefundDeps, shop: ShopContext, request: Refun
     for (const [index, reading] of readings.entries()) {
       const slice = slices[index]!
       if (slice <= 0) continue
-      const refundId = refundIdFor(request.id, index)
-      // The first slot's id reads back to the session, so only a fan-out id needs remembering
-      if (index > 0) await rememberRefundSession(shop, refundId, request.id)
+      // The first provider order keeps the plain session id, which the refund webhook can invert with no lookup.
+      // Further orders get an id derived from the *order*, not from its position: if the candidate set changes between
+      // two attempts on the same refund (an evicted index entry, an earlier refund turning terminal), a positional id
+      // would name a different refund for the same order and Cashfree would create a second one.
+      const refundId = issued.length === 0 ? refundIdFor(request.id) : refundIdForOrder(request.id, reading.orderId)
+      if (refundId !== refundIdFor(request.id)) await rememberRefundSession(shop, refundId, request.id)
       const result = await issue(client, reading.orderId, refundId, slice, currency, request)
       if (result) issued.push({ orderId: reading.orderId, refund: result })
     }
@@ -155,12 +158,16 @@ async function issue(
   request: RefundSessionRequest,
 ): Promise<RefundEntity | null> {
   try {
-    return await client.createRefund(orderId, {
-      // The exact decimal as a string: no float ever touches an amount
-      refund_id: refundId,
-      refund_amount: decimalFor(amountCents, currency),
-      refund_note: `ShopNex refund for order #${request.orderNumber}`.slice(0, 100),
-    })
+    return await client.createRefund(
+      orderId,
+      {
+        // The exact decimal as a string: no float ever touches an amount
+        refund_id: refundId,
+        refund_amount: decimalFor(amountCents, currency),
+        refund_note: `ShopNex refund for order #${request.orderNumber}`.slice(0, 100),
+      },
+      idempotencyKey('refund', refundId),
+    )
   } catch (error) {
     if (!(error instanceof CashfreeError)) throw error
 

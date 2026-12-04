@@ -7,7 +7,7 @@ import { createHmac } from 'node:crypto'
 import { beforeEach, test } from 'node:test'
 import { ShopnexError, type ShopContext } from '@shopnex/app'
 import { cashfreeWebhookRoutes, type WebhookDeps } from '../src/webhook'
-import { refundIdFor } from '../src/identity'
+import { refundIdFor, refundIdForOrder } from '../src/identity'
 import type { PaymentEntity } from '../src/client'
 
 const SECRET = 'cfsk_test_secret'
@@ -65,7 +65,7 @@ const paymentEvent = (
   },
 })
 
-const refundEvent = (status: string, refundId = refundIdFor(REFUND_SESSION, 0)) => ({
+const refundEvent = (status: string, refundId = refundIdFor(REFUND_SESSION)) => ({
   type: 'REFUND_STATUS_WEBHOOK',
   // No data.order: Cashfree's refund webhook names the order only inside data.refund
   data: { refund: { refund_id: refundId, order_id: 'snx', refund_status: status, cf_refund_id: '11325632' } },
@@ -438,7 +438,7 @@ test('a refund still pending changes nothing', async () => {
 })
 
 test('a fan-out refund id is found through the bounded map', async () => {
-  const fanOut = refundIdFor(REFUND_SESSION, 1)
+  const fanOut = refundIdForOrder(REFUND_SESSION, 'snxsecond')
   // state.ts keeps one key, `refunds`, holding id -> session; model that rather than one key per id
   const stored = { [fanOut]: REFUND_SESSION }
   const shop = await deps().forShop(INSTANCE, SHOP)

@@ -82,7 +82,13 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 export function cashfreeClient(credentials: Credentials) {
   const base = BASE[credentials.environment]
 
-  async function request<T>(method: string, path: string, body?: unknown, timeoutMs = 10_000): Promise<T> {
+  async function request<T>(
+    method: string,
+    path: string,
+    body?: unknown,
+    options: { timeoutMs?: number; idempotencyKey?: string } = {},
+  ): Promise<T> {
+    const { timeoutMs = 10_000, idempotencyKey } = options
     let response: Response
     try {
       response = await fetch(`${base}${path}`, {
@@ -93,6 +99,9 @@ export function cashfreeClient(credentials: Credentials) {
           'x-api-version': API_VERSION,
           'content-type': 'application/json',
           accept: 'application/json',
+          // A retry of the same operation sends the same key, so Cashfree replays its own earlier answer instead of
+          // acting twice. Absent on a read, which has nothing to replay.
+          ...(idempotencyKey ? { 'x-idempotency-key': idempotencyKey } : {}),
         },
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: AbortSignal.timeout(timeoutMs),
@@ -131,22 +140,23 @@ export function cashfreeClient(credentials: Credentials) {
       }
     },
 
-    createOrder: (body: Record<string, unknown>) => request<OrderEntity>('POST', '/orders', body),
+    createOrder: (body: Record<string, unknown>, idempotencyKey?: string) =>
+      request<OrderEntity>('POST', '/orders', body, { idempotencyKey }),
 
     fetchOrder: (orderId: string) => request<OrderEntity>('GET', `/orders/${encodeURIComponent(orderId)}`),
 
     terminateOrder: (orderId: string) =>
-      request<OrderEntity>('PATCH', `/orders/${encodeURIComponent(orderId)}`, {
-        order_status: 'TERMINATION_REQUESTED',
-      }),
+      // Cashfree's own error is `order_status : should be TERMINATED. Value received: TERMINATION_REQUESTED`:
+      // TERMINATION_REQUESTED is the *response* state it reports while terminating, not a value to send.
+      request<OrderEntity>('PATCH', `/orders/${encodeURIComponent(orderId)}`, { order_status: 'TERMINATED' }),
 
     listPayments: (orderId: string) =>
       request<PaymentEntity[]>('GET', `/orders/${encodeURIComponent(orderId)}/payments`),
 
     listRefunds: (orderId: string) => request<RefundEntity[]>('GET', `/orders/${encodeURIComponent(orderId)}/refunds`),
 
-    createRefund: (orderId: string, body: Record<string, unknown>) =>
-      request<RefundEntity>('POST', `/orders/${encodeURIComponent(orderId)}/refunds`, body),
+    createRefund: (orderId: string, body: Record<string, unknown>, idempotencyKey?: string) =>
+      request<RefundEntity>('POST', `/orders/${encodeURIComponent(orderId)}/refunds`, body, { idempotencyKey }),
   }
 }
 

@@ -1,7 +1,7 @@
 // Provider ids: deterministic, legal for Cashfree, and readable back where that matters.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cashfreeOrderId, idempotencyKey, refundIdFor, sessionIdFromRefundId } from '../src/identity'
+import { cashfreeOrderId, idempotencyKey, refundIdFor, refundIdForOrder, sessionIdFromRefundId } from '../src/identity'
 
 const SESSION = 'f937cc4d-b549-40c2-89ff-aa2929067878'
 
@@ -28,18 +28,18 @@ test('different sessions never share an order id', () => {
 })
 
 test('the first refund id is the session id and inverts back', () => {
-  const refund = refundIdFor(SESSION, 0)
+  const refund = refundIdFor(SESSION)
   assert.equal(refund, 'f937cc4db54940c289ffaa2929067878')
   assert.match(refund, /^[A-Za-z0-9]{3,40}$/)
   assert.equal(sessionIdFromRefundId(refund), SESSION)
 })
 
 test('a fan-out refund id is legal, distinct, and does not pretend to invert', () => {
-  const second = refundIdFor(SESSION, 1)
-  const third = refundIdFor(SESSION, 2)
+  const second = refundIdForOrder(SESSION, 'snxsecond')
+  const third = refundIdForOrder(SESSION, 'snxthird')
   assert.match(second, /^[A-Za-z0-9]{3,40}$/)
   assert.match(third, /^[A-Za-z0-9]{3,40}$/)
-  assert.equal(new Set([refundIdFor(SESSION, 0), second, third]).size, 3)
+  assert.equal(new Set([refundIdFor(SESSION), second, third]).size, 3)
   assert.equal(sessionIdFromRefundId(second), null)
 })
 
@@ -54,7 +54,17 @@ test('an id that is not a session id reads as null rather than a guess', () => {
 })
 
 test('a session id with no hex characters is refused instead of producing a bad id', () => {
-  assert.throws(() => refundIdFor('not-a-uuid', 0), /32-character session id/)
+  assert.throws(() => refundIdFor('not-a-uuid'), /32-character session id/)
+})
+
+test('the same provider order always gets the same refund id, whatever the allocation order', () => {
+  // The id must not depend on a position in the candidate list: if the set changes between two attempts on the same
+  // refund, a positional id would name a different refund for the same order and Cashfree would create a second one.
+  const a = refundIdForOrder(SESSION, 'snxalpha')
+  const b = refundIdForOrder(SESSION, 'snxbeta')
+  assert.equal(refundIdForOrder(SESSION, 'snxalpha'), a)
+  assert.notEqual(a, b)
+  assert.equal(refundIdForOrder(SESSION, 'snxbeta'), b)
 })
 
 test('idempotency keys are UUID-shaped and stable', () => {

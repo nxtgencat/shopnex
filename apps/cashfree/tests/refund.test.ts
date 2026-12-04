@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { beforeEach, test } from 'node:test'
 import type { RefundSessionRequest, ShopContext } from '@shopnex/app'
 import { CashfreeError, type PaymentEntity, type RefundEntity } from '../src/client'
-import { refundIdFor } from '../src/identity'
+import { refundIdFor, refundIdForOrder } from '../src/identity'
 import { allocate, capacityOf, refund, type RefundDeps } from '../src/refund'
 
 const SESSION_ID = 'f937cc4d-b549-40c2-89ff-aa2929067878'
@@ -191,7 +191,7 @@ test('a full refund of one payment resolves the session with the cf_refund_id', 
 
 test('the refund id is the session id in Cashfree’s alphabet', async () => {
   await refund(deps(), shop, request())
-  assert.equal(created[0]!.body.refund_id, refundIdFor(REFUND_SESSION, 0))
+  assert.equal(created[0]!.body.refund_id, refundIdFor(REFUND_SESSION))
   assert.match(String(created[0]!.body.refund_id), /^[A-Za-z0-9]{3,40}$/)
 })
 
@@ -220,8 +220,8 @@ test('an order paid twice is refunded across both provider orders', async () => 
       ['snxsecond', '25.00'],
     ],
   )
-  assert.equal(created[0]!.body.refund_id, refundIdFor(REFUND_SESSION, 0))
-  assert.equal(created[1]!.body.refund_id, refundIdFor(REFUND_SESSION, 1))
+  assert.equal(created[0]!.body.refund_id, refundIdFor(REFUND_SESSION))
+  assert.equal(created[1]!.body.refund_id, refundIdForOrder(REFUND_SESSION, 'snxsecond'))
   assert.equal(outcomes.length, 1)
   assert.match(outcomes[0]!, /^resolve:/)
 })
@@ -250,7 +250,7 @@ test('a duplicate refund answer is fetched and reused, not treated as a failure'
         async listRefunds() {
           listed++
           // The first read (the cap) sees nothing; the second (after the 409) finds the earlier refund
-          return listed === 1 ? [] : [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION, 0))]
+          return listed === 1 ? [] : [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION))]
         },
         async createRefund() {
           throw new CashfreeError(409, 'refund_id_already_exists', 'invalid_request_error', 'dup')
@@ -264,23 +264,23 @@ test('a duplicate refund answer is fetched and reused, not treated as a failure'
 })
 
 test('PENDING leaves the session pending and the injected scheduler re-checks it', async () => {
-  createReply = { ...refunded(41, 'PENDING'), cf_refund_id: '9001', refund_id: refundIdFor(REFUND_SESSION, 0) }
+  createReply = { ...refunded(41, 'PENDING'), cf_refund_id: '9001', refund_id: refundIdFor(REFUND_SESSION) }
   await refund(deps(), shop, request())
   assert.deepEqual(outcomes, [], 'a pending refund is not a settled one')
   assert.equal(scheduled.length, 1)
   assert.equal(scheduled[0]!.delay, 60_000)
 
-  refunds.snxorder1 = [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION, 0))]
+  refunds.snxorder1 = [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION))]
   await scheduled[0]!.run()
   // The re-check reads the refund from Cashfree, so the external id is the one Cashfree reports for it
   assert.deepEqual(outcomes, [`resolve:${REFUND_SESSION}:11325632`])
 })
 
 test('PENDING then CANCELLED rejects the session', async () => {
-  createReply = { ...refunded(41, 'PENDING'), refund_id: refundIdFor(REFUND_SESSION, 0) }
+  createReply = { ...refunded(41, 'PENDING'), refund_id: refundIdFor(REFUND_SESSION) }
   await refund(deps(), shop, request())
   assert.deepEqual(outcomes, [])
-  refunds.snxorder1 = [refunded(41, 'CANCELLED', refundIdFor(REFUND_SESSION, 0))]
+  refunds.snxorder1 = [refunded(41, 'CANCELLED', refundIdFor(REFUND_SESSION))]
   await scheduled[0]!.run()
   assert.equal(outcomes.length, 1)
   assert.match(outcomes[0]!, /^reject:/)
@@ -288,10 +288,10 @@ test('PENDING then CANCELLED rejects the session', async () => {
 })
 
 test('ONHOLD is re-checked, because Cashfree never sends a webhook for it', async () => {
-  createReply = { ...refunded(41, 'ONHOLD'), refund_id: refundIdFor(REFUND_SESSION, 0) }
+  createReply = { ...refunded(41, 'ONHOLD'), refund_id: refundIdFor(REFUND_SESSION) }
   await refund(deps(), shop, request())
   assert.deepEqual(outcomes, [])
-  refunds.snxorder1 = [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION, 0))]
+  refunds.snxorder1 = [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION))]
   await scheduled[0]!.run()
   assert.match(outcomes[0]!, /^resolve:/)
 })
@@ -310,7 +310,7 @@ test('a timeout whose refund does exist is reported by its status, not as a fail
         async listRefunds() {
           listed++
           // The first read is the cap check; the second is the lookup after the timeout
-          return listed === 1 ? [] : [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION, 0))]
+          return listed === 1 ? [] : [refunded(41, 'SUCCESS', refundIdFor(REFUND_SESSION))]
         },
         async createRefund() {
           throw new CashfreeError(0, 'network_error', 'api_connection_error', 'timeout')
@@ -395,7 +395,7 @@ test('a session already resolved is not reported as a failure again', async () =
       async configure() {},
     },
   } as unknown as ShopContext
-  createReply = { ...refunded(41, 'CANCELLED'), refund_id: refundIdFor(REFUND_SESSION, 0) }
+  createReply = { ...refunded(41, 'CANCELLED'), refund_id: refundIdFor(REFUND_SESSION) }
   // Must not throw: a terminal failure after a resolve is ShopNex's own answer
   await refund(deps(), closed, request())
 })

@@ -5,7 +5,7 @@
 import type { PaymentSessionRequest, ShopContext } from '@shopnex/app'
 import { decimalFor, toMinor } from './amount'
 import { CashfreeError, type CashfreeClient, type OrderEntity } from './client'
-import { cashfreeOrderId } from './identity'
+import { cashfreeOrderId, idempotencyKey } from './identity'
 import { log } from './log'
 import { ordersFor } from './state'
 
@@ -106,7 +106,7 @@ export async function createOrderFor(client: CashfreeClient, input: CreateOrderI
 
   try {
     body.order_expiry_time = expiryFor(session.expiresAt)
-    return await client.createOrder(body)
+    return await client.createOrder(body, idempotencyKey('order', session.id))
   } catch (error) {
     if (!(error instanceof CashfreeError)) throw error
     if (error.status === 409) return reuse(client, session, orderId)
@@ -116,7 +116,7 @@ export async function createOrderFor(client: CashfreeClient, input: CreateOrderI
       log.warn({ orderId }, 'Cashfree refused the expiry; creating the order without one')
       delete body.order_expiry_time
       try {
-        return await client.createOrder(body)
+        return await client.createOrder(body, idempotencyKey('order', session.id))
       } catch (again) {
         if (again instanceof CashfreeError && again.status === 409) return reuse(client, session, orderId)
         throw again

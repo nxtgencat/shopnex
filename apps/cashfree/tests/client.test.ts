@@ -61,6 +61,30 @@ test('production uses the production host and the same contract', async () => {
   assert.equal(calls[0]!.init.headers['x-api-version'], API_VERSION)
 })
 
+test('terminating an order sends TERMINATED, not TERMINATION_REQUESTED', async () => {
+  // Cashfree answers 400 `order_status : should be TERMINATED. Value received: TERMINATION_REQUESTED` for the
+  // state it reports back. Asserting the call alone would miss this; the body is what Cashfree reads.
+  await client.terminateOrder('snxabc')
+  assert.equal(calls[0]!.init.method, 'PATCH')
+  assert.deepEqual(JSON.parse(String(calls[0]!.init.body)), { order_status: 'TERMINATED' })
+})
+
+test('a write sends x-idempotency-key when given one, and omits it otherwise', async () => {
+  // Verified live: the same key with the same body replays Cashfree's answer (`x-idempotency-replayed: true`)
+  // rather than answering 409. Without a test the header can silently disappear, which is how idempotencyKey()
+  // was dead code before.
+  await client.createOrder({ order_id: 'snxabc' }, '1c2d4b27-9e94-45b5-9f21-c7028f852db9')
+  assert.equal(calls[0]!.init.headers['x-idempotency-key'], '1c2d4b27-9e94-45b5-9f21-c7028f852db9')
+
+  calls = []
+  await client.fetchOrder('snxabc')
+  assert.equal('x-idempotency-key' in calls[0]!.init.headers, false, 'a read has nothing to replay')
+
+  calls = []
+  await client.createOrder({ order_id: 'snxabc' })
+  assert.equal('x-idempotency-key' in calls[0]!.init.headers, false, 'a caller that passes no key sends none')
+})
+
 test('an order id is path-escaped so it cannot change the URL', async () => {
   await client.fetchOrder('snx/../admin')
   assert.equal(calls[0]!.url, 'https://sandbox.cashfree.com/pg/orders/snx%2F..%2Fadmin')
