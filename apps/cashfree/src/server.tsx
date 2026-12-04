@@ -34,6 +34,7 @@ import {
 } from './settings'
 import { PayPage } from './pay'
 import { cashfreeWebhookRoutes } from './webhook'
+import { settingsWarnings } from './warnings'
 
 // Public origin ShopNex, the admin (iframe) and Cashfree reach this app at
 const APP_URL = (process.env.CASHFREE_APP_URL || 'http://localhost:5200').replace(/\/$/, '')
@@ -87,6 +88,13 @@ async function view(shop: ShopContext) {
     connected,
     ready: connection?.verified === true && connected,
     webhookUrl: notifyUrl(shop),
+    // Said here rather than leaving the merchant to discover it from a failed checkout: Cashfree production refuses
+    // an order whose return URL is not https, and that URL is the shop's own address.
+    warnings: settingsWarnings({
+      environment: connection?.environment ?? null,
+      shopUrl: shop.instance,
+      appUrl: APP_URL,
+    }),
   }
 }
 

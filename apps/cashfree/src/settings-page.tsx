@@ -1,6 +1,7 @@
 // The settings page, embedded in the ShopNex admin: the merchant enters nothing anywhere else.
 import { Badge, Banner, Button, Card, Code, CopyableCode, Form, Page, Select, Text, TextField } from '@shopnex/app/ui'
 import type { Environment } from './settings'
+import type { SettingsWarning } from './warnings'
 
 export type SettingsView = {
   connection: { environment: Environment; clientIdHint: string; verified: boolean } | null
@@ -9,11 +10,13 @@ export type SettingsView = {
   connected: boolean
   /** Where Cashfree reports, for a merchant who wants to see it in their dashboard */
   webhookUrl: string
+  /** Setup notes, so a checkout is not the first place a problem shows up */
+  warnings: SettingsWarning[]
 }
 
 const environmentName = (environment: Environment) => (environment === 'production' ? 'Production' : 'Sandbox')
 
-export function SettingsPage({ connection, ready, connected, webhookUrl }: SettingsView) {
+export function SettingsPage({ connection, ready, connected, webhookUrl, warnings }: SettingsView) {
   // A connection record with no readable secret means the app's key changed: the merchant has to enter the keys again
   const stale = Boolean(connection) && !connected
   return (
@@ -45,6 +48,18 @@ export function SettingsPage({ connection, ready, connected, webhookUrl }: Setti
           checkout.
         </Banner>
       )}
+
+      {warnings.map((warning) => (
+        <Banner tone="warning" title="Before you take a payment">
+          {warning.message}
+          {warning.detail ? (
+            <>
+              {' '}
+              <Code>{warning.detail}</Code>
+            </>
+          ) : null}
+        </Banner>
+      ))}
 
       <Card
         title={connection ? 'Change your Cashfree keys' : 'Connect Cashfree'}
