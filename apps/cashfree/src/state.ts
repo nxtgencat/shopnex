@@ -35,7 +35,6 @@ async function read<T>(shop: ShopContext, key: string, fallback: T): Promise<T> 
     return fallback
   }
 }
-
 async function write(shop: ShopContext, key: string, value: unknown): Promise<boolean> {
   try {
     await shop.data.set(key, value)

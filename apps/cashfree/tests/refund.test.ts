@@ -77,6 +77,18 @@ beforeEach(() => {
       async attemptFailed() {},
       async configure() {},
     },
+    // The fan-out remembers a second refund id in app data, so the fake needs it even when a test does not care
+    data: {
+      async get() {
+        return null
+      },
+      async set() {},
+      async delete() {},
+      async getSecret() {
+        return null
+      },
+      async setSecret() {},
+    },
   } as unknown as ShopContext
 })
 

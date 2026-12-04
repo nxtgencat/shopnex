@@ -18,6 +18,7 @@ const payload = (patch: Partial<PayPayload> = {}): PayPayload => ({
 })
 
 test('a token round-trips', () => {
+  // One payload, sealed and read back: two calls to payload() are a millisecond apart, which is a different value
   const value = payload()
   assert.deepEqual(readPayToken(sealPayToken(value, KEY), KEY), value)
 })
@@ -43,8 +44,9 @@ test('a token signed with another key is refused', () => {
 test('a token survives a new process with the same app key', () => {
   // The old app sealed with a random per-process key, so a deploy broke every live checkout. The same app key
   // must derive the same token key, in a different process, forever.
-  const token = sealPayToken(payload(), payTokenKey('snxk_production_app_key').toString('hex'))
-  assert.deepEqual(readPayToken(token, payTokenKey('snxk_production_app_key').toString('hex')), payload())
+  const value = payload()
+  const token = sealPayToken(value, payTokenKey('snxk_production_app_key').toString('hex'))
+  assert.deepEqual(readPayToken(token, payTokenKey('snxk_production_app_key').toString('hex')), value)
 })
 
 test('a token past its expiry is refused', () => {
