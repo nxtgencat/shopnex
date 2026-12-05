@@ -1,0 +1,28 @@
+/* Design tokens and component rules are lifted from the reference in Task 3. */
+:root {
+  --ink: #2b0d14;
+  --cream: #f5e6df;
+  --dark: #2b0a12;
+  --teal: #e0707f;
+  --c: #a3203a;
+  --e: cubic-bezier(0.22, 0.8, 0.24, 1);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--cream);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+  overflow-x: hidden;
+}
