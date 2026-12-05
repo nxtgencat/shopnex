@@ -29,7 +29,17 @@ interface ImportMetaEnvLike {
 const isBrowser = typeof window !== 'undefined'
 
 function metaEnv(): ImportMetaEnvLike {
-  return ((import.meta as ImportMeta & { env?: ImportMetaEnvLike }).env ?? {}) as ImportMetaEnvLike
+  const inlined = (import.meta as ImportMeta & { env?: ImportMetaEnvLike }).env
+  if (inlined && Object.keys(inlined).length > 0) return inlined
+  // Under `tsx --test` there is no Vite, so `import.meta.env` is empty. A real browser bundle has it inlined and has no
+  // `process`, so this fallback cannot leak a server value into the page.
+  if (typeof process === 'undefined') return {}
+  return {
+    VITE_SHOPNEX_PUBLIC_URL: process.env.VITE_SHOPNEX_PUBLIC_URL,
+    VITE_SHOPNEX_URL: process.env.VITE_SHOPNEX_URL,
+    VITE_SHOPNEX_PUBLISHABLE_KEY: process.env.VITE_SHOPNEX_PUBLISHABLE_KEY,
+    VITE_SHOPNEX_LANGUAGE: process.env.VITE_SHOPNEX_LANGUAGE,
+  }
 }
 
 function processEnv(key: string): string | undefined {
