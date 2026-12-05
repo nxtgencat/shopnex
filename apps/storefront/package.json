@@ -27,6 +27,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@shopnex/db": "workspace:*",
+    "drizzle-orm": "catalog:",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.0",
     "@types/node": "catalog:",
