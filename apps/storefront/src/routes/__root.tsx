@@ -21,8 +21,7 @@ import '@/styles/app.css'
  * by every page. A shop with no menu still renders its name; nothing is invented.
  */
 export const Route = createRootRouteWithContext<RouterContext>()({
-  loader: async ({ context }) => {
-    const client = apiClient()
+  loader: async ({ context }) => {    const client = apiClient()
     // A shop whose API is briefly unreachable still renders: the shell falls back to the empty state rather than a 500.
     // The reason is logged, in development, so a misconfigured SHOPNEX_URL is not silent.
     const load = async <T,>(promise: Promise<T>, what: string): Promise<T | null> => {

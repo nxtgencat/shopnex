@@ -6,4 +6,10 @@ export const Route = createFileRoute('/$')({
   beforeLoad: () => {
     throw notFound()
   },
+  head: () => ({
+    meta: [
+      { title: 'Not found' },
+      { name: 'robots', content: 'noindex' },
+    ],
+  }),
 })
