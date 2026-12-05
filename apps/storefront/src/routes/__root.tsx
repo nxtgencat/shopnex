@@ -2,6 +2,7 @@ import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
 import { NotFound } from '@/components/not-found'
+import { CartShell } from '@/components/cart-shell'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { PageCurtain } from '@/motion/curtain'
@@ -90,21 +91,25 @@ function Shell() {
   const currentMenu = (menuLive.data as Menu | undefined) ?? menu
   const { count } = useCartCount()
 
-  // The cart count is client state; the drawer listens for this event rather than the header owning cart state.
-  const openCart = () => {
-    window.dispatchEvent(new CustomEvent('shopnex:open-cart'))
-  }
-
   return (
-    <>
-      <PageCurtain colour="#2b0d14" word={currentShop?.name ?? ''} />
-      <SiteHeader menu={currentMenu} cartCount={count} onCartClick={openCart} shopName={currentShop?.name ?? null} />
-      <main id="main">
-        <RoutedContent />
-      </main>
-      <SiteFooter menu={currentMenu} shopName={currentShop?.name ?? null} />
-      <Scrollbar />
-    </>
+    <CartShell shop={currentShop}>
+      {() => (
+        <>
+          <PageCurtain colour="#2b0d14" word={currentShop?.name ?? ''} />
+          <SiteHeader
+            menu={currentMenu}
+            cartCount={count}
+            onCartClick={() => window.dispatchEvent(new CustomEvent('shopnex:open-cart'))}
+            shopName={currentShop?.name ?? null}
+          />
+          <main id="main">
+            <RoutedContent />
+          </main>
+          <SiteFooter menu={currentMenu} shopName={currentShop?.name ?? null} />
+          <Scrollbar />
+        </>
+      )}
+    </CartShell>
   )
 }
 

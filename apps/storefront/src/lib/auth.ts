@@ -20,6 +20,19 @@ interface TokenStore {
   get(): string | null
   set(token: string): void
   clear(): void
+  /** Called after every change from this tab, so a hook can re-read the token without polling storage. */
+  subscribe(listener: () => void): () => void
+}
+
+const subscribers = new Set<() => void>()
+
+function notify(): void {
+  for (const listener of subscribers) listener()
+}
+
+export function subscribeToTokens(listener: () => void): () => void {
+  subscribers.add(listener)
+  return () => subscribers.delete(listener)
 }
 
 function createTokenStore(key: string): TokenStore {
@@ -47,6 +60,7 @@ function createTokenStore(key: string): TokenStore {
       } catch {
         // The mirror still carries the tab; nothing else to do.
       }
+      notify()
     },
     clear() {
       mirror = null
@@ -55,6 +69,11 @@ function createTokenStore(key: string): TokenStore {
       } catch {
         // Already gone as far as this tab is concerned.
       }
+      notify()
+    },
+    subscribe(listener: () => void) {
+      subscribers.add(listener)
+      return () => subscribers.delete(listener)
     },
   }
 }

@@ -45,11 +45,13 @@ export function publishableKey(): string | undefined {
 
 export function storefrontBaseUrl(runtime: 'server' | 'browser'): string {
   if (runtime === 'browser') {
+    // Vite only exposes VITE_* names to the browser bundle. The plain names are a server-only fallback for a build that
+    // inlined them (or a dev server that set them); the VITE_* pair is what a deployment must provide.
     const env = metaEnv()
     return resolveBaseUrl({
       runtime,
-      SHOPNEX_URL: env.VITE_SHOPNEX_URL ?? processEnv('SHOPNEX_URL'),
-      SHOPNEX_PUBLIC_URL: env.VITE_SHOPNEX_PUBLIC_URL ?? processEnv('SHOPNEX_PUBLIC_URL'),
+      SHOPNEX_URL: env.VITE_SHOPNEX_URL,
+      SHOPNEX_PUBLIC_URL: env.VITE_SHOPNEX_PUBLIC_URL,
     })
   }
   return resolveBaseUrl({
