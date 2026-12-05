@@ -1,0 +1,79 @@
+# @shopnex/storefront-app
+
+The public storefront for this ShopNex shop: a TanStack Start (React + Vite, server-rendered) app that talks to the
+ShopNex **Storefront API** directly. It replaces the Astro/Liquid storefront for this shop and shares no code or theme
+with it.
+
+## Run it
+
+```sh
+pnpm install
+cp apps/storefront/.env.example apps/storefront/.env   # fill the URLs
+pnpm --filter @shopnex/storefront-app seed:demo        # optional: the INR demo shop
+pnpm dev                                                # admin/API on :3000, this app on :4321
+```
+
+For a production-style run:
+
+```sh
+pnpm --filter @shopnex/storefront-app build
+pnpm --filter @shopnex/storefront-app start             # node server.mjs, PORT defaults to 4321
+```
+
+`pnpm dev` at the repo root starts both. `STOREFRONT=none pnpm dev` starts the admin/API alone.
+
+## Configuration
+
+| Variable | Used by | What it is |
+|---|---|---|
+| `SHOPNEX_URL` | server | The API origin server loaders call. **Not** the storefront's own origin. |
+| `SHOPNEX_PUBLIC_URL` | server | Fallback public API origin. |
+| `VITE_SHOPNEX_URL` | browser | The API origin the browser calls (Vite only exposes `VITE_*`). |
+| `VITE_SHOPNEX_PUBLIC_URL` | browser | Public API origin; may equal the above. |
+| `SHOPNEX_PUBLISHABLE_KEY` | server | `pk_…` key. Optional on a single-tenant shop; a wrong key is a 401. |
+| `VITE_SHOPNEX_PUBLISHABLE_KEY` | browser | The same key, exposed to the bundle. |
+| `APP_URL` | server | This storefront's public origin: canonical URLs, the sitemap, product media. |
+
+`server.mjs` reads `.env` itself (Vite reads it for dev/build only); a real environment variable always wins.
+
+## How it is put together
+
+- **Routes** (`src/routes`): `/`, `/shop`, `/search`, `/products/$handle`, `/collections/$handle`, `/pages/$handle` are
+  server-rendered with real `<title>`, meta, canonical, Open Graph and JSON-LD; `/cart`, `/checkout`, `/account`,
+  `/orders/$id` and `/order-return` are client-rendered because their credential is a browser-held token.
+- **Data** (`src/lib/api`): one TanStack Query layer over `@shopnex/storefront-sdk`. SSR calls the API origin directly;
+  the browser calls the public origin. There is no proxy, no cookie and no server session.
+- **Identity**: the customer token and the cart token live in `localStorage` (`layered.customer-token`,
+  `layered.cart-id`), exactly as the SDK expects. A 401 clears the customer token once and keeps the cart.
+- **Design**: the tokens and component rules in `src/styles/tokens.css` are the design's own; `app.css` adds the states
+  the design does not draw (skeletons, empty states, field errors, the image fallback, prose).
+- **Security**: a per-request nonce CSP (`src/server/csp.ts`, attached in `src/start.ts`), no third-party scripts until
+  the shopper consents, and all API HTML passes through `src/lib/safe-html.tsx`.
+
+## Things it deliberately does not do
+
+- **No theme document.** The admin's *Online store → Themes* editor has no target for this shop: content is edited as
+  products, collections, pages and menus. Merchant copy comes from **pages**, never from theme settings.
+- **No fake features.** Wishlist, newsletter, contact form, invoice download, returns, reorder and back-in-stock are not
+  in the Storefront API, so they are absent rather than mocked.
+- **No "₹X away from free shipping".** `ShippingRate` exposes only the price already priced for the cart, so the cart says
+  "Free shipping unlocked" or names the cheapest rate — it never invents a distance.
+- **No payment status of its own.** A provider-paid order says "waiting for payment confirmation" and links to the hosted
+  page; the app never renders "paid" from a redirect.
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `pnpm --filter @shopnex/storefront-app dev` | Vite dev server on :4321 |
+| `pnpm --filter @shopnex/storefront-app build` | client + server build into `dist/` |
+| `pnpm --filter @shopnex/storefront-app start` | `node server.mjs` |
+| `pnpm --filter @shopnex/storefront-app test` | `node:test` unit tests and the built-server smoke tests |
+| `pnpm --filter @shopnex/storefront-app typecheck` | `tsc --noEmit` |
+| `pnpm --filter @shopnex/storefront-app seed:demo` | idempotent INR demo catalogue, settings, pages and menus |
+| `tsx server/smtp-sink.ts` | local SMTP sink on :1025 (+ `GET :1026/last-code?to=…` for tests) |
+
+## Local sign-in
+
+Email is off by default. The demo seed points the shop's SMTP at `127.0.0.1:1025`; run `tsx server/smtp-sink.ts` and the
+next sign-in code is in the sink. The code is never written to a log.

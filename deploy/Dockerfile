@@ -5,7 +5,7 @@ RUN corepack enable
 COPY --from=caddy:2 /usr/bin/caddy /usr/local/bin/caddy
 WORKDIR /app
 COPY . .
-RUN pnpm install --frozen-lockfile && pnpm build && pnpm --dir templates/storefront build
+RUN pnpm install --frozen-lockfile && pnpm build && pnpm --filter @shopnex/storefront-app build
 # Release tag, set by the release workflow; edge-<sha> for the rolling edge image. Empty for other builds (shown as "dev").
 # Neither a branch build nor an edge build is a release tag, so they never show an update badge.
 ARG APP_VERSION=

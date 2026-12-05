@@ -110,8 +110,9 @@ announce_ready &
 disown
 
 (cd apps/admin-ui && PORT=$ADMIN_PORT node server.mjs) &
-(cd templates/storefront && HOST=127.0.0.1 PORT=$STOREFRONT_PORT \
-  SHOPNEX_URL="http://localhost:$ADMIN_PORT" SHOPNEX_PUBLIC_URL="$APP_URL" node dist/server/entry.mjs) &
+(cd apps/storefront && HOST=127.0.0.1 PORT=$STOREFRONT_PORT \
+  SHOPNEX_URL="http://localhost:$ADMIN_PORT" SHOPNEX_PUBLIC_URL="$APP_URL" \
+  VITE_SHOPNEX_URL="$APP_URL" VITE_SHOPNEX_PUBLIC_URL="$APP_URL" APP_URL="$APP_URL" node server.mjs) &
 caddy run --config deploy/Caddyfile --adapter caddyfile &
 
 wait -n

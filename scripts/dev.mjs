@@ -1,13 +1,12 @@
 #!/usr/bin/env node
-// One command for local development: the TanStack ShopNex app + one storefront template.
+// One command for local development: the TanStack ShopNex admin/API plus the TanStack Start storefront.
 //
-//   pnpm dev                                     app (:3000) + the ShopNex storefront (:4321, templates/storefront)
-//   STOREFRONT=<folder> pnpm dev                 pick another template (folder name in templates/)
-//   STOREFRONT=none pnpm dev                     app only
-//   STOREFRONT_PORT=4400 pnpm dev                template port
-//   STRIPE=none pnpm dev                         skip a bundled app (apps/<name> runs when .env sets <NAME>_APP_URL)
+//   pnpm dev                     admin + API on :3000 and the storefront on :4321 (apps/storefront)
+//   STOREFRONT=none pnpm dev     the admin/API only
+//   STOREFRONT_PORT=4400 pnpm dev  storefront port
+//   STRIPE=none pnpm dev         skip a bundled app (apps/<name> runs when .env sets <NAME>_APP_URL)
 //
-// The template gets COMMERCE_PROVIDER=shopnex and SHOPNEX_URL automatically (unless already set).
+// The storefront gets SHOPNEX_URL, SHOPNEX_PUBLIC_URL, VITE_SHOPNEX_URL and APP_URL automatically (unless already set).
 // Ctrl+C (or either process exiting) stops both.
 import { spawn } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
@@ -16,12 +15,13 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const DEFAULT_TEMPLATE = 'storefront'
 const APP_URL = process.env.APP_URL ?? 'http://localhost:3000'
 
-const template = process.env.STOREFRONT ?? DEFAULT_TEMPLATE
-const templatePort = process.env.STOREFRONT_PORT ?? '4321'
-const templateDir = join(root, 'templates', template)
+// The storefront is `apps/storefront` (TanStack Start), not a Liquid template. `STOREFRONT=none` runs the app alone.
+const STOREFRONT_APP = 'apps/storefront'
+const storefrontPort = process.env.STOREFRONT_PORT ?? '4321'
+const storefrontDir = join(root, STOREFRONT_APP)
+const withStorefront = (process.env.STOREFRONT ?? 'storefront') !== 'none'
 
 const color = (code, s) => (process.stdout.isTTY ? `\x1b[${code}m${s}\x1b[0m` : s)
 const fail = (message) => {
@@ -30,20 +30,8 @@ const fail = (message) => {
 }
 
 // ── checks before starting anything ──────────────────────────────────────────
-if (template !== 'none') {
-  if (!existsSync(join(templateDir, 'package.json'))) {
-    const available = readdirSync(join(root, 'templates')).filter((d) =>
-      existsSync(join(root, 'templates', d, 'package.json')),
-    )
-    fail(`Unknown template "${template}". Available: ${available.join(', ') || '(none)'} — or STOREFRONT=none`)
-  }
-  const required = requiredNode(templateDir)
-  if (required && !satisfies(process.versions.node, required)) {
-    fail(
-      `Template "${template}" needs Node ${required}, you have ${process.versions.node}.\n` +
-        `  Run: nvm install && nvm use   (reads .nvmrc)   — or STOREFRONT=none pnpm dev for the app only`,
-    )
-  }
+if (withStorefront && !existsSync(join(storefrontDir, 'package.json'))) {
+  fail(`The storefront app is missing at ${STOREFRONT_APP}. Run pnpm install — or STOREFRONT=none pnpm dev for the app only.`)
 }
 
 // ── processes ────────────────────────────────────────────────────────────────
@@ -85,19 +73,22 @@ process.on('SIGHUP', () => stop(0))
 
 // The admin falls back to this when no Storefront URL is saved in Settings (zero setup)
 const storefrontUrl =
-  process.env.STOREFRONT_URL ?? (template !== 'none' ? `http://localhost:${templatePort}` : undefined)
+  process.env.STOREFRONT_URL ?? (withStorefront ? `http://localhost:${storefrontPort}` : undefined)
 run('app', 36, ['--filter', '@shopnex/admin-ui', 'dev'], { env: { ...process.env, STOREFRONT_URL: storefrontUrl } })
 
 // Bundled apps (apps/<name> on @shopnex/app, e.g. apps/stripe): each runs when .env sets <NAME>_APP_URL
 const bundledApps = listBundledApps().filter((app) => process.env[app.envName] !== 'none')
 for (const app of bundledApps) run(app.name, 34, ['--dir', app.dir, 'dev'])
 
-if (template !== 'none') {
-  run('storefront', 35, ['--dir', templateDir, 'dev', '--port', templatePort], {
+if (withStorefront) {
+  run('storefront', 35, ['--filter', '@shopnex/storefront-app', 'dev'], {
     env: {
       ...process.env,
-      COMMERCE_PROVIDER: process.env.COMMERCE_PROVIDER ?? 'shopnex',
       SHOPNEX_URL: process.env.SHOPNEX_URL ?? APP_URL,
+      SHOPNEX_PUBLIC_URL: process.env.SHOPNEX_PUBLIC_URL ?? APP_URL,
+      VITE_SHOPNEX_URL: process.env.VITE_SHOPNEX_URL ?? APP_URL,
+      VITE_SHOPNEX_PUBLIC_URL: process.env.VITE_SHOPNEX_PUBLIC_URL ?? APP_URL,
+      APP_URL: process.env.APP_URL ?? `http://localhost:${storefrontPort}`,
     },
   })
 }
@@ -105,7 +96,7 @@ if (template !== 'none') {
 console.log(
   color(1, '\nShopNex dev') +
     `\n  admin + API + checkout  ${APP_URL}/admin` +
-    (template !== 'none' ? `\n  storefront (${template})  http://localhost:${templatePort}` : '') +
+    (withStorefront ? `\n  storefront               http://localhost:${storefrontPort}` : '') +
     bundledApps.map((app) => `\n  ${`${app.name} app`.padEnd(24)} ${app.url}`).join('') +
     '\n',
 )

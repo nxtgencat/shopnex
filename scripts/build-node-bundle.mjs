@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Builds the packaged ShopNex that `npx create-shopnex` downloads and runs without a checkout:
 //
-//   pnpm build && pnpm --dir templates/storefront build
+//   pnpm build && pnpm --filter @shopnex/storefront-app build
 //   node scripts/build-node-bundle.mjs 0.14.0 [outDir] [name]   → <outDir>/shopnex-v0.14.0-node.tgz (+ .sha256)
 //
 // `name` replaces the file's base name (shopnex-v<version>-node), for the rolling edge build: shopnex-edge-node.
 //
 // Contents: admin/ (the admin, API and checkout server, bundled into a few files; the embedded database is the one
 // package left as a real dependency, because it loads its WebAssembly from next to itself), storefront/ (the built
-// Astro server and the themes), apps/ (the optional Stripe, CJ Dropshipping, Shippo and Reviews servers, one file each), migrations/ and manifest.json. Plain JavaScript and WebAssembly, so one file for
+// TanStack Start storefront: its server, client assets and fonts), apps/ (the optional Stripe, CJ Dropshipping, Shippo and Reviews servers, one file each), migrations/ and manifest.json. Plain JavaScript and WebAssembly, so one file for
 // every OS and CPU. The file layout is what packages/create-shopnex/src/plan.ts (planFromBundle) runs, and what
 // packages/cli (shopnex migrate-db) finds admin/migrate-db.mjs in.
 import { build } from 'esbuild'
@@ -32,11 +32,11 @@ const stage = join(outDir, 'stage')
 for (const required of [
   'apps/admin-ui/dist/client',
   'apps/admin-ui/dist/server',
-  'templates/storefront/dist/server',
-  'templates/storefront/built/preview.js',
+  'apps/storefront/dist/server',
+  'apps/storefront/dist/client',
 ]) {
   if (!existsSync(join(root, required))) {
-    console.error(`${required} is missing. Build first: pnpm build && pnpm --dir templates/storefront build`)
+    console.error(`${required} is missing. Build first: pnpm build && pnpm --filter @shopnex/storefront-app build`)
     process.exit(1)
   }
 }
@@ -94,16 +94,23 @@ cpSync(join(root, 'packages/app/node_modules/drizzle-orm'), join(stage, 'node_mo
   dereference: true,
 })
 
-// Storefront: Astro's standalone server, inlined. It reads themes/ from the folder it runs in.
-await build({
-  ...common,
-  entryPoints: [join(root, 'templates/storefront/dist/server/entry.mjs')],
-  outdir: join(stage, 'storefront/dist/server'),
-})
-cpSync(join(root, 'templates/storefront/dist/client'), join(stage, 'storefront/dist/client'), { recursive: true })
-cpSync(join(root, 'templates/storefront/themes'), join(stage, 'storefront/themes'), { recursive: true })
-// The theme editor's preview connector, read from built/ at request time
-cpSync(join(root, 'templates/storefront/built'), join(stage, 'storefront/built'), { recursive: true })
+// Storefront: the built TanStack Start app. Its server entry and client assets are copied as they are — it is a normal
+// Node server (`server.mjs` + `dist/`), not a single-file bundle, because its assets are content-hashed and its fonts are
+// read from disk.
+cpSync(join(root, 'apps/storefront/dist'), join(stage, 'storefront/dist'), { recursive: true })
+cpSync(join(root, 'apps/storefront/server.mjs'), join(stage, 'storefront/server.mjs'))
+// The env the server reads on startup, with the bundled admin as its API origin.
+writeFileSync(
+  join(stage, 'storefront/.env'),
+  [
+    `SHOPNEX_URL=http://127.0.0.1:\${ADMIN_PORT}`,
+    `SHOPNEX_PUBLIC_URL=\${APP_URL}`,
+    `VITE_SHOPNEX_URL=\${APP_URL}`,
+    `VITE_SHOPNEX_PUBLIC_URL=\${APP_URL}`,
+    `APP_URL=\${APP_URL}`,
+    '',
+  ].join('\n'),
+)
 
 // Optional apps (create-shopnex --with): each one is a single file, bundled the way its Docker image is
 for (const app of ['stripe', 'cj-dropshipping', 'shippo', 'reviews', 'paypal']) {
