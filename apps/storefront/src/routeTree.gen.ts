@@ -15,8 +15,10 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as OrderReturnRouteImport } from './routes/order-return'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CollectionsHandleRouteImport } from './routes/collections/$handle'
 import { Route as OrdersIdRouteImport } from './routes/orders/$id'
 import { Route as PagesHandleRouteImport } from './routes/pages/$handle'
@@ -52,6 +54,11 @@ const OrderReturnRoute = OrderReturnRouteImport.update({
   path: '/order-return',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchRoute = SearchRouteImport.update({
   id: '/search',
   path: '/search',
@@ -60,6 +67,11 @@ const SearchRoute = SearchRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionsHandleRoute = CollectionsHandleRouteImport.update({
@@ -90,8 +102,10 @@ export interface FileRoutesByFullPath {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/order-return': typeof OrderReturnRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/collections/$handle': typeof CollectionsHandleRoute
   '/orders/$id': typeof OrdersIdRoute
   '/pages/$handle': typeof PagesHandleRoute
@@ -104,8 +118,10 @@ export interface FileRoutesByTo {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/order-return': typeof OrderReturnRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/collections/$handle': typeof CollectionsHandleRoute
   '/orders/$id': typeof OrdersIdRoute
   '/pages/$handle': typeof PagesHandleRoute
@@ -119,8 +135,10 @@ export interface FileRoutesById {
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
   '/order-return': typeof OrderReturnRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/collections/$handle': typeof CollectionsHandleRoute
   '/orders/$id': typeof OrdersIdRoute
   '/pages/$handle': typeof PagesHandleRoute
@@ -135,8 +153,10 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/order-return'
+    | '/robots.txt'
     | '/search'
     | '/shop'
+    | '/sitemap.xml'
     | '/collections/$handle'
     | '/orders/$id'
     | '/pages/$handle'
@@ -149,8 +169,10 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/order-return'
+    | '/robots.txt'
     | '/search'
     | '/shop'
+    | '/sitemap.xml'
     | '/collections/$handle'
     | '/orders/$id'
     | '/pages/$handle'
@@ -163,8 +185,10 @@ export interface FileRouteTypes {
     | '/cart'
     | '/checkout'
     | '/order-return'
+    | '/robots.txt'
     | '/search'
     | '/shop'
+    | '/sitemap.xml'
     | '/collections/$handle'
     | '/orders/$id'
     | '/pages/$handle'
@@ -178,8 +202,10 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   OrderReturnRoute: typeof OrderReturnRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SearchRoute: typeof SearchRoute
   ShopRoute: typeof ShopRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   CollectionsHandleRoute: typeof CollectionsHandleRoute
   OrdersIdRoute: typeof OrdersIdRoute
   PagesHandleRoute: typeof PagesHandleRoute
@@ -230,6 +256,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrderReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/search': {
       id: '/search'
       path: '/search'
@@ -242,6 +275,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collections/$handle': {
@@ -282,8 +322,10 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   OrderReturnRoute: OrderReturnRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SearchRoute: SearchRoute,
   ShopRoute: ShopRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   CollectionsHandleRoute: CollectionsHandleRoute,
   OrdersIdRoute: OrdersIdRoute,
   PagesHandleRoute: PagesHandleRoute,
