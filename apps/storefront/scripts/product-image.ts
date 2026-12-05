@@ -114,14 +114,6 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
 }
 
-function setPixel(pixels: Uint8Array, width: number, x: number, y: number, colour: Rgb, alpha = 255): void {
-  const index = (y * width + x) * 4
-  pixels[index] = Math.round(colour[0])
-  pixels[index + 1] = Math.round(colour[1])
-  pixels[index + 2] = Math.round(colour[2])
-  pixels[index + 3] = alpha
-}
-
 /** Source-over blending onto an RGBA buffer. */
 function blendPixel(pixels: Uint8Array, width: number, x: number, y: number, colour: Rgb, alpha: number): void {
   const index = (y * width + x) * 4

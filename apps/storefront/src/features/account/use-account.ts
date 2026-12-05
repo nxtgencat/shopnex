@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useMemo } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { Customer } from '@shopnex/storefront-sdk'
+import { useCallback, useMemo } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { browserClient } from '@/lib/api/shopnex'
-import { customerQuery } from '@/lib/api/queries'
 import { customerToken } from '@/lib/auth'
 import { messageForError } from '@/lib/api/errors'
 
@@ -22,7 +20,7 @@ export function useAccount() {
       try {
         await client.customer.requestCode({ email: email.trim() })
       } catch (error) {
-        throw new Error(messageForError(error))
+        throw new Error(messageForError(error), { cause: error })
       }
     },
     [client],
@@ -35,7 +33,7 @@ export function useAccount() {
         customerToken.set(result.token)
         queryClient.setQueryData(['customer'], result.customer)
       } catch (error) {
-        throw new Error(messageForError(error))
+        throw new Error(messageForError(error), { cause: error })
       }
     },
     [client, queryClient],
@@ -47,7 +45,7 @@ export function useAccount() {
         const customer = await client.customer.update(patch)
         queryClient.setQueryData(['customer'], customer)
       } catch (error) {
-        throw new Error(messageForError(error))
+        throw new Error(messageForError(error), { cause: error })
       }
     },
     [client, queryClient],

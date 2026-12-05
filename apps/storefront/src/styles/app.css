@@ -198,7 +198,7 @@
 
 
 /* The design's `.tb` puts `em` (the price) on row 1 by name. In CSS Grid an item with an explicit row is placed before
-   auto-placed ones, so the title (`b`, auto) lands in the next free cell — under the price. The reference's markup happens
+   auto-placed ones, so the title (`b`, auto) lands in the next free cell - under the price. The reference's markup happens
    to work because the price is the second child; stating both columns keeps the design's intent with any child order. */
 .tb {
   display: grid;
@@ -240,17 +240,8 @@
   opacity: 1;
 }
 
-/* A selected product option: the nav's `.chip.on` is a dark pill meant for navigation, which would make an option chip
-   white-on-dark in a light column. The catalogue's chips keep the light surface and mark selection with the ink border. */
-.opt .chip.on {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
-}
-
-/* The nav's `.chip.on` is a dark pill for navigation. A product option uses the same `on` class for its selected state, and
-   would inherit white text on the dark pill in an otherwise light column — which is right for the design's own opt chips
-   (dark fill, cream text). This rule keeps that look with the design's ink token. */
+/* A selected product option. The nav's `.chip.on` is a dark pill for navigation; a product option reuses the class for its
+   selected state, so this states the design's own look â€” ink fill, cream text â€” in a column that is otherwise light. */
 .opt .chip.on {
   background: var(--ink);
   color: var(--cream);

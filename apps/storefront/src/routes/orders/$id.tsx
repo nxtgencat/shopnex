@@ -1,13 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo } from 'react'
 import type { CustomerOrder, Shop } from '@shopnex/storefront-sdk'
 import { OrderPage } from '@/features/orders/order-page'
 import { useSession } from '@/lib/useSession'
 import { browserClient } from '@/lib/api/shopnex'
 import { orderQuery, shopQuery } from '@/lib/api/queries'
 import { messageForError } from '@/lib/api/errors'
-import { formatMoney } from '@/lib/domain/money'
 
 /**
  * `/orders/$id` — the order's placed screen.

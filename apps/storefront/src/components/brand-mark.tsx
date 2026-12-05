@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import type { Menu } from '@shopnex/storefront-sdk'
 
 /**
  * The brand. The API exposes no shop logo (`shops.logo` is not in the storefront contract), so the mark is the shop's

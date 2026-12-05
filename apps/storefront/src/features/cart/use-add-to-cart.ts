@@ -1,6 +1,5 @@
 import { useCallback, useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import type { Cart } from '@shopnex/storefront-sdk'
 import { browserClient } from '@/lib/api/shopnex'
 import { cartToken } from '@/lib/auth'
@@ -48,11 +47,11 @@ export function useAddToCart(): (variantId: string, quantity: number) => Promise
             return cart
           } catch (inner) {
             log.error('cart create after a gone cart', inner)
-            throw new Error(messageForError(inner))
+            throw new Error(messageForError(inner), { cause: inner })
           }
         }
         log.error('cart add', error)
-        throw new Error(messageForError(error))
+        throw new Error(messageForError(error), { cause: error })
       }
     },
     [client, queryClient],

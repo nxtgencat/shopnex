@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { Cart, CartLine, CheckoutOptions, Shop } from '@shopnex/storefront-sdk'
 import { gsap } from 'gsap'
 import { Icon } from '@/components/ui/icon'
 import { formatMoney } from '@/lib/domain/money'
 import { discountState, freeShippingSignal, lineStatus } from '@/lib/domain/cart'
+import { messageForError } from '@/lib/api/errors'
 import { accentFor, usableImage } from '@/lib/domain/tone'
 import { prefersReducedMotion } from '@/motion/smooth-scroll'
 import { useSmoothScroll } from '@/motion/smooth-scroll'
@@ -40,6 +41,9 @@ export function CartDrawer({
   onApplyDiscount: (code: string) => Promise<void>
   onRemoveDiscount: () => Promise<void>
 }) {
+  const [code, setCode] = useState('')
+  const [applyingCode, setApplyingCode] = useState(false)
+  const [codeError, setCodeError] = useState<string | null>(null)
   const sheetRef = useRef<HTMLElement>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -169,7 +173,34 @@ export function CartDrawer({
                   Remove
                 </button>
               </p>
-            ) : null}
+            ) : (
+              <form
+                className="f"
+                style={{ marginBottom: 8 }}
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  if (!code.trim() || applyingCode) return
+                  setApplyingCode(true)
+                  setCodeError(null)
+                  void onApplyDiscount(code)
+                    .then(() => setCode(''))
+                    .catch((error: unknown) => setCodeError(messageForError(error)))
+                    .finally(() => setApplyingCode(false))
+                }}
+              >
+                <input
+                  value={code}
+                  onChange={(event) => setCode(event.target.value)}
+                  aria-label="Discount code"
+                  placeholder="Discount code"
+                  autoComplete="off"
+                />
+                <button className="btn ol" type="submit" disabled={applyingCode || !code.trim()}>
+                  Apply
+                </button>
+                {codeError ? <p className="field-error">{codeError}</p> : null}
+              </form>
+            )}
 
             <div className="tot">
               <div>

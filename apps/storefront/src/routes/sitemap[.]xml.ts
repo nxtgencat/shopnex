@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import type { Collection, Page, Product } from '@shopnex/storefront-sdk'
 import { apiClient } from '@/lib/api/shopnex'
-import { collectionsQuery, pagesQuery, productsQuery } from '@/lib/api/queries'
 import type { Connection } from '@/lib/api/queries'
 import { buildSitemap, type SitemapEntry } from '@/lib/seo/sitemap'
 import { log } from '@/lib/log'
@@ -41,7 +40,6 @@ export const Route = createFileRoute('/sitemap.xml')({
         const more = async <T,>(
           connection: Connection<T>,
           next: (after: string) => Promise<Connection<T>>,
-          take: (node: T) => string,
         ): Promise<Connection<T>> => {
           if (!connection.pageInfo.hasNextPage || !connection.pageInfo.endCursor) return connection
           try {
@@ -52,9 +50,9 @@ export const Route = createFileRoute('/sitemap.xml')({
           }
         }
 
-        const allProducts = await more(products, (after) => client.products.list({ first: 100, after }) as Promise<Connection<Product>>, (node) => node.handle)
-        const allCollections = await more(collections, (after) => client.collections.list({ first: 100, after }) as Promise<Connection<Collection>>, (node) => node.handle)
-        const allPages = await more(pages, (after) => client.pages.list({ first: 100, after }) as Promise<Connection<Page>>, (node) => node.handle)
+        const allProducts = await more(products, (after) => client.products.list({ first: 100, after }) as Promise<Connection<Product>>)
+        const allCollections = await more(collections, (after) => client.collections.list({ first: 100, after }) as Promise<Connection<Collection>>)
+        const allPages = await more(pages, (after) => client.pages.list({ first: 100, after }) as Promise<Connection<Page>>)
 
         const xml = buildSitemap({
           origin,

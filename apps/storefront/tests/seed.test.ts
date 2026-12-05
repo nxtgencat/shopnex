@@ -14,7 +14,7 @@ before(async () => {
   ;({ sql } = await import('drizzle-orm'))
 })
 
-async function count(table: string, shopId = 'default'): Promise<number> {
+async function count(table: string): Promise<number> {
   const result = await db.execute(sql.raw(`select count(*)::int as n from ${table}`))
   return Number((result.rows[0] as { n: number }).n)
 }

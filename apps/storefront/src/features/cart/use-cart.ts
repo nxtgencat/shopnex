@@ -71,7 +71,7 @@ export function useCart(): CartApi {
         store(await operation())
       } catch (error) {
         log.error('cart mutation', error)
-        throw new Error(messageForError(error))
+        throw new Error(messageForError(error), { cause: error })
       }
     },
     [store],

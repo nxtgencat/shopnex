@@ -88,7 +88,7 @@ test('an invalid coupon is refused with a reason, not silently', async ({ page }
   await addToCart(page, 'Bud Vase')
   await page.goto('/cart')
   await waitForHydration(page)
-  await page.getByLabel('Discount code').fill('NOT-A-CODE')
+  await page.getByLabel('Discount code').first().fill('NOT-A-CODE')
   await page.getByRole('button', { name: 'Apply' }).click()
   await expect(page.locator('.field-error, .mono').filter({ hasText: /code|not available/i }).first()).toBeVisible()
 })

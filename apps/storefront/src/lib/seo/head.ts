@@ -70,16 +70,18 @@ function cut(text: string): string {
 
 /** Minor units to the major-unit number the preview and structured data need. */
 export function majorUnits(amountMinor: number, currencyCode: string, language?: string): number {
-  let digits = 2
-  try {
-    digits =
-      new Intl.NumberFormat(currencyCode === 'INR' ? 'en-IN' : (language ?? 'en'), {
-        style: 'currency',
-        currency: currencyCode,
-      }).resolvedOptions().maximumFractionDigits ?? 2
-  } catch {
-    digits = 2
-  }
+  const digits = (() => {
+    try {
+      return (
+        new Intl.NumberFormat(currencyCode === 'INR' ? 'en-IN' : (language ?? 'en'), {
+          style: 'currency',
+          currency: currencyCode,
+        }).resolvedOptions().maximumFractionDigits ?? 2
+      )
+    } catch {
+      return 2
+    }
+  })()
   return amountMinor / 10 ** digits
 }
 
