@@ -20,3 +20,8 @@ report-site/
 
 # A generate run that died while writing leaves its temp file
 admin-api.gen.ts.tmp
+
+.playwright-cli
+temp
+*.log
+.playwright-cli/
