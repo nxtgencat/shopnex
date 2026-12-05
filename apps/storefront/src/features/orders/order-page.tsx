@@ -1,0 +1,195 @@
+import { Link } from '@tanstack/react-router'
+import type { CustomerOrder, Shop } from '@shopnex/storefront-sdk'
+import { Icon } from '@/components/ui/icon'
+import { formatMoney } from '@/lib/domain/money'
+import { orderStatusLabel, orderTimeline } from '@/lib/domain/order'
+
+/**
+ * The order screen, the design's placed page: a mesh hero with the check and the title, the timeline of bars, the lines,
+ * the totals and the delivery address.
+ *
+ * What it will not do: claim a payment it has not been told about. A manual order says the shop will confirm; an app-paid
+ * order whose status is still `pending` says "waiting for payment confirmation" and offers the hosted page, which polls
+ * the provider. "Paid" appears only when `financialStatus` is paid.
+ */
+export function OrderPage({
+  order,
+  shop,
+  orderNumber,
+  hostedConfirmationUrl,
+}: {
+  order: CustomerOrder
+  shop: Pick<Shop, 'name' | 'currencyCode' | 'languageCode'> | null
+  /** What the buyer was shown ("#1001"); falls back to the order number. */
+  orderNumber?: number
+  /** The hosted checkout's confirmation page, when the order was paid there. */
+  hostedConfirmationUrl?: string | null
+}) {
+  const language = shop?.languageCode
+  const timeline = orderTimeline(order)
+  const status = orderStatusLabel(order)
+  const paid = order.financialStatus === 'paid' || order.financialStatus === 'partially_refunded'
+
+  return (
+    <>
+      <section className="hero mesh ohr" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+        <div className="rings" />
+        <div className="cr" style={{ position: 'absolute', left: 'clamp(16px,3.5vw,50px)', top: 'var(--top)', zIndex: 60 }}>
+          <Link className="back" to="/account" aria-label="Back to your account">
+            <Icon name="arrowLeft" size={18} />
+          </Link>
+          <nav aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <i>/</i>
+            <Link to="/account">Account</Link>
+            <i>/</i>
+            <span>#{orderNumber ?? order.orderNumber}</span>
+          </nav>
+        </div>
+        <span className="chk" aria-hidden="true">
+          <Icon name="check" size={84} strokeWidth={2.4} />
+        </span>
+        <h1 className="title disp">{paid ? 'Your order' : 'Order placed'}</h1>
+      </section>
+
+      <div className="pg">
+        <div className="two">
+          <div className="card2">
+            <p className="mono" style={{ marginBottom: 14 }}>
+              Order #{orderNumber ?? order.orderNumber} · {new Date(order.createdAt).toLocaleDateString(language === 'en' ? undefined : language, {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+              })}
+            </p>
+
+            <div className="tlw">
+              {timeline.map((step) => (
+                <div key={step.id} className={step.state === 'done' ? 'on' : undefined}>
+                  <i />
+                  <span>{step.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="lst">
+              {order.lines.map((line) => (
+                <div className="ir" key={`${line.title}-${line.variantTitle ?? ''}-${line.quantity}`}>
+                  <div className="ct mesh" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+                    {line.image?.url ? <img src={line.image.url} alt="" /> : null}
+                  </div>
+                  <div>
+                    <b>
+                      {line.title} × {line.quantity}
+                    </b>
+                    {line.variantTitle ? <span className="mono" style={{ opacity: 0.6 }}>{line.variantTitle}</span> : null}
+                  </div>
+                  <b className="mono">{formatMoney(line.totalPrice, language)}</b>
+                </div>
+              ))}
+            </div>
+
+            {order.fulfillments.length > 0 ? (
+              <div style={{ marginTop: 20 }}>
+                <p className="mono" style={{ marginBottom: 8 }}>Tracking</p>
+                {order.fulfillments.map((fulfillment) => (
+                  <p key={`${fulfillment.createdAt}-${fulfillment.trackingNumber ?? ''}`}>
+                    {fulfillment.trackingCompany ? `${fulfillment.trackingCompany} · ` : ''}
+                    {fulfillment.trackingNumber ?? ''}
+                    {fulfillment.trackingUrl ? (
+                      <>
+                        {' '}
+                        <a className="lnk" href={fulfillment.trackingUrl} target="_blank" rel="noreferrer">
+                          Track
+                        </a>
+                      </>
+                    ) : null}
+                  </p>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          <aside className="card2 stk">
+            <h3 className="disp" style={{ marginBottom: 14 }}>
+              Summary
+            </h3>
+            <div className="tot" style={{ border: 0, padding: 0, margin: 0 }}>
+              <div>
+                <span>Subtotal</span>
+                <b>{formatMoney(order.subtotalPrice, language)}</b>
+              </div>
+              {order.totalDiscounts.amountMinor > 0 ? (
+                <div>
+                  <span>Discount</span>
+                  <b>−{formatMoney(order.totalDiscounts, language)}</b>
+                </div>
+              ) : null}
+              <div>
+                <span>Shipping</span>
+                <b>{order.shippingPrice.amountMinor === 0 ? 'Free' : formatMoney(order.shippingPrice, language)}</b>
+              </div>
+              {order.totalTax.amountMinor > 0 ? (
+                <div>
+                  <span>Tax</span>
+                  <b>{formatMoney(order.totalTax, language)}</b>
+                </div>
+              ) : null}
+              <div>
+                <span>Total</span>
+                <b>{formatMoney(order.totalPrice, language)}</b>
+              </div>
+            </div>
+
+            {order.shippingAddress ? (
+              <div className="tot">
+                <p className="mono">Deliver to</p>
+                <span>
+                  {order.shippingAddress.name}
+                  {order.shippingAddress.company ? `, ${order.shippingAddress.company}` : ''}
+                  <br />
+                  {order.shippingAddress.address1}
+                  {order.shippingAddress.address2 ? `, ${order.shippingAddress.address2}` : ''}
+                  <br />
+                  {order.shippingAddress.city}
+                  {order.shippingAddress.province ? `, ${order.shippingAddress.province}` : ''} {order.shippingAddress.zip}
+                  <br />
+                  {order.shippingAddress.countryCode}
+                </span>
+              </div>
+            ) : null}
+
+            <div className="tot">
+              <p className="mono">Payment</p>
+              <span>
+                {order.paymentMethod ?? '—'}
+                {paid ? '' : ' · awaiting confirmation'}
+              </span>
+              {!paid && order.paymentInstructions ? (
+                <span style={{ marginTop: 6 }}>{order.paymentInstructions}</span>
+              ) : null}
+              {!paid && hostedConfirmationUrl ? (
+                <a className="lnk mono" href={hostedConfirmationUrl} style={{ marginTop: 8 }}>
+                  Check payment status on the shop’s page
+                </a>
+              ) : null}
+              <p className="mono" style={{ marginTop: 12 }}>Status</p>
+              <span className={`bdg2 ${status.tone === 'warning' ? 'p' : ''}`} style={{ justifySelf: 'start' }}>
+                {status.label}
+              </span>
+            </div>
+          </aside>
+        </div>
+
+        <div className="ar" style={{ justifyContent: 'flex-start' }}>
+          <Link className="btn pri" to="/shop">
+            Continue shopping
+          </Link>
+          <Link className="btn ol" to="/account">
+            All my orders
+          </Link>
+        </div>
+      </div>
+    </>
+  )
+}

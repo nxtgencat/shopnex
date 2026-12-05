@@ -4,7 +4,7 @@ import type { Customer } from '@shopnex/storefront-sdk'
 import { browserClient } from '@/lib/api/shopnex'
 import { customerQuery } from '@/lib/api/queries'
 import { messageForError, isUnauthorized } from '@/lib/api/errors'
-import { customerToken, onUnauthorized, signOut as clearAndRevoke } from '@/lib/auth'
+import { customerToken, onUnauthorized, signOut as clearAndRevoke, subscribeToTokens } from '@/lib/auth'
 import { log } from '@/lib/log'
 
 export interface Session {
@@ -31,12 +31,15 @@ export function useSession(): Session {
   const [hasToken, setHasToken] = useState(() => customerToken.get() !== null)
   const clearedOnce = useRef(false)
 
-  // Signing in or out in another tab changes the token without a re-render here.
+  // Signing in or out changes the token without a re-render here: the token store notifies this hook, and a change in
+  // another tab arrives through the storage event.
   useEffect(() => {
     const sync = () => setHasToken(customerToken.get() !== null)
+    const unsubscribe = subscribeToTokens(sync)
     window.addEventListener('storage', sync)
     window.addEventListener('focus', sync)
     return () => {
+      unsubscribe()
       window.removeEventListener('storage', sync)
       window.removeEventListener('focus', sync)
     }

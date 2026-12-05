@@ -46,8 +46,15 @@ export function useCart(): CartApi {
     retry: false,
     staleTime: 0,
   })
-
   const cart = (cartQueryResult.data as Cart | undefined) ?? null
+
+  // A cart that was checked out is no longer a cart. Its token stays in storage after a reload, so the first read of a
+  // `completed` cart clears it: the badge shows zero and the next add starts a new cart.
+  useEffect(() => {
+    if (cart?.status !== 'completed') return
+    if (cartToken.get() !== cart.id) return
+    cartToken.clear()
+  }, [cart])
 
   const store = useCallback(
     (next: Cart) => {
