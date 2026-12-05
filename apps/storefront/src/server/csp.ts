@@ -17,7 +17,7 @@ export interface CspInput {
   nonce: string
   /** Full script URLs from `shop.scripts`; only their origins are used. */
   scripts: string[]
-  /** The API origin the browser calls. */
+  /** The API origin the browser calls. Its scheme is allowed for images too (media is served from there). */
   apiOrigin?: string
   /** Extra image hosts, e.g. a CDN a merchant uses for product media. */
   imageOrigins?: string[]
@@ -25,7 +25,9 @@ export interface CspInput {
 
 export function buildCsp(input: CspInput): string {
   const scriptOrigins = unique(input.scripts.map(originOf).filter((value): value is string => Boolean(value)))
-  const imageOrigins = unique(["'self'", 'https:', ...(input.imageOrigins ?? [])])
+  // Product media is served by the API itself (`APP_URL/api/files/...`), which is https in production and http on
+  // localhost. Allowing only `https:` would block every product image in development, so the API origin is named.
+  const imageOrigins = unique(["'self'", 'https:', ...(input.apiOrigin ? [input.apiOrigin] : []), ...(input.imageOrigins ?? [])])
   const connect = unique(["'self'", ...(input.apiOrigin ? [input.apiOrigin] : []), ...scriptOrigins])
 
   return [

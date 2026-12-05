@@ -22,9 +22,9 @@ test('the storefront cannot be framed', () => {
 })
 
 test('images may come from the API media host and data:', () => {
-  const csp = buildCsp({ nonce: 'n', scripts: [] })
+  const csp = buildCsp({ nonce: 'n', scripts: [], apiOrigin: 'http://localhost:3000' })
   const img = /img-src ([^;]+)/.exec(csp)?.[1] ?? ''
-  for (const source of ["'self'", 'https:', 'data:']) assert.ok(img.includes(source), source)
+  for (const source of ["'self'", 'https:', 'data:', 'http://localhost:3000']) assert.ok(img.includes(source), source)
 })
 
 test('connect-src names the API origin', () => {

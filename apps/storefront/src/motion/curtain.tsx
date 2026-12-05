@@ -6,13 +6,12 @@ import { prefersReducedMotion } from '@/motion/smooth-scroll'
 /**
  * The page curtain, exactly as the reference draws it:
  *
- * - **First paint**: the mesh sheet already covers the page, and after 0.5 s it wipes upward over 1.1 s (`expo.inOut`),
- *   revealing the page.
- * - **Every navigation**: it rises from the bottom (`inset(100% 0 0 0)` → `inset(0)`), the new route swaps in under it,
- *   then it leaves upward (`inset(0 0 100% 0)`), 0.8 s and 0.9 s with a 0.15 s hold — the reference's own timings.
+ * - **First paint**: the mesh sheet covers the page, and after 0.5 s it wipes upward over 1.1 s (`expo.inOut`).
+ * - **Every navigation**: it rises from the bottom (`inset(100% 0 0 0)` → `inset(0)`), covers the swap, then leaves upward
+ *   (`inset(0 0 100% 0)`), 0.8 s and 0.9 s with a 0.15 s hold — the reference's own timings.
  *
- * In this app the swap is the router's: a pathname change re-renders `<Outlet/>` at once, and the curtain covers that
- * moment rather than delaying it. Under reduced motion nothing is drawn.
+ * Under reduced motion it starts hidden: the design's animation is decoration, and a motion-sensitive visitor should not
+ * wait for it.
  */
 export function PageCurtain({ colour, word }: { colour: string; word: string }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
@@ -23,6 +22,7 @@ export function PageCurtain({ colour, word }: { colour: string; word: string }) 
     const sheet = sheetRef.current
     if (!sheet) return
     sheet.style.setProperty('--c', colour)
+
     if (prefersReducedMotion()) {
       gsap.set(sheet, { clipPath: 'inset(0 0 100% 0)' })
       previous.current = pathname
@@ -34,8 +34,13 @@ export function PageCurtain({ colour, word }: { colour: string; word: string }) 
 
     const timeline = gsap.timeline()
     if (first) {
-      // The sheet starts covering the viewport (no clip-path), then lifts.
-      timeline.to(sheet, { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut', delay: 0.5 })
+      // The sheet starts covering the viewport, then lifts. `fromTo` rather than `to`: the server HTML has no clip-path, so
+      // a `to` would animate from an already-hidden state on the first frame.
+      timeline.fromTo(
+        sheet,
+        { clipPath: 'inset(0% 0 0 0)' },
+        { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut', delay: 0.5 },
+      )
     } else {
       timeline
         .set(sheet, { clipPath: 'inset(100% 0 0 0)' })

@@ -183,6 +183,8 @@ export function Hero({ products, language }: { products: Product[]; language?: s
                   {character}
                 </span>
               ))}
+              {/* The reference's splitter keeps the space inside the word wrapper, so words stay separate on one line. */}
+              <span className="ch">&nbsp;</span>
             </span>
           ))}
       </h1>
