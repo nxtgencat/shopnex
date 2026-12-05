@@ -6,3 +6,8 @@ dist/
 !.env.example
 playwright-report/
 test-results/
+.playwright-cli/
+*.log
+out.log
+err.log
+*.png.tmp

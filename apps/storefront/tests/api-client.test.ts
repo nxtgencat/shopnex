@@ -8,6 +8,9 @@ import { CUSTOMER_TOKEN_HEADER, LANGUAGE_HEADER, PUBLISHABLE_KEY_HEADER } from '
 process.env.SHOPNEX_URL = 'http://localhost:3000'
 process.env.SHOPNEX_PUBLIC_URL = 'https://api.shop.example'
 process.env.SHOPNEX_PUBLISHABLE_KEY = 'pk_test'
+// The browser bundle only sees VITE_* names; the server sees the plain ones. Both are part of the contract.
+process.env.VITE_SHOPNEX_URL = 'http://localhost:3000'
+process.env.VITE_SHOPNEX_PUBLIC_URL = 'https://api.shop.example'
 
 function recorder() {
   const calls: { url: string; headers: Headers }[] = []
