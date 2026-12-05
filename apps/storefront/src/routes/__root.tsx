@@ -14,6 +14,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: 'Layered' },
     ],
+    // The design's three families, preloaded so the first paint has its type instead of a flash of fallback.
+    links: [
+      { rel: 'preload', href: '/fonts/archivo-black-400.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      { rel: 'preload', href: '/fonts/inter-variable.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      { rel: 'preload', href: '/fonts/dm-mono-500.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+    ],
   }),
   notFoundComponent: NotFound,
   component: RootComponent,

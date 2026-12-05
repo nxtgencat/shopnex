@@ -1,2 +1,99 @@
 @import 'tailwindcss';
 @import './tokens.css';
+
+/*
+ * The four faces the design uses, served from this origin. The reference embeds them as base64 in its <style>; these are
+ * the same bytes extracted to files, so the type is identical while HTML stays small and fonts are cached and preloaded.
+ * Inter is the variable file (weight 100-900), which is why one declaration covers every body weight.
+ */
+@font-face {
+  font-family: 'Archivo Black';
+  src: url('/fonts/archivo-black-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('/fonts/dm-mono-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('/fonts/dm-mono-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+/*
+ * States the reference does not draw, extended in its own language: a skeleton in the cream/ink palette, an authored
+ * empty state (the design already has .empty; this adds the body copy), a field error, a visible focus ring, and an image
+ * fallback that holds the layout when a product image is missing.
+ */
+.skeleton {
+  border-radius: 22px;
+  background: linear-gradient(100deg, rgba(43, 13, 20, 0.06) 30%, rgba(43, 13, 20, 0.12) 50%, rgba(43, 13, 20, 0.06) 70%);
+  background-size: 220% 100%;
+  animation: sk 1.4s linear infinite;
+}
+
+@keyframes sk {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+.empty-state {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+  padding: 56px 16px;
+}
+
+.empty-state p {
+  max-width: 44ch;
+  line-height: 1.55;
+  opacity: 0.75;
+}
+
+.field-error {
+  font-size: 12.5px;
+  color: #b3261e;
+}
+
+.img-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--g), linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(43, 13, 20, 0.08));
+  color: rgba(43, 13, 20, 0.45);
+}
+
+.img-fallback svg {
+  width: 40%;
+  max-width: 120px;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
