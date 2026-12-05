@@ -2,7 +2,9 @@ import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
 import { NotFound } from '@/components/not-found'
+import { AppScripts } from '@/components/app-scripts'
 import { CartShell } from '@/components/cart-shell'
+import { ConsentBanner } from '@/components/consent'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { PageCurtain } from '@/motion/curtain'
@@ -107,6 +109,8 @@ function Shell() {
           </main>
           <SiteFooter menu={currentMenu} shopName={currentShop?.name ?? null} />
           <Scrollbar />
+          <ConsentBanner ask={Boolean(currentShop?.cookieBanner)} shopName={currentShop?.name ?? null} />
+          <AppScripts scripts={currentShop?.scripts ?? []} askConsent={Boolean(currentShop?.cookieBanner)} />
         </>
       )}
     </CartShell>

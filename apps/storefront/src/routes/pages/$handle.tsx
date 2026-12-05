@@ -1,10 +1,72 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, notFound } from '@tanstack/react-router'
+import type { Page, Shop } from '@shopnex/storefront-sdk'
+import { apiClient } from '@/lib/api/shopnex'
+import { pageQuery, shopQuery } from '@/lib/api/queries'
+import { log } from '@/lib/log'
+import { SafeHtml } from '@/lib/safe-html'
+import { Icon } from '@/components/ui/icon'
+import { Link } from '@tanstack/react-router'
 
+/**
+ * `/pages/$handle` — the merchant's own pages (about, contact, policies), server-rendered.
+ *
+ * This is where all of the shop's editorial copy comes from: the home page's "how it's made", the contact page, the
+ * policies. Nothing here is written into the bundle, and a handle the shop has not published is a real 404.
+ */
 export const Route = createFileRoute('/pages/$handle')({
-  component: Page,
+  loader: async ({ context, params }) => {
+    const client = apiClient()
+    let page: Page
+    try {
+      page = (await context.queryClient.ensureQueryData(pageQuery(client, params.handle))) as Page
+    } catch (error) {
+      log.warn(`page ${params.handle}: not found`, error)
+      throw notFound()
+    }
+    const shop = (await context.queryClient.ensureQueryData(shopQuery(client)).catch(() => null)) as Shop | null
+    return { page, shop }
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return { meta: [{ title: 'Not found' }, { name: 'robots', content: 'noindex' }] }
+    const { page, shop } = loaderData
+    const title = page.seo?.title?.trim() || `${page.title} — ${shop?.name ?? 'Shop'}`
+    const description = page.seo?.description?.trim() || page.bodySummary
+    return {
+      meta: [
+        { title },
+        ...(description ? [{ name: 'description', content: description }] : []),
+        { property: 'og:title', content: page.title },
+        ...(description ? [{ property: 'og:description', content: description }] : []),
+      ],
+    }
+  },
+  component: PageRoute,
 })
 
-function Page() {
-  const { handle } = Route.useParams()
-  return <h1 className="disp">{handle}</h1>
+function PageRoute() {
+  const { page } = Route.useLoaderData()
+  return (
+    <>
+      <section className="ph mesh" style={{ '--c': '#b5705e' } as React.CSSProperties}>
+        <div className="reveal mesh" />
+        <div className="rings" />
+        <div className="cr">
+          <Link className="back" to="/" aria-label="Back home">
+            <Icon name="arrowLeft" size={18} />
+          </Link>
+          <nav aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <i>/</i>
+            <span>{page.title}</span>
+          </nav>
+        </div>
+        <h1 className="disp h1">{page.title}</h1>
+      </section>
+      <div className="pg">
+        <article className="card2" style={{ maxWidth: 820, margin: '0 auto' }}>
+          <SafeHtml className="prose" html={page.body} />
+        </article>
+      </div>
+    </>
+  )
 }
