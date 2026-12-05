@@ -1,0 +1,28 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import handler from '../dist/server/server.js'
+
+async function get(path: string) {
+  const res = await handler.fetch(new Request(`http://localhost${path}`))
+  return { status: res.status, html: await res.text() }
+}
+
+test('the home route renders through the shell', async () => {
+  const { status, html } = await get('/')
+  assert.equal(status, 200)
+  assert.match(html, /<main id="main">/)
+})
+
+test('an unknown URL renders the 404 page', async () => {
+  const { status, html } = await get('/nope')
+  assert.equal(status, 404)
+  assert.match(html, /class="title disp out"/)
+  assert.match(html, />404</)
+})
+
+test('every declared route answers, not with a 404', async () => {
+  for (const path of ['/shop', '/search', '/cart', '/checkout', '/order-return', '/account', '/products/x', '/collections/x', '/pages/x', '/orders/x']) {
+    const { status } = await get(path)
+    assert.equal(status, 200, path)
+  }
+})
