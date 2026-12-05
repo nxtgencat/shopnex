@@ -1,16 +1,44 @@
-import { QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { NotFound } from '@/components/not-found'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { PageCurtain } from '@/motion/curtain'
 import { Scrollbar } from '@/motion/scrollbar'
 import { SmoothScroll, useReveal } from '@/motion/smooth-scroll'
+import { apiClient, browserClient } from '@/lib/api/shopnex'
+import { menuQuery, shopQuery } from '@/lib/api/queries'
+import { log } from '@/lib/log'
+import { useCartCount } from '@/lib/useCartCount'
+import type { Menu, Shop } from '@shopnex/storefront-sdk'
 import type { RouterContext } from '@/router'
 import '@/styles/app.css'
 
+/**
+ * The shell's two facts — the shop and its main menu — load on the server for the first request and from the query cache
+ * after that. They are the header, the footer and the document language, so they are read once at the root rather than
+ * by every page. A shop with no menu still renders its name; nothing is invented.
+ */
 export const Route = createRootRouteWithContext<RouterContext>()({
+  loader: async ({ context }) => {
+    const client = apiClient()
+    // A shop whose API is briefly unreachable still renders: the shell falls back to the empty state rather than a 500.
+    // The reason is logged, in development, so a misconfigured SHOPNEX_URL is not silent.
+    const load = async <T,>(promise: Promise<T>, what: string): Promise<T | null> => {
+      try {
+        return await promise
+      } catch (error) {
+        log.error(`root loader: ${what}`, error)
+        return null
+      }
+    }
+    const [shop, menu] = await Promise.all([
+      load(context.queryClient.ensureQueryData(shopQuery(client)) as Promise<Shop>, 'shop'),
+      load(context.queryClient.ensureQueryData(menuQuery(client, 'main-menu')) as Promise<Menu>, 'main menu'),
+    ])
+    return { shop, menu }
+  },
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -45,16 +73,37 @@ function RootComponent() {
     <RootDocument>
       <SmoothScroll>
         <QueryClientProvider client={Route.useRouteContext().queryClient}>
-          <PageCurtain colour="#2b0d14" word="Layered" />
-          <SiteHeader menu={null} cartCount={0} onCartClick={() => undefined} />
-          <main id="main">
-            <RoutedContent />
-          </main>
-          <SiteFooter menu={null} shopName={null} />
-          <Scrollbar />
+          <Shell />
         </QueryClientProvider>
       </SmoothScroll>
     </RootDocument>
+  )
+}
+
+function Shell() {
+  const { shop, menu } = Route.useLoaderData()
+  const client = useMemo(() => browserClient(), [])
+  const shopLive = useQuery({ ...shopQuery(client), initialData: shop ?? undefined, retry: false })
+  const menuLive = useQuery({ ...menuQuery(client, 'main-menu'), initialData: menu ?? undefined, retry: false })
+  const currentShop = (shopLive.data as Shop | undefined) ?? shop
+  const currentMenu = (menuLive.data as Menu | undefined) ?? menu
+  const { count } = useCartCount()
+
+  // The cart count is client state; the drawer listens for this event rather than the header owning cart state.
+  const openCart = () => {
+    window.dispatchEvent(new CustomEvent('shopnex:open-cart'))
+  }
+
+  return (
+    <>
+      <PageCurtain colour="#2b0d14" word={currentShop?.name ?? ''} />
+      <SiteHeader menu={currentMenu} cartCount={count} onCartClick={openCart} shopName={currentShop?.name ?? null} />
+      <main id="main">
+        <RoutedContent />
+      </main>
+      <SiteFooter menu={currentMenu} shopName={currentShop?.name ?? null} />
+      <Scrollbar />
+    </>
   )
 }
 
@@ -67,8 +116,9 @@ function RoutedContent() {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const { shop } = Route.useLoaderData()
   return (
-    <html lang="en">
+    <html lang={shop?.languageCode ?? 'en'}>
       <head>
         <HeadContent />
       </head>

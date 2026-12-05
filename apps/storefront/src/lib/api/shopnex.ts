@@ -38,7 +38,9 @@ function processEnv(key: string): string | undefined {
 }
 
 export function publishableKey(): string | undefined {
-  return isBrowser ? metaEnv().VITE_SHOPNEX_PUBLISHABLE_KEY : processEnv('SHOPNEX_PUBLISHABLE_KEY')
+  const value = isBrowser ? metaEnv().VITE_SHOPNEX_PUBLISHABLE_KEY : processEnv('SHOPNEX_PUBLISHABLE_KEY')
+  // An empty .env line is "no key", not a key of "".
+  return value && value.trim().length > 0 ? value : undefined
 }
 
 export function storefrontBaseUrl(runtime: 'server' | 'browser'): string {
@@ -85,6 +87,14 @@ export function serverClient(): StorefrontClient {
 /** The browser client. Carries the customer token when signed in. */
 export function browserClient(): StorefrontClient {
   return createApiClient({ runtime: 'browser' })
+}
+
+/**
+ * Whichever client this runtime is allowed to use. Loaders run on the server for the first request and in the browser
+ * after that, so they ask here rather than importing one client and being wrong half the time.
+ */
+export function apiClient(): StorefrontClient {
+  return typeof window === 'undefined' ? serverClient() : browserClient()
 }
 
 export type { StorefrontClient }

@@ -1,3 +1,7 @@
+// Runs against the built server. The API origin is configuration, exactly as in a deployment; the loader reads it on the
+// first request, so it is set before the import.
+process.env.SHOPNEX_URL = process.env.SHOPNEX_URL ?? 'http://localhost:3000'
+
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import handler from '../dist/server/server.js'
