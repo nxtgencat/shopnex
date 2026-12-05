@@ -25,3 +25,5 @@ admin-api.gen.ts.tmp
 temp
 *.log
 .playwright-cli/
+dev.err
+dev.log
