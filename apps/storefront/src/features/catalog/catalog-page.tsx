@@ -73,6 +73,12 @@ export function CatalogPage({
       </section>
 
       <div className="pg">
+        {description ? (
+          <p className="lead" style={{ marginBottom: 24 }}>
+            {description}
+          </p>
+        ) : null}
+
         <div className="fb">
           {collections.length > 0 && basePath === '/shop' ? (
             <div className="fcats" role="group" aria-label="Collections" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -155,12 +161,6 @@ export function CatalogPage({
         {search.q ? (
           <p className="mono" style={{ marginBottom: 18 }}>
             {totalLabel ?? `${products.length} result${products.length === 1 ? '' : 's'} for “${search.q}”`}
-          </p>
-        ) : null}
-
-        {description ? (
-          <p className="lead" style={{ marginBottom: 28 }}>
-            {description}
           </p>
         ) : null}
 
