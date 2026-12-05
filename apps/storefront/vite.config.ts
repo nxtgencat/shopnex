@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
+import { testEndpointsPlugin } from './src/server/test-endpoints-vite'
 
 const appDir = fileURLToPath(new URL('.', import.meta.url))
 
@@ -18,6 +19,6 @@ export default defineConfig(({ mode }) => {
       tsconfigPaths: true,
       alias: [{ find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) }],
     },
-    plugins: [tanstackStart(), tailwindcss(), react()],
+    plugins: [tanstackStart(), tailwindcss(), react(), testEndpointsPlugin()],
   }
 })

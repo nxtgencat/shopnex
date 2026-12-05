@@ -4,6 +4,7 @@ import { apiClient } from '@/lib/api/shopnex'
 import { pageQuery, shopQuery } from '@/lib/api/queries'
 import { log } from '@/lib/log'
 import { SafeHtml } from '@/lib/safe-html'
+import { absoluteUrl, storefrontOrigin } from '@/lib/seo/head'
 import { Icon } from '@/components/ui/icon'
 import { Link } from '@tanstack/react-router'
 
@@ -31,8 +32,12 @@ export const Route = createFileRoute('/pages/$handle')({
     const { page, shop } = loaderData
     const title = page.seo?.title?.trim() || `${page.title} — ${shop?.name ?? 'Shop'}`
     const description = page.seo?.description?.trim() || page.bodySummary
+    const url = absoluteUrl(storefrontOrigin(), `/pages/${page.handle}`)
     return {
+      links: [{ rel: 'canonical', href: url }],
       meta: [
+        { property: 'og:type', content: 'article' },
+        { property: 'og:url', content: url },
         { title },
         ...(description ? [{ name: 'description', content: description }] : []),
         { property: 'og:title', content: page.title },

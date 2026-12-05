@@ -6,15 +6,9 @@ import { apiClient } from '@/lib/api/shopnex'
 import { productQuery, productsQuery, shopQuery } from '@/lib/api/queries'
 import type { Connection } from '@/lib/api/queries'
 import { log } from '@/lib/log'
-import { buildProductHead, absoluteUrl } from '@/lib/seo/head'
+import { buildProductHead, absoluteUrl, storefrontOrigin } from '@/lib/seo/head'
 import { productJsonLd, jsonLdScript } from '@/lib/seo/jsonld'
 import { useAddToCart } from '@/features/cart/use-add-to-cart'
-
-/** The storefront's own origin: `APP_URL` on the server, the current origin in the browser. One canonical shape. */
-export function storefrontOrigin(): string {
-  if (typeof window !== 'undefined') return window.location.origin
-  return (typeof process !== 'undefined' && process.env.APP_URL) || ''
-}
 
 /**
  * `/products/$handle` — the product page, fully server-rendered: title, meta, canonical, OG image, price meta and JSON-LD

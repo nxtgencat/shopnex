@@ -45,11 +45,11 @@ test('reduced motion is a real rule, not a promise', () => {
 
 test('the four font files exist at the size the browser will fetch', async () => {
   for (const file of ['archivo-black-400', 'inter-variable', 'dm-mono-400', 'dm-mono-500']) {
-    const info = await stat(new URL(`../public/fonts/${file}.woff2`, import.meta.url))
+    const info = await stat(new URL(`../public/static/fonts/${file}.woff2`, import.meta.url))
     assert.ok(info.size > 10_000, file)
   }
   for (const file of ['archivo-black-400', 'inter-variable', 'dm-mono-400', 'dm-mono-500']) {
-    assert.match(app, new RegExp(`/fonts/${file}\\.woff2`))
+    assert.match(app, new RegExp(`/static/fonts/${file}\\.woff2`))
   }
 })
 

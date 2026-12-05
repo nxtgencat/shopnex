@@ -56,6 +56,8 @@ export interface SiteHeaderProps {
   onCartClick: () => void
   /** The shop's own name; the API has no logo field. */
   shopName?: string | null
+  /** `shop.customerAccounts`: false means the shop has no sign-in, so no account chip and no dead screen. */
+  customerAccounts?: boolean
   variant?: 'default' | 'light' | 'dark'
 }
 
@@ -86,7 +88,14 @@ export function isActiveRoute(pathname: string, to: string): boolean {
  * The highlight is measured from the link's own geometry (offsetLeft/offsetWidth), exactly as the reference does it, so it
  * follows the true width of a translated label instead of a guessed percentage.
  */
-export function SiteHeader({ menu, cartCount, onCartClick, shopName = null, variant = 'default' }: SiteHeaderProps) {
+export function SiteHeader({
+  menu,
+  cartCount,
+  onCartClick,
+  shopName = null,
+  customerAccounts = true,
+  variant = 'default',
+}: SiteHeaderProps) {
   const items = navItemsFromMenu(menu)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const [scrolled, setScrolled] = useState(false)
@@ -149,7 +158,7 @@ export function SiteHeader({ menu, cartCount, onCartClick, shopName = null, vari
       <BrandMark name={shopName} />
 
       {items.length > 0 ? (
-        <nav className="pill" aria-label="Sections" ref={pillRef}>
+        <nav className="pill" id="main-menu-pill" aria-label="Sections" ref={pillRef}>
           <span className="hl" ref={highlightRef} aria-hidden="true" />
           {items.map((item) =>
             item.external ? (
@@ -171,9 +180,11 @@ export function SiteHeader({ menu, cartCount, onCartClick, shopName = null, vari
       ) : null}
 
       <div className="acts">
-        <Link className="chip ic" to="/account" aria-label="Account">
-          <Icon name="account" size={19} />
-        </Link>
+        {customerAccounts ? (
+          <Link className="chip ic" to="/account" aria-label="Account">
+            <Icon name="account" size={19} />
+          </Link>
+        ) : null}
         <button ref={cartRef} type="button" className="chip ic" onClick={onCartClick} aria-label={label}>
           <Icon name="cart" size={19} />
           <span className="badge" aria-hidden="true">

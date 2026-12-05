@@ -30,7 +30,7 @@ export function ProductPage({
   onAddToCart: (variantId: string, quantity: number) => Promise<void> | void
   related?: Product[]
 }) {
-  const [selection, setSelection] = useState<Record<string, string>>(() => firstSelection(product.options))
+  const [selection, setSelection] = useState<Record<string, string>>(() => preferredSelection(product.options, product.variants))
   const [quantity, setQuantity] = useState(1)
   const [activeImage, setActiveImage] = useState(0)
   const [adding, setAdding] = useState(false)
@@ -225,7 +225,14 @@ function ProductTileLink({ product, language }: { product: Product; language?: s
   )
 }
 
-/** The default selection: the first value of every option, which is what the API calls the first selectable variant. */
+/**
+ * The default selection: a variant that can actually be bought, so a product whose first size is sold out still opens on
+ * a purchasable option.
+ *
+ * The API's `firstSelectableVariantId` on the first value of each option is exactly that hint — it names the variant formed
+ * with the first value of every *other* option. When it is absent (or the product has no options), each option's first value
+ * is the fallback, which is what a product without stock tracking does anyway.
+ */
 export function firstSelection(options: ProductOption[]): Record<string, string> {
   const selection: Record<string, string> = {}
   for (const option of options) {
@@ -233,6 +240,22 @@ export function firstSelection(options: ProductOption[]): Record<string, string>
     if (first) selection[option.name] = first.name
   }
   return selection
+}
+
+/** The selection for the variant `firstSelectableVariantId` points at, when the API offers one. */
+export function preferredSelection(
+  options: ProductOption[],
+  variants: ProductVariant[],
+): Record<string, string> {
+  for (const option of options) {
+    for (const value of option.optionValues) {
+      if (!value.firstSelectableVariantId) continue
+      const variant = variants.find((candidate) => candidate.id === value.firstSelectableVariantId && candidate.availableForSale)
+      if (!variant) continue
+      return Object.fromEntries(variant.selectedOptions.map((selected) => [selected.name, selected.value]))
+    }
+  }
+  return firstSelection(options)
 }
 
 /**

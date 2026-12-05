@@ -28,6 +28,14 @@ export function plainText(html: string): string {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/&(?:#(\d+)|#x([0-9a-f]+));/gi, (_, dec: string, hex: string) =>
+      String.fromCodePoint(dec ? Number.parseInt(dec, 10) : Number.parseInt(hex, 16)),
+    )
+    .replace(/&(rsquo|lsquo);/g, "'")
+    .replace(/&(rdquo|ldquo);/g, '"')
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&hellip;/g, '…')
     .replace(/\s+/g, ' ')
     .trim()
 }

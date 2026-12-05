@@ -28,6 +28,7 @@ export function messageForError(error: unknown): string {
       return 'That piece is no longer available in the quantity you chose.'
     }
     case 'VARIANT_NOT_FOUND':
+    case 'MERCHANDISE_NOT_FOUND':
       return 'That option is no longer available. Remove it from your cart and pick another.'
     case 'CART_NOT_FOUND':
     case 'CART_COMPLETED':
@@ -50,6 +51,12 @@ export function messageForError(error: unknown): string {
       return 'Check the delivery address — something there was not accepted.'
     case 'UNAUTHORIZED':
       return 'Your session has expired. Sign in again to continue.'
+    case 'TOO_MANY_REQUESTS':
+      return 'Too many tries. Wait a moment and try again.'
+    case 'INVALID_CODE':
+      return 'That code is not right. Check it and try again.'
+    case 'CUSTOMER_LOGIN_UNAVAILABLE':
+      return 'This shop does not send email right now, so sign-in is unavailable.'
     case 'RATE_LIMITED':
       return 'Too many tries. Wait a moment and try again.'
     case 'NETWORK':

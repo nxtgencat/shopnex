@@ -48,25 +48,25 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { title: 'Layered' },
+      { title: 'Shop' },
     ],
     // The design's three families, preloaded so the first paint has its type instead of a flash of fallback.
     links: [
       {
         rel: 'preload',
-        href: '/fonts/archivo-black-400.woff2',
+        href: '/static/fonts/archivo-black-400.woff2',
         as: 'font',
         type: 'font/woff2',
         crossOrigin: 'anonymous',
       },
       {
         rel: 'preload',
-        href: '/fonts/inter-variable.woff2',
+        href: '/static/fonts/inter-variable.woff2',
         as: 'font',
         type: 'font/woff2',
         crossOrigin: 'anonymous',
       },
-      { rel: 'preload', href: '/fonts/dm-mono-500.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      { rel: 'preload', href: '/static/fonts/dm-mono-500.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
     ],
   }),
   component: RootComponent,
@@ -109,6 +109,7 @@ function Shell() {
             cartCount={count}
             onCartClick={() => window.dispatchEvent(new CustomEvent('shopnex:open-cart'))}
             shopName={currentShop?.name ?? null}
+            customerAccounts={currentShop?.customerAccounts ?? true}
           />
           <main id="main">
             <RoutedContent />

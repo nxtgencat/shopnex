@@ -1,7 +1,8 @@
 name: Build and start the app
 description: >-
-  Installs the dependencies, builds the admin and the storefront, migrates and seeds the database, and starts both servers, for
-  the end-to-end jobs. The job provides the checkout, the PostgreSQL service and the environment (DATABASE_URL, APP_URL, ...).
+  Installs the dependencies, builds the admin and the storefront, migrates and seeds the database, and starts both servers
+  plus the local mail sink, for the end-to-end jobs. The job provides the checkout, the PostgreSQL service and the
+  environment (DATABASE_URL, APP_URL, ...).
 
 runs:
   using: composite
@@ -19,20 +20,50 @@ runs:
     - run: pnpm build
       shell: bash
 
-    - run: pnpm --dir templates/storefront build
+    # The storefront's build inlines the VITE_* names it needs for the browser and for SSR. Set them explicitly: in a clean
+    # checkout there is no `.env`, and a build without them is the case that must not 500.
+    - run: pnpm --filter @shopnex/storefront-app build
       shell: bash
+      env:
+        SHOPNEX_URL: http://localhost:3000
+        SHOPNEX_PUBLIC_URL: http://localhost:3000
+        VITE_SHOPNEX_URL: http://localhost:3000
+        VITE_SHOPNEX_PUBLIC_URL: http://localhost:3000
+        APP_URL: http://localhost:4321
 
     - run: pnpm db:migrate
       shell: bash
 
-    # An empty database with a shop, accounts and the demo catalog (the tests need active, in-stock variants)
+    # An empty database with a shop, accounts and the demo catalogue (the tests need active, in-stock variants)
     - run: pnpm demo:seed
       shell: bash
 
-    - name: Start the app and the storefront
+    - name: Seed the storefront demo (INR catalogue, pages, menus, coupons)
+      shell: bash
+      env:
+        DATABASE_URL: ${{ env.DATABASE_URL }}
+        APP_URL: http://localhost:3000
+        FILES_DIR: ${{ github.workspace }}/.data/files
+      run: pnpm --filter @shopnex/storefront-app seed:demo
+
+    - name: Start the app, the storefront and the mail sink
       shell: bash
       run: |
         (cd apps/admin-ui && PORT=3000 node server.mjs > "$RUNNER_TEMP/app.log" 2>&1) &
-        (cd templates/storefront && HOST=127.0.0.1 PORT=4321 SHOPNEX_URL=http://localhost:3000 \
-          node dist/server/entry.mjs > "$RUNNER_TEMP/storefront.log" 2>&1) &
-        npx --yes wait-on@8 -t 60000 http-get://localhost:3000/api/v1/storefront/shop http://localhost:4321/
+        (cd apps/storefront && HOST=127.0.0.1 PORT=4321 \
+          SHOPNEX_URL=http://localhost:3000 SHOPNEX_PUBLIC_URL=http://localhost:3000 \
+          VITE_SHOPNEX_URL=http://localhost:3000 VITE_SHOPNEX_PUBLIC_URL=http://localhost:3000 \
+          APP_URL=http://localhost:4321 SHOPNEX_TEST_ENDPOINTS=1 \
+          node server.mjs > "$RUNNER_TEMP/storefront.log" 2>&1) &
+        (cd apps/storefront && node_modules/.bin/tsx server/smtp-sink.ts > "$RUNNER_TEMP/sink.log" 2>&1) &
+        npx --yes wait-on@8 -t 90000 http-get://localhost:3000/api/v1/storefront/shop http://localhost:4321/ http-get://127.0.0.1:1026/last-code?to=health
+
+    - name: Storefront unit and integration tests
+      shell: bash
+      env:
+        DATABASE_URL: ${{ env.DATABASE_URL }}
+        SHOPNEX_URL: http://localhost:3000
+        APP_URL: http://localhost:4321
+      run: |
+        pnpm --filter @shopnex/storefront-app test
+        pnpm --filter @shopnex/storefront-app exec tsx --test tests/integration/*.test.ts

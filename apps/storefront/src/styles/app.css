@@ -8,28 +8,28 @@
  */
 @font-face {
   font-family: 'Archivo Black';
-  src: url('/fonts/archivo-black-400.woff2') format('woff2');
+  src: url('/static/fonts/archivo-black-400.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: Inter;
-  src: url('/fonts/inter-variable.woff2') format('woff2');
+  src: url('/static/fonts/inter-variable.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'DM Mono';
-  src: url('/fonts/dm-mono-400.woff2') format('woff2');
+  src: url('/static/fonts/dm-mono-400.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'DM Mono';
-  src: url('/fonts/dm-mono-500.woff2') format('woff2');
+  src: url('/static/fonts/dm-mono-500.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }

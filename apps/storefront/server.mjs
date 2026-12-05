@@ -28,6 +28,32 @@ function loadEnvFile(path = '.env') {
 loadEnvFile()
 
 const app = new Hono()
+
+// Test-only routes, only when the flag is set and this is not production. The e2e suite needs to change stock mid-flow.
+// It writes through the API's own admin test hook when one is configured; there is no direct database access here, because
+// the storefront's server is plain Node and the repo's DB package is TypeScript source.
+if (process.env.NODE_ENV !== 'production' && process.env.SHOPNEX_TEST_ENDPOINTS === '1') {
+  app.post('/__test/set-stock', async (c) => {
+    const body = await c.req.json().catch(() => null)
+    const handle = body?.handle
+    const quantity = body?.quantity
+    if (!handle || typeof quantity !== 'number' || quantity < 0) {
+      return c.json({ error: 'handle and a non-negative quantity are required' }, 400)
+    }
+    const api = process.env.SHOPNEX_URL
+    if (!api) return c.json({ error: 'SHOPNEX_URL is not set' }, 500)
+    const response = await fetch(`${api.replace(/\/$/, '')}/api/__test/set-stock`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ handle, quantity }),
+    })
+    return new Response(await response.text(), {
+      status: response.status,
+      headers: { 'content-type': 'application/json' },
+    })
+  })
+}
+
 // Built assets are content-hashed, so browsers can keep them forever
 app.use('/static/*', async (c, next) => {
   await next()

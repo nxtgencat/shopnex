@@ -1,4 +1,4 @@
-// The purchase, end to end, as a guest: home → collection → product → add → drawer → cart → checkout (COD) → placed.
+﻿// The purchase, end to end, as a guest: home â†’ collection â†’ product â†’ add â†’ drawer â†’ cart â†’ checkout (COD) â†’ placed.
 // The cart's edges (out of stock, quantity, removal) and the account are here too; the sign-in code comes from the local
 // mail sink, which is where the demo shop's SMTP points.
 import { test, expect } from '@playwright/test'
@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 /**
  * Waits for hydration. The root sets `<html data-hydrated="true">` from an effect, which by definition runs only after
- * React owns the DOM — so a test that waits for it can type into a controlled field without losing the value, and a test
+ * React owns the DOM â€” so a test that waits for it can type into a controlled field without losing the value, and a test
  * that does not loses the first keystrokes silently. This is the one signal the page exposes for its own tests.
  */
 async function waitForHydration(page: import('@playwright/test').Page): Promise<void> {
@@ -94,9 +94,12 @@ test('an invalid coupon is refused with a reason, not silently', async ({ page }
 })
 
 test('the account signs in with an emailed code', async ({ page, request }) => {
+  // A fresh address per run: the API rate-limits code requests per email (correctly), so a fixed one would fail on the
+  // second test run rather than exercise sign-in.
+  const email = `buyer-${Date.now()}@example.com`
   await page.goto('/account')
   await waitForHydration(page)
-  await page.getByLabel('Email').fill('demo.buyer@example.com')
+  await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Send me a code' }).click()
 
   // The code step appearing is the proof the request went out; the sink's newest message is then this request's code.
@@ -104,7 +107,7 @@ test('the account signs in with an emailed code', async ({ page, request }) => {
 
   let code: string | null = null
   for (let attempt = 0; attempt < 20 && !code; attempt += 1) {
-    const response = await request.get(`${sink}/last-code?to=demo.buyer@example.com`)
+    const response = await request.get(`${sink}/last-code?to=${email}`)
     if (response.ok()) code = (await response.json()).code
     if (!code) await page.waitForTimeout(500)
   }

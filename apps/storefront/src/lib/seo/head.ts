@@ -89,3 +89,15 @@ export function majorUnits(amountMinor: number, currencyCode: string, language?:
 export function absoluteUrl(origin: string, path: string): string {
   return `${origin.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`
 }
+
+/**
+ * The storefront's own origin, for absolute canonicals and sitemap URLs.
+ *
+ * On the server it is `APP_URL`, because behind Caddy the request host is `127.0.0.1:4321` and a canonical built from it
+ * would leak the internal address and split the index when the shop sits behind a proxy or CDN. In the browser it is the
+ * page's own origin, which is already correct.
+ */
+export function storefrontOrigin(): string {
+  if (typeof window !== 'undefined') return window.location.origin
+  return (typeof process !== 'undefined' && process.env.APP_URL) || ''
+}

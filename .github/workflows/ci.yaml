@@ -200,9 +200,19 @@ jobs:
       # Same tests as `pnpm e2e`, plus a JUnit file for the public test report
       - run: pnpm --filter @shopnex/e2e test:ci
 
+      - name: Install the browser for the storefront suite
+        run: pnpm --filter @shopnex/storefront-app exec playwright install --with-deps chromium
+
+      # The storefront's own end-to-end suite: the purchase, the account, the failure modes (Review Focus 1, 2, 3, 5), the
+      # SSR/SEO contract and the CSP. It needs the app, the storefront and the mail sink the action starts.
+      - name: Storefront browser tests
+        env:
+          STOREFRONT_URL: http://localhost:4321
+        run: pnpm --filter @shopnex/storefront-app test:e2e
+
       - name: Server logs
         if: failure()
-        run: tail -n 100 "$RUNNER_TEMP/app.log" "$RUNNER_TEMP/storefront.log"
+        run: tail -n 100 "$RUNNER_TEMP/app.log" "$RUNNER_TEMP/storefront.log" "$RUNNER_TEMP/sink.log"
 
       - name: API test results
         if: always()

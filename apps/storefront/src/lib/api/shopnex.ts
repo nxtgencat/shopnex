@@ -30,15 +30,17 @@ const isBrowser = typeof window !== 'undefined'
 
 function metaEnv(): ImportMetaEnvLike {
   const inlined = (import.meta as ImportMeta & { env?: ImportMetaEnvLike }).env
-  if (inlined && Object.keys(inlined).length > 0) return inlined
-  // Under `tsx --test` there is no Vite, so `import.meta.env` is empty. A real browser bundle has it inlined and has no
-  // `process`, so this fallback cannot leak a server value into the page.
-  if (typeof process === 'undefined') return {}
+  // A Vite bundle always inlines *some* env (`BASE_URL`, `DEV`, `MODE`…), so "the object is non-empty" does not mean
+  // "the two URL names are there". Check the names this app actually needs; a bundle with them absent falls through to
+  // the process env below, which only exists on the server. That is the case a clean build (no `.env` at build time)
+  // produces, and it must not make SSR throw.
+  if (inlined?.VITE_SHOPNEX_URL || inlined?.VITE_SHOPNEX_PUBLIC_URL) return inlined
+  if (typeof process === 'undefined') return inlined ?? {}
   return {
-    VITE_SHOPNEX_PUBLIC_URL: process.env.VITE_SHOPNEX_PUBLIC_URL,
-    VITE_SHOPNEX_URL: process.env.VITE_SHOPNEX_URL,
-    VITE_SHOPNEX_PUBLISHABLE_KEY: process.env.VITE_SHOPNEX_PUBLISHABLE_KEY,
-    VITE_SHOPNEX_LANGUAGE: process.env.VITE_SHOPNEX_LANGUAGE,
+    VITE_SHOPNEX_PUBLIC_URL: process.env.VITE_SHOPNEX_PUBLIC_URL ?? inlined?.VITE_SHOPNEX_PUBLIC_URL,
+    VITE_SHOPNEX_URL: process.env.VITE_SHOPNEX_URL ?? inlined?.VITE_SHOPNEX_URL,
+    VITE_SHOPNEX_PUBLISHABLE_KEY: process.env.VITE_SHOPNEX_PUBLISHABLE_KEY ?? inlined?.VITE_SHOPNEX_PUBLISHABLE_KEY,
+    VITE_SHOPNEX_LANGUAGE: process.env.VITE_SHOPNEX_LANGUAGE ?? inlined?.VITE_SHOPNEX_LANGUAGE,
   }
 }
 
@@ -55,13 +57,14 @@ export function publishableKey(): string | undefined {
 
 export function storefrontBaseUrl(runtime: 'server' | 'browser'): string {
   if (runtime === 'browser') {
-    // Vite only exposes VITE_* names to the browser bundle. The plain names are a server-only fallback for a build that
-    // inlined them (or a dev server that set them); the VITE_* pair is what a deployment must provide.
+    // Vite exposes only VITE_* names to the browser bundle. The plain names are the server's fallback, which matters when
+    // this runs during SSR: a clean build with no VITE_* at build time must still be able to read the API origin from the
+    // process env, or every server-rendered page throws before it can render.
     const env = metaEnv()
     return resolveBaseUrl({
       runtime,
-      SHOPNEX_URL: env.VITE_SHOPNEX_URL,
-      SHOPNEX_PUBLIC_URL: env.VITE_SHOPNEX_PUBLIC_URL,
+      SHOPNEX_URL: env.VITE_SHOPNEX_URL ?? processEnv('SHOPNEX_URL'),
+      SHOPNEX_PUBLIC_URL: env.VITE_SHOPNEX_PUBLIC_URL ?? processEnv('SHOPNEX_PUBLIC_URL'),
     })
   }
   return resolveBaseUrl({

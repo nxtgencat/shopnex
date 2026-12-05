@@ -112,6 +112,37 @@ const requestLogger = logger((line) => {
 })
 app.use((c, next) => (c.req.path === `${BASE}/v1/health` ? next() : requestLogger(c, next)))
 
+/**
+ * Test-only: set a product's stock, for the storefront's end-to-end suite (a cart line that sells out after it was added).
+ *
+ * Guarded the same way as the storefront's copy: only when `NODE_ENV !== 'production'` **and** `SHOPNEX_TEST_ENDPOINTS=1`.
+ * A production process with the flag set refuses to start (`assertTestEndpointsAllowed` in the storefront's server), and
+ * this route is never registered there. It changes inventory only — never prices, orders or customers.
+ */
+if (process.env.NODE_ENV !== 'production' && process.env.SHOPNEX_TEST_ENDPOINTS === '1') {
+  app.post('/__test/set-stock', async (c) => {
+    const body = await c.req.json().catch(() => null)
+    const handle = body?.handle
+    const quantity = body?.quantity
+    if (!handle || typeof quantity !== 'number' || quantity < 0) {
+      return c.json({ error: 'handle and a non-negative quantity are required' }, 400)
+    }
+    const { sql } = await import('drizzle-orm')
+    const { db } = await import('@shopnex/db')
+    const rows = (
+      await db.execute(sql`
+        update product_variants v
+        set inventory_quantity = ${quantity}, updated_at = now()
+        from products p
+        where v.product_id = p.id and p.slug = ${handle}
+        returning v.id
+      `)
+    ).rows
+    if (rows.length === 0) return c.json({ error: 'no such product' }, 404)
+    return c.json({ updated: rows.length, quantity })
+  })
+}
+
 // --- uploaded files on the local disk (other storage providers serve their own URLs) ---
 // Before secureHeaders, whose same-origin resource policy would keep storefronts on other origins from
 // loading them. Keys are random and never reused, so they cache forever.

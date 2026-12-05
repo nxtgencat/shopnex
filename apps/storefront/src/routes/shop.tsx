@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import type { Collection, Product, Shop } from '@shopnex/storefront-sdk'
+import { absoluteUrl, storefrontOrigin } from '@/lib/seo/head'
 import { CatalogPage } from '@/features/catalog/catalog-page'
 import { parseCatalogSearch, toCatalogQuery } from '@/features/catalog/search-params'
 import { apiClient } from '@/lib/api/shopnex'
@@ -50,7 +51,7 @@ export const Route = createFileRoute('/shop')({
           content: `Every piece in the ${name} catalogue: browse, filter and sort the collection.`,
         },
       ],
-      links: [{ rel: 'canonical', href: '/shop' }],
+      links: [{ rel: 'canonical', href: absoluteUrl(storefrontOrigin(), '/shop') }],
     }
   },
   component: ShopRoute,

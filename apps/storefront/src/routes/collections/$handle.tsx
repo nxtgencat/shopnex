@@ -6,6 +6,7 @@ import { apiClient } from '@/lib/api/shopnex'
 import { collectionQuery, productsQuery, shopQuery } from '@/lib/api/queries'
 import type { Connection } from '@/lib/api/queries'
 import { accentFor } from '@/lib/domain/tone'
+import { absoluteUrl, storefrontOrigin } from '@/lib/seo/head'
 import { log } from '@/lib/log'
 
 /**
@@ -55,8 +56,11 @@ export const Route = createFileRoute('/collections/$handle')({
     const name = collection?.title ?? 'Collection'
     const shopName = shop?.name ?? 'Shop'
     const description = collection?.seo?.description?.trim() || collection?.description?.trim()
+    const url = absoluteUrl(storefrontOrigin(), `/collections/${collection?.handle ?? ''}`)
     return {
+      links: [{ rel: 'canonical', href: url }],
       meta: [
+        { property: 'og:url', content: url },
         { title: collection?.seo?.title?.trim() || `${name} — ${shopName}` },
         ...(description ? [{ name: 'description', content: description }] : []),
         ...(collection?.image?.url ? [{ property: 'og:image', content: collection.image.url }] : []),

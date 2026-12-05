@@ -37,9 +37,33 @@ export interface SeedResult {
   coupons: number
 }
 
+/**
+ * Refuses to touch a shop that is not this demo.
+ *
+ * `seed:demo` rewrites the shop's name, currency, tax and ship-to settings, so running it against a real installation would
+ * be destructive. Two things guard that:
+ *
+ * - The shop must **not** already hold products that this seed did not create. A fresh install has none; a merchant's shop
+ *   has some, and the seed stops before the first write.
+ * - Progress is marked on the shop with `metadata = 'storefront-demo'`, so a seeded shop is recognisably the demo, and a
+ *   second run against a merchant's shop (with its own products) exits instead of "completing" over it.
+ */
 export async function seedDemo(options: { shopId?: string } = {}): Promise<SeedResult> {
   const { db } = await import('@shopnex/db')
   const shopId = options.shopId ?? DEMO_SHOP
+
+  const foreign = await db.execute(sql`
+    select count(*)::int as n from products
+    where shop_id = ${shopId}
+      and not (slug = any(${sql.raw(`array['${PRODUCTS.map((product) => product.slug).join("','")}']`)}::text[]))
+  `)
+  const foreignCount = Number((foreign.rows[0] as { n: number }).n)
+  if (foreignCount > 0) {
+    throw new Error(
+      `Refusing to seed shop "${shopId}": it has ${foreignCount} product(s) this demo did not create. ` +
+        'The demo seed rewrites shop settings, so it only runs on an empty shop. Pass --shop <id> for a scratch shop.',
+    )
+  }
 
   // The marker: if this seed's own catalogue is already there, it is complete. It is specific to the demo storefront's
   // products (the INR catalogue), not to any product the API's older demo scripts left behind.
@@ -75,7 +99,8 @@ async function seedShop(db: Db, shopId: string): Promise<void> {
       tax_shipping = true,
       ship_to_countries = array['IN']::text[],
       seo_title = 'Layered — printed décor, devotional pieces and figures',
-      seo_description = 'A small studio making printed home décor, devotional pieces and original figures, finished by hand.'
+      seo_description = 'A small studio making printed home décor, devotional pieces and original figures, finished by hand.',
+      metadata = 'storefront-demo'
     where id = ${shopId}
   `)
 }
@@ -146,19 +171,29 @@ async function seedSettings(db: Db, shopId: string): Promise<void> {
 }
 
 async function seedCoupons(db: Db, shopId: string): Promise<void> {
-  const codes = ['WELCOME10', 'FLAT500', 'MONSOON10'] as const
   await db.execute(
     sql`insert into discounts (shop_id, code, type, value, min_subtotal_cents, usage_limit, once_per_customer, active, starts_at, ends_at)
         values
-          (${shopId}, ${codes[0]}, 'percentage', 10, null, null, false, true, null, null),
-          (${shopId}, ${codes[1]}, 'fixed_amount', 50000, 250000, null, true, true, null, null),
-          (${shopId}, ${codes[2]}, 'percentage', 5, null, null, false, false, null, now() - interval '1 day')
+          (${shopId}, 'WELCOME10', 'percentage', 10, null, null, false, true, null, null),
+          (${shopId}, 'FLAT500', 'fixed_amount', 50000, 250000, null, true, true, null, null),
+          (${shopId}, 'FREESHIP', 'free_shipping', 0, null, null, false, true, null, null),
+          (${shopId}, 'MONSOON10', 'percentage', 5, null, null, false, false, null, now() - interval '1 day')
         on conflict do nothing`,
   )
 }
 
 async function seedPages(db: Db, shopId: string): Promise<void> {
   const pages: { handle: string; title: string; body: string; seoDescription: string | null }[] = [
+    {
+      handle: 'about',
+      title: 'About the studio',
+      body: [
+        '<p>Layered is a small studio that designs objects on screen and makes them, layer by layer, in the workshop. Everything here was drawn in house and finished by hand.</p>',
+        '<p>We work in PLA+, a plant-based plastic, and print in 0.12 mm layers on machines we maintain ourselves. The layers are the texture, not a flaw.</p>',
+        '<h2>What we make</h2><p>Home décor, devotional pieces and original anime-inspired figures. Small runs, made to be used.</p>',
+      ].join(''),
+      seoDescription: 'Who the studio is and how it works.',
+    },
     {
       handle: 'made-in-layers',
       title: 'Made in layers',
@@ -569,9 +604,11 @@ async function removeLegacyDemoCatalog(db: Db, shopId: string): Promise<void> {
   console.log(`Removed ${ids.length} legacy demo products and ${collectionIds.length} collections.`)
 }
 
-// `pnpm --filter @shopnex/storefront seed:demo`
+// `pnpm --filter @shopnex/storefront seed:demo [-- --shop <id>]`
 if (typeof process !== 'undefined' && process.argv[1]?.endsWith('seed-demo.ts')) {
-  const result = await seedDemo()
+  const at = process.argv.indexOf('--shop')
+  const shopId = at >= 0 ? process.argv[at + 1] : undefined
+  const result = await seedDemo(shopId ? { shopId } : {})
   console.log(
     result.alreadyComplete
       ? 'Demo seed already complete.'

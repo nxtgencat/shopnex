@@ -8,7 +8,7 @@ export const Route = createFileRoute('/robots.txt')({
   server: {
     handlers: {
       GET: ({ request }) => {
-        const origin = new URL(request.url).origin
+        const origin = (typeof process !== 'undefined' && process.env.APP_URL) || new URL(request.url).origin
         const body = [
           'User-agent: *',
           'Allow: /',

@@ -36,12 +36,35 @@ export function Hero({ products, language }: { products: Product[]; language?: s
     [total],
   )
 
-  // Auto-advance, paused under reduced motion (a flashing hero is the first thing a motion-sensitive visitor sees).
+  // Auto-advance, paused under reduced motion (a flashing hero is the first thing a motion-sensitive visitor sees), while
+  // the shopper is reading it (pointer over the hero, or focus inside a control), and while the tab is hidden. WCAG 2.2.2
+  // asks that moving content can be paused; hovering or focusing is the natural pause here, and leaving resumes.
+  const [paused, setPaused] = useState(false)
   useEffect(() => {
-    if (total < 2 || prefersReducedMotion()) return
+    const hero = heroRef.current
+    if (!hero) return
+    const pause = () => setPaused(true)
+    const resume = () => setPaused(false)
+    hero.addEventListener('pointerenter', pause)
+    hero.addEventListener('pointerleave', resume)
+    hero.addEventListener('focusin', pause)
+    hero.addEventListener('focusout', resume)
+    const onVisibility = () => setPaused(document.visibilityState === 'hidden')
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      hero.removeEventListener('pointerenter', pause)
+      hero.removeEventListener('pointerleave', resume)
+      hero.removeEventListener('focusin', pause)
+      hero.removeEventListener('focusout', resume)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (total < 2 || paused || prefersReducedMotion()) return
     const timer = setInterval(() => setIndex((i) => (i + 1) % total), ROTATE_MS)
     return () => clearInterval(timer)
-  }, [total])
+  }, [total, paused])
 
   // The title's character reveal, and the mesh wipe the reference plays between products.
   useEffect(() => {

@@ -4,7 +4,7 @@ process.env.SHOPNEX_URL = process.env.SHOPNEX_URL ?? 'http://localhost:3000'
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import handler from '../dist/server/server.js'
+import handler from '../../dist/server/server.js'
 
 async function get(path: string) {
   const res = await handler.fetch(new Request(`http://localhost${path}`))

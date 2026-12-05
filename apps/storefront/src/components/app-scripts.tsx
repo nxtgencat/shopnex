@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { readConsent } from '@/components/consent'
 
 /**
@@ -14,9 +14,22 @@ import { readConsent } from '@/components/consent'
  * script itself is the merchant's, from the API, and never written into the bundle.
  */
 export function AppScripts({ scripts, askConsent }: { scripts: string[]; askConsent: boolean }) {
+  // Consent is state, not a one-time read: accepting in the banner (or another tab) must load the widgets without a reload.
+  const [choice, setChoice] = useState(() => (typeof window === 'undefined' ? null : readConsent()))
+
+  useEffect(() => {
+    const sync = () => setChoice(readConsent())
+    window.addEventListener('shopnex:consent', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('shopnex:consent', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
+
   useEffect(() => {
     if (scripts.length === 0) return
-    if (askConsent && readConsent() !== 'all') return
+    if (askConsent && choice !== 'all') return
 
     const injected: HTMLScriptElement[] = []
     for (const url of scripts) {
@@ -33,7 +46,7 @@ export function AppScripts({ scripts, askConsent }: { scripts: string[]; askCons
     return () => {
       for (const script of injected) script.remove()
     }
-  }, [scripts, askConsent])
+  }, [scripts, askConsent, choice])
 
   return null
 }

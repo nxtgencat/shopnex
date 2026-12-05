@@ -7,8 +7,9 @@ import { checkoutOptionsQuery } from '@/lib/api/queries'
 import { cartToken } from '@/lib/auth'
 import { messageForError } from '@/lib/api/errors'
 import { formatMoney } from '@/lib/domain/money'
-import { addressForQuote, validateCheckout, type CheckoutAddress } from '@/lib/domain/checkout'
+import { addressForQuote, shipsTo, validateCheckout, type CheckoutAddress } from '@/lib/domain/checkout'
 import { createSubmitGuard } from '@/features/checkout/submit-guard'
+import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { Icon } from '@/components/ui/icon'
 import { log } from '@/lib/log'
 
@@ -21,8 +22,9 @@ const EMPTY_ADDRESS: CheckoutAddress = {
   address2: '',
   city: '',
   province: '',
-  // The shop's first ship-to country, else India for the demo; the API's list is the authority when it is non-empty.
-  countryCode: 'IN',
+  // Empty until the shop's ship-to list is known: the first entry is chosen in an effect below, so the country the quote
+  // is priced for is the same one the shopper sees selected. A hard-coded default would price the wrong country.
+  countryCode: '',
   zip: '',
   phone: '',
 }
@@ -61,9 +63,19 @@ export function CheckoutPage({ cart, shop }: { cart: Cart; shop: Shop | null }) 
   const language = shop?.languageCode
   const currency = shop?.currencyCode
 
-  // The quote: rates for this cart and this address, and the cost for the chosen rate.
+  // The country the shop actually ships to, chosen once the product record is available. Without it the first quote would
+  // have to guess, and a multi-country shop would show a selection it never priced.
+  useEffect(() => {
+    if (address.countryCode) return
+    const first = shop?.shipToCountries?.[0]
+    if (first) setAddress((current) => ({ ...current, countryCode: first }))
+  }, [shop, address.countryCode])
+
+  // The quote is keyed by cart + address + rate. Typing an address would otherwise fire one `checkout.options` request per
+  // character; the quote only needs the address when a step is submitted, so it is debounced.
+  const quotedAddress = useDebouncedValue(addressForQuote(address), 600)
   const quote = useQuery({
-    ...checkoutOptionsQuery(client, cart.id, { ...addressForQuote(address), shippingRateId: rateId ?? undefined }),
+    ...checkoutOptionsQuery(client, cart.id, { ...quotedAddress, shippingRateId: rateId ?? undefined }),
     retry: false,
   })
   const options = quote.data as CheckoutOptions | undefined
@@ -81,6 +93,10 @@ export function CheckoutPage({ cart, shop }: { cart: Cart; shop: Shop | null }) 
 
   const goToShipping = () => {
     const next = validateCheckout(address)
+    // The shop's ship-to list is a hard gate, not a hint: a country it does not serve stops here.
+    if (address.countryCode && !shipsTo(address.countryCode, shop?.shipToCountries ?? [])) {
+      next.countryCode = 'This shop does not deliver there'
+    }
     setErrors(next)
     if (Object.keys(next).length > 0) return
     setStep(1)
@@ -293,6 +309,8 @@ function AddressForm({
   shopCountries: readonly string[]
 }) {
   const countries = shopCountries.length > 0 ? shopCountries : ['IN']
+  // Include the current value, so a restored or preselected country is never silently replaced by the first option.
+  const countryOptions = address.countryCode && !countries.includes(address.countryCode) ? [address.countryCode, ...countries] : countries
   const field = (name: keyof CheckoutAddress, label: string, type = 'text', wide = false) => (
     <label className={`fd${wide ? ' w' : ''}${errors[name] ? ' bad' : ''}`}>
       <span className="mono">{label}</span>
@@ -356,7 +374,7 @@ function AddressForm({
             onChange={(event) => onChange({ countryCode: event.target.value })}
             aria-label="Country"
           >
-            {countries.map((code) => (
+            {countryOptions.map((code) => (
               <option key={code} value={code}>
                 {code}
               </option>

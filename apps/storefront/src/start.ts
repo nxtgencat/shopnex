@@ -26,7 +26,10 @@ export const startInstance = createStart(() => ({
       headers.set('x-content-type-options', 'nosniff')
       headers.set('referrer-policy', 'strict-origin-when-cross-origin')
       headers.set('x-frame-options', 'DENY')
-      headers.set('content-security-policy', buildCsp({ nonce, scripts: [], apiOrigin: browserApiOrigin() }))
+      headers.set(
+        'content-security-policy',
+        buildCsp({ nonce, scripts: await merchantScripts(), apiOrigin: browserApiOrigin() }),
+      )
 
       const contentType = result.response.headers.get('content-type') ?? ''
       if (!contentType.includes('text/html')) {
@@ -58,6 +61,38 @@ function randomNonce(): string {
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
   return btoa(binary)
+}
+
+/**
+ * The merchant's installed-app script URLs, for `script-src`.
+ *
+ * The policy must name these origins or `AppScripts` injects a widget the same page then refuses. The read is best-effort
+ * and cached for a minute: an API that is down yields no origins, and the policy stays closed rather than open. The URLs
+ * never reach the client from here — `buildCsp` keeps only their origins.
+ */
+let scriptsCache: { at: number; urls: string[] } | null = null
+
+async function merchantScripts(): Promise<string[]> {
+  const now = Date.now()
+  if (scriptsCache && now - scriptsCache.at < 60_000) return scriptsCache.urls
+  try {
+    const { createStorefrontClient } = await import('@shopnex/storefront-sdk')
+    const client = createStorefrontClient({
+      baseUrl: resolveServerBaseUrl(),
+      publishableKey: process.env.SHOPNEX_PUBLISHABLE_KEY || undefined,
+    })
+    const shop = (await client.shop.get({})) as { scripts?: string[] }
+    scriptsCache = { at: now, urls: shop.scripts ?? [] }
+    return scriptsCache.urls
+  } catch {
+    return []
+  }
+}
+
+function resolveServerBaseUrl(): string {
+  const url = process.env.SHOPNEX_URL
+  if (!url) throw new Error('SHOPNEX_URL is not set')
+  return url.replace(/\/$/, '')
 }
 
 function browserApiOrigin(): string | undefined {

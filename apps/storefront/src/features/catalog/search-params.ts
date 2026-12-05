@@ -107,13 +107,3 @@ export function toCatalogQuery(search: CatalogSearch): CatalogFilterKey {
   return query
 }
 
-/** Turn a search object back into a query string, dropping the defaults so a shared URL stays short. */
-export function toCatalogHref(base: '/shop' | '/search', search: CatalogSearch): string {
-  const params = new URLSearchParams()
-  if (search.q) params.set('q', search.q)
-  if (search.sort && search.sort !== 'featured') params.set('sort', search.sort)
-  if (search.price && search.price !== 'all') params.set('price', search.price)
-  if (search.after) params.set('after', search.after)
-  const query = params.toString()
-  return query ? `${base}?${query}` : base
-}

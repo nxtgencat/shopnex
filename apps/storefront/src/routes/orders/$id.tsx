@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
-import type { CustomerOrder, Shop } from '@shopnex/storefront-sdk'
+import type { Cart, CustomerOrder, Shop } from '@shopnex/storefront-sdk'
 import { OrderPage } from '@/features/orders/order-page'
 import { useSession } from '@/lib/useSession'
 import { browserClient } from '@/lib/api/shopnex'
-import { orderQuery, shopQuery } from '@/lib/api/queries'
+import { cartQuery, orderQuery, shopQuery } from '@/lib/api/queries'
+import { cartToken } from '@/lib/auth'
 import { messageForError } from '@/lib/api/errors'
 
 /**
@@ -28,6 +29,13 @@ function OrderRoute() {
   const shopResult = useQuery({ ...shopQuery(client), retry: false })
   const shop = (shopResult.data as Shop | undefined) ?? null
   const orderResult = useQuery({ ...orderQuery(client, id, session.signedIn), retry: false })
+  const cartResult = useQuery({ ...cartQuery(client, cartToken.get()), retry: false })
+  const cart = cartResult.data as Cart | undefined
+
+  // A provider-paid order that has not settled needs somewhere to go. `cart.checkoutUrl` is the hosted confirmation page,
+  // which polls the provider and is the source of truth; the app only links to it. The cart token stays in localStorage
+  // and never becomes part of this URL.
+  const hostedConfirmationUrl = cart?.checkoutUrl ?? null
 
   if (!session.signedIn) {
     return (
@@ -78,5 +86,5 @@ function OrderRoute() {
     )
   }
 
-  return <OrderPage order={orderResult.data as CustomerOrder} shop={shop} hostedConfirmationUrl={null} />
+  return <OrderPage order={orderResult.data as CustomerOrder} shop={shop} hostedConfirmationUrl={hostedConfirmationUrl} />
 }

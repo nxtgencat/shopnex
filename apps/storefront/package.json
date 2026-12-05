@@ -8,8 +8,9 @@
     "start": "node server.mjs",
     "typecheck": "tsc --noEmit",
     "seed:demo": "tsx --env-file-if-exists=../../.env scripts/seed-demo.ts",
-    "test": "tsx --test \"tests/**/*.test.ts\"",
-    "test:e2e": "playwright test"
+    "test": "tsx --test \"tests/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "test:integration": "tsx --test \"tests/integration/*.test.ts\""
   },
   "dependencies": {
     "@hono/node-server": "^2.1.6",
