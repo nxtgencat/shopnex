@@ -140,6 +140,7 @@ export function ProductPage({
                       key={value.id}
                       type="button"
                       className={`chip${chosen ? ' on' : ''}`}
+                      data-option-chip
                       aria-pressed={chosen}
                       onClick={() => setSelection((current) => ({ ...current, [option.name]: value.name }))}
                     >

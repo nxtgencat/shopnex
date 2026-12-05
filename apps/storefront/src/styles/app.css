@@ -196,3 +196,63 @@
   text-align: left;
 }
 
+
+/* The design's `.tb` puts `em` (the price) on row 1 by name. In CSS Grid an item with an explicit row is placed before
+   auto-placed ones, so the title (`b`, auto) lands in the next free cell — under the price. The reference's markup happens
+   to work because the price is the second child; stating both columns keeps the design's intent with any child order. */
+.tb {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  padding: 14px 4px 0;
+}
+
+.tb > b {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.tb > em {
+  grid-column: 2;
+  grid-row: 1;
+  font-style: normal;
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-weight: 500;
+  text-align: right;
+}
+
+.tb > em .was {
+  display: block;
+  font-size: 12px;
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+.tb > .mono {
+  grid-column: 1 / -1;
+  opacity: 0.65;
+}
+
+.tb > .sold {
+  color: #b3261e;
+  opacity: 1;
+}
+
+/* A selected product option: the nav's `.chip.on` is a dark pill meant for navigation, which would make an option chip
+   white-on-dark in a light column. The catalogue's chips keep the light surface and mark selection with the ink border. */
+.opt .chip.on {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+/* The nav's `.chip.on` is a dark pill for navigation. A product option uses the same `on` class for its selected state, and
+   would inherit white text on the dark pill in an otherwise light column — which is right for the design's own opt chips
+   (dark fill, cream text). This rule keeps that look with the design's ink token. */
+.opt .chip.on {
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--ink);
+}

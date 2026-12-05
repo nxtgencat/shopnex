@@ -1,6 +1,6 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from '@tanstack/react-router'
-import { useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import { NotFound } from '@/components/not-found'
 import { AppScripts } from '@/components/app-scripts'
 import { CartShell } from '@/components/cart-shell'
@@ -92,6 +92,12 @@ function Shell() {
   const currentShop = (shopLive.data as Shop | undefined) ?? shop
   const currentMenu = (menuLive.data as Menu | undefined) ?? menu
   const { count } = useCartCount()
+
+  // A hydration marker, for end-to-end tests: it exists only after React has run this effect, so a test can wait for it
+  // instead of guessing how long hydration takes (a controlled input typed into earlier silently loses its value).
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = 'true'
+  }, [])
 
   return (
     <CartShell shop={currentShop}>

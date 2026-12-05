@@ -495,9 +495,33 @@ async function seedCatalog(db: Db, shopId: string): Promise<{ products: number; 
         position += 1
       }
       await db.execute(sql`delete from product_options where product_id = ${productId}`)
-      await db.execute(sql`
+      const optionRows = (await db.execute(sql`
         insert into product_options (product_id, name, position) values (${productId}, 'Size', 0)
-      `)
+        returning id
+      `)).rows as { id: string }[]
+      const optionId = optionRows[0]?.id
+
+      let position2 = 0
+      const variantRows = (await db.execute(sql`
+        select id, title from product_variants where product_id = ${productId} order by position
+      `)).rows as { id: string; title: string }[]
+
+      for (const size of sizes) {
+        if (!optionId) break
+        const valueRows = (await db.execute(sql`
+          insert into product_option_values (option_id, value, position) values (${optionId}, ${size}, ${position2})
+          returning id
+        `)).rows as { id: string }[]
+        const valueId = valueRows[0]?.id
+        const variantId = variantRows.find((row) => row.title === size)?.id
+        if (valueId && variantId) {
+          await db.execute(sql`
+            insert into variant_option_values (variant_id, option_value_id) values (${variantId}, ${valueId})
+            on conflict do nothing
+          `)
+        }
+        position2 += 1
+      }
     }
 
     const slug = collectionSlugFor(product.collection)

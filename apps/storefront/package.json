@@ -8,7 +8,8 @@
     "start": "node server.mjs",
     "typecheck": "tsc --noEmit",
     "seed:demo": "tsx --env-file-if-exists=../../.env scripts/seed-demo.ts",
-    "test": "tsx --test \"tests/**/*.test.ts\""
+    "test": "tsx --test \"tests/**/*.test.ts\"",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.6",
@@ -28,8 +29,8 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@shopnex/db": "workspace:*",
-    "drizzle-orm": "catalog:",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.0",
     "@types/node": "catalog:",
@@ -37,6 +38,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/sanitize-html": "^2.16.2",
     "@vitejs/plugin-react": "^6.3.0",
+    "drizzle-orm": "catalog:",
     "playwright": "^1.65.2",
     "tailwindcss": "catalog:",
     "tsx": "^4.23.15",
