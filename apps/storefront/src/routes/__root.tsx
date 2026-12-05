@@ -38,6 +38,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ])
     return { shop, menu }
   },
+  notFoundComponent: NotFound,
+  // Any route that throws notFound() gets this head; a route with its own (a deleted product) may still override it.
+  // A 404 is not indexable in practice because of its status code; the meta is a second signal, not the first.
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
@@ -63,7 +66,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       { rel: 'preload', href: '/fonts/dm-mono-500.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
     ],
   }),
-  notFoundComponent: NotFound,
   component: RootComponent,
 })
 
