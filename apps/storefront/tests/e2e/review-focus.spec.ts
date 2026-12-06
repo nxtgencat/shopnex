@@ -135,7 +135,7 @@ test('placing an order twice on a slow network creates one order', async ({ page
   await page.getByLabel('Phone').fill('9876543210')
   await page.getByRole('button', { name: 'Continue to shipping' }).click()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
-  // Cash on delivery: this test is about the submit guard, not about a provider (Cashfree is the preselected method)
+  // Cash on delivery: this test is about the submit guard, not about a provider
   await page.getByText('Cash on delivery').first().click()
 
   let completeCalls = 0

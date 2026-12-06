@@ -9,11 +9,11 @@ const order = (patch: Record<string, unknown> = {}) =>
     financialStatus: 'pending',
     fulfillmentStatus: 'unfulfilled',
     cancelledAt: null,
-    paymentMethod: 'Cashfree',
+    paymentMethod: 'PayPal',
     ...patch,
   }) as never
 
-test('an unpaid app order can be paid again', () => assert.equal(canPay(order({ paymentMethod: 'Cashfree' })), true))
+test('an unpaid app order can be paid again', () => assert.equal(canPay(order({ paymentMethod: 'PayPal' })), true))
 
 test('a cancelled order cannot', () => assert.equal(canPay(order({ cancelledAt: new Date().toISOString() })), false))
 
@@ -40,7 +40,7 @@ test('a manual payment awaiting confirmation is not "paid"', () => {
 })
 
 test('an order with an app method and no payment yet is awaiting payment', () => {
-  assert.equal(isAwaitingPayment(order({ paymentMethod: 'Cashfree', financialStatus: 'pending' })), true)
+  assert.equal(isAwaitingPayment(order({ paymentMethod: 'PayPal', financialStatus: 'pending' })), true)
 })
 
 test('a manual order is not "awaiting payment" in the app sense — the shop confirms it', () => {

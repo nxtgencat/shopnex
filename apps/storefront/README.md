@@ -63,7 +63,7 @@ pnpm --filter @shopnex/storefront-app start             # node server.mjs, PORT 
 
 ## Payments, and where the buyer comes back
 
-The storefront places the order and then hands the browser to the provider (Cashfree's own page), which collects the card
+The storefront places the order and then hands the browser to the provider's own page, which collects the card
 or UPI details. It comes back to **`/payment/status`** on this app, not to the admin's hosted checkout: the storefront sends
 `returnUrl` with `checkout.complete`, and the API honours it only on this shop's storefront origin.
 
@@ -73,23 +73,6 @@ The webhook is what settles the order.
 
 The cart token stays in `localStorage` until the order settles (paid, refunded or cancelled); it is what lets a buyer
 retry a failed payment, and what the return page reads.
-
-### Testing a real sandbox payment
-
-`tests/e2e/cashfree-sandbox.spec.ts` runs the whole round trip. It is skipped unless:
-
-- the Cashfree app is installed for the shop and its keys are verified (Admin → Settings → Payments → Cashfree);
-- `CASHFREE_APP_URL` is an **https** tunnel — Cashfree must be able to reach the app's webhook, or the order never
-  turns paid and the test reports a false failure.
-
-```sh
-cloudflared tunnel --url http://localhost:5200       # the Cashfree app
-# .env: CASHFREE_APP_URL=https://<tunnel>
-CASHFREE_APP_URL=https://<tunnel> pnpm --filter @shopnex/storefront-app exec playwright test tests/e2e/cashfree-sandbox.spec.ts
-```
-
-Cashfree **sandbox** accepts an `http` return URL (this app on `localhost:4321`); **production** requires `https`, which
-is a property of the shop's own address, not of this app.
 
 ## Scripts
 

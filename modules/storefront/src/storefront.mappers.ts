@@ -263,7 +263,7 @@ export function toCustomerOrderSummary(o: OrderRow): CustomerOrderSummary {
  */
 export function buyerSafePaymentError(stored: string | null): string | null {
   if (!stored) return null
-  // apps/cashfree/src/webhook.ts — failureReason()
+  // The sentences a payments app writes for buyers; anything else is staff- or provider-shaped
   const buyerSentences = [
     'The payment was not completed',
     'Cashfree reversed this payment',
