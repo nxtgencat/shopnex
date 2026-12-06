@@ -65,3 +65,13 @@ test('the page warns before the cap would hide a courier', () => {
   assert.match(html, /More rates than checkout keeps/)
   assert.match(html, /48/)
 })
+
+test('the copy keeps its typographic quotes, not mojibake from a lost encoding', () => {
+  const html = render({ shipFromPin: '110001', parcel: DEFAULT_PARCEL, tariff: DEFAULT_TARIFF })
+  // A curly quote that lost its encoding shows up as these sequences; none belongs on the page
+  for (const mojibake of ['ΓÇ', 'â€', '\uFFFD']) {
+    assert.equal(html.includes(mojibake), false, `the page carries mojibake: ${mojibake}`)
+  }
+  // The apostrophe is HTML-escaped by JSX, so match the quote marks and the words, not the raw entity
+  assert.match(html, /“I&#39;ve checked these rates”/)
+})
