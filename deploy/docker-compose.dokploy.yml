@@ -113,6 +113,18 @@ services:
       PORT: 4900
       SHIPPO_APP_KEY: ${SHIPPO_APP_KEY:-}
 
+  kitna:
+    profiles: [kitna]
+    image: ghcr.io/shopnex-ai/shopnex-kitna:${SHOPNEX_VERSION:-latest}
+    pull_policy: always
+    restart: unless-stopped
+    networks: [default, dokploy-network]
+    environment:
+      KITNA_APP_URL: ${KITNA_APP_URL:-http://localhost:4800}
+      SHOPNEX_INTERNAL_URL: http://shopnex:3000
+      PORT: 4800
+      KITNA_APP_KEY: ${KITNA_APP_KEY:-}
+
   reviews:
     profiles: [reviews]
     image: ghcr.io/shopnex-ai/shopnex-reviews:${SHOPNEX_VERSION:-latest}

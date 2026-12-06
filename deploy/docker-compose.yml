@@ -4,11 +4,13 @@
 # HTTPS: set DOMAIN=shop.example.com (DNS pointing at this host, ports 80 and 443 open) and Caddy inside the shopnex
 # container gets a Let's Encrypt certificate by itself; APP_URL defaults to https://$DOMAIN.
 # The Stripe, CJ and Shippo apps are served at https://stripe.$DOMAIN, https://cj.$DOMAIN and https://shippo.$DOMAIN: point those DNS records at this host too.
-# Optional apps are off by default. CJ Dropshipping: `docker compose --profile cj up`; Shippo: `--profile shippo`; PayPal: `--profile paypal`. ShopNex finds the apps on the
+# Optional apps are off by default. CJ Dropshipping: `docker compose --profile cj up`; Shippo: `--profile shippo`;
+# Kitna (India delivery prices, needs no credentials): `--profile kitna`; PayPal: `--profile paypal`.
+# ShopNex finds the apps on the
 # compose network and each app announces its own public URL, so only a custom domain needs setting: STRIPE_APP_URL /
-# CJ_DROPSHIPPING_APP_URL / SHIPPO_APP_URL / PAYPAL_APP_URL (on the app service).
-# Each app has its own private key: set STRIPE_APP_KEY=snxk_… in .env (CJ_DROPSHIPPING_APP_KEY and
-# SHIPPO_APP_KEY, PAYPAL_APP_KEY for those profiles). Make one with:
+# CJ_DROPSHIPPING_APP_URL / SHIPPO_APP_URL / KITNA_APP_URL / PAYPAL_APP_URL (on the app service).
+# Each app has its own private key: set STRIPE_APP_KEY=snxk_… in .env (CJ_DROPSHIPPING_APP_KEY,
+# SHIPPO_APP_KEY, KITNA_APP_KEY and PAYPAL_APP_KEY for those profiles). Make one with:
 #   node -e "crypto.subtle.generateKey('Ed25519',true,['sign']).then(async k=>console.log('snxk_'+Buffer.from(await crypto.subtle.exportKey('pkcs8',k.privateKey)).toString('base64url')))"
 # Keep it with your other secrets: it seals the keys merchants save in the app (ShopNex stores them sealed, so a copy of
 # its database alone cannot unseal them), and a new key makes it a new app, so merchants reconnect. Only CJ
@@ -106,6 +108,19 @@ services:
       SHOPNEX_INTERNAL_URL: http://shopnex:3000
       PORT: 4900
       SHIPPO_APP_KEY: ${SHIPPO_APP_KEY:-}
+
+  kitna:
+    profiles: [kitna]
+    image: ghcr.io/shopnex-ai/shopnex-kitna:${SHOPNEX_VERSION:-latest}
+    pull_policy: always
+    restart: unless-stopped
+    ports:
+      - '4800:4800'
+    environment:
+      KITNA_APP_URL: ${KITNA_APP_URL:-${DOMAIN:+https://kitna.}${DOMAIN:-http://localhost:4800}}
+      SHOPNEX_INTERNAL_URL: http://shopnex:3000
+      PORT: 4800
+      KITNA_APP_KEY: ${KITNA_APP_KEY:-}
 
   reviews:
     profiles: [reviews]
