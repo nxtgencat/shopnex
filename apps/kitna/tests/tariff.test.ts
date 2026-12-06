@@ -21,10 +21,7 @@ describe('defaults', () => {
       },
       { base: 25, per: 8, cod: 35 },
     )
-    assert.deepEqual(
-      { base: byCode.delhivery!.baseRate, per: byCode.delhivery!.perKgRate },
-      { base: 45, per: 15 },
-    )
+    assert.deepEqual({ base: byCode.delhivery!.baseRate, per: byCode.delhivery!.perKgRate }, { base: 45, per: 15 })
     assert.equal(byCode['blue-dart']!.etaDays[0], 2)
   })
 })

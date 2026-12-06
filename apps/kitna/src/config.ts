@@ -18,8 +18,7 @@ export const DEFAULT_PARCEL: Parcel = { itemWeightGrams: 500, lengthCm: 20, widt
 const KEY = 'config'
 
 /** Two decimals is finer than any courier bills, and keeps a stored box readable. */
-const sane = (n: unknown, fallback: number) =>
-  typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : fallback
+const sane = (n: unknown, fallback: number) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : fallback)
 
 /** The shop's settings, with a bad or missing tariff replaced by the defaults rather than thrown on. */
 export async function loadConfig(shop: ShopContext): Promise<Config> {
@@ -51,13 +50,41 @@ export const confirmTariff = (config: Config): Config => ({
   tariff: { ...config.tariff, confirmedAt: new Date().toISOString() },
 })
 
+/**
+ * A tariff as a string, with every object's keys sorted. `shop.data` stores it in jsonb, and jsonb does not keep
+ * key order, so comparing JSON.stringify of two equal cards would report a difference that is not there — and
+ * drop the merchant's confirmation every time they pressed Save.
+ */
+export function canonical(value: unknown): string {
+  const sort = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(sort)
+    if (v && typeof v === 'object') {
+      const out: Record<string, unknown> = {}
+      for (const k of Object.keys(v as Record<string, unknown>).sort()) out[k] = sort((v as Record<string, unknown>)[k])
+      return out
+    }
+    return v
+  }
+  return JSON.stringify(sort(value))
+}
+
 /** A confirmed card describes the numbers that were confirmed, so any change to them needs a new look. */
 export function clearConfirmationOnEdit(previous: Tariff, next: Tariff): Tariff {
-  const number = ({ confirmedAt: _ignored, ...rest }: Tariff) => JSON.stringify(rest)
-  return number(previous) === number(next) ? next : { ...next, confirmedAt: null }
+  // Compare without the stamp itself, so the two cards are judged on their numbers alone
+  const numbers = (t: Tariff) => canonical({ ...t, confirmedAt: null })
+  return numbers(previous) === numbers(next) ? next : { ...next, confirmedAt: null }
 }
 
 /** Ready to quote: a PIN to ship from, a confirmed card, and a shop that prices in rupees. */
 export function isReady(config: Config, currency: string): boolean {
   return Boolean(config.shipFromPin) && Boolean(config.tariff.confirmedAt) && currency === 'INR'
+}
+
+/**
+ * Whether a settings save moved a number the confirmed card was checked against. The PIN decides every zone and
+ * the parcel decides every billable slab, so changing either invalidates the confirmation as surely as editing a
+ * rate does — otherwise the app would keep quoting against numbers the merchant never looked at.
+ */
+export function settingsChanged(previous: Config, next: Config): boolean {
+  return canonical(previous.parcel) !== canonical(next.parcel) || previous.shipFromPin !== next.shipFromPin
 }

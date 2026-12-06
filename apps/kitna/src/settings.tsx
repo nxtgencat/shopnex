@@ -5,6 +5,7 @@ import { Badge, Banner, Button, Card, Form, Page, Select, Text, TextField } from
 import type { Config } from './config'
 import { isReady } from './config'
 import type { CodMode } from './tariff'
+import { MAX_RATES } from './pricing'
 
 export type SettingsView = {
   config: Config
@@ -14,16 +15,23 @@ export type SettingsView = {
   carrierError: string | null
   /** Switched off by staff in Settings → Shipping */
   carrierOff: boolean
+  /**
+   * How many rates the current card would offer for a typical cart, and how many couriers have one. Above
+   * ShopNex's cap the cheapest per courier survive, so a merchant needs to know before one is pushed out.
+   */
+  offered?: { rates: number; couriers: number; active: number }
 }
 
-const money = (n: number) => `₹${n}`
+/** Every rupees field is a value a merchant types, not one they nudge: a fraction must be accepted as typed. */
+const anyStep = 'any'
 
-export function SettingsPage({ config, currency, carrierError, carrierOff }: SettingsView) {
+export function SettingsPage({ config, currency, carrierError, carrierOff, offered }: SettingsView) {
   const { tariff, parcel } = config
   const ready = isReady(config, currency)
   const confirmed = Boolean(tariff.confirmedAt)
   const rupees = currency === 'INR'
   const modes = new Set(tariff.modes)
+  const overCap = Boolean(offered && offered.rates > MAX_RATES)
 
   return (
     <Page
@@ -40,9 +48,9 @@ export function SettingsPage({ config, currency, carrierError, carrierOff }: Set
           Kitna rates are switched off in Settings → Shipping.
         </Banner>
       ) : !rupees ? (
-        <Banner tone="critical" title={`Kitna prices in rupees only`}>
-          This shop's currency is {currency}, so no rates will be offered. Set the shop to INR, or use another
-          carrier app.
+        <Banner tone="critical" title="Kitna prices in rupees only">
+          This shop's currency is {currency}, so no rates will be offered. Set the shop to INR, or use another carrier
+          app.
         </Banner>
       ) : !config.shipFromPin ? (
         <Banner tone="warning" title="Almost there">
@@ -50,13 +58,21 @@ export function SettingsPage({ config, currency, carrierError, carrierOff }: Set
         </Banner>
       ) : !confirmed ? (
         <Banner tone="warning" title="Check the rate card before going live">
-          The rates below are indicative retail estimates, not live courier quotes and not your contract rates.
-          Correct them, then press “I've checked these rates”. Until you do, checkout will not offer Kitna.
+          The rates below are indicative retail estimates, not live courier quotes and not your contract rates. Correct
+          them, then press “I've checked these rates”. Until you do, checkout will not offer Kitna.
         </Banner>
       ) : (
         <Banner tone="success" title="Quoting rates">
-          Once the buyer has entered an address, checkout offers these prices. They are your estimates, not live
-          courier quotes.
+          Once the buyer has entered an address, checkout offers these prices. They are your estimates, not live courier
+          quotes.
+        </Banner>
+      )}
+
+      {overCap && offered && (
+        <Banner tone="warning" title={`More rates than checkout keeps`}>
+          This card offers {offered.rates} rates for a typical cart, and ShopNex keeps {MAX_RATES}. The cheapest rate
+          from each of your {offered.couriers} couriers is always kept, so turning on more modes only trims each
+          courier's own alternatives. Switch a mode off below if you want them all shown.
         </Banner>
       )}
 
@@ -70,18 +86,19 @@ export function SettingsPage({ config, currency, carrierError, carrierOff }: Set
             name="shipFromPin"
             value={config.shipFromPin ?? ''}
             placeholder="110001"
-            help="Six digits. The first digit sets the zone, compared with the buyer's PIN."
+            help="Six digits. The first digit sets the zone, compared with the buyer's PIN. Changing it clears your confirmation."
           />
           <TextField
             label="Weight of one item (g)"
             name="itemWeightGrams"
             type="number"
+            step={anyStep}
             value={parcel.itemWeightGrams}
             help="Anything lighter than 1 kg is billed as 1 kg, as couriers do."
           />
-          <TextField label="Box length (cm)" name="lengthCm" type="number" value={parcel.lengthCm} />
-          <TextField label="Box width (cm)" name="widthCm" type="number" value={parcel.widthCm} />
-          <TextField label="Box height (cm)" name="heightCm" type="number" value={parcel.heightCm} />
+          <TextField label="Box length (cm)" name="lengthCm" type="number" step={anyStep} value={parcel.lengthCm} />
+          <TextField label="Box width (cm)" name="widthCm" type="number" step={anyStep} value={parcel.widthCm} />
+          <TextField label="Box height (cm)" name="heightCm" type="number" step={anyStep} value={parcel.heightCm} />
           <div>
             <Button>Save</Button>
           </div>
@@ -94,22 +111,61 @@ export function SettingsPage({ config, currency, carrierError, carrierOff }: Set
 
       <Card
         title="Rate card"
-        description={`Rupees for the first 500 g at the same zone; +${tariff.zoneMultiplier}× between zones. Correct these against your own contract.`}
+        description={`Rupees for the first 500 g at the same zone; ×${tariff.zoneMultiplier} between zones. A field left empty keeps the amount it had.`}
       >
         <Form action="/api/tariff" reload>
           {tariff.couriers.map((c, i) => (
-            <fieldset class="sx-field" style="border:1px solid var(--sx-border,#e5e7eb);border-radius:.5rem;padding:.75rem">
+            <fieldset
+              class="sx-field"
+              style="border:1px solid var(--sx-border,#e5e7eb);border-radius:.5rem;padding:.75rem"
+            >
               <legend>
                 <strong>{c.name || `Row ${i + 1}`}</strong>
               </legend>
               <input type="hidden" name={`couriers.${i}.code`} value={c.code} />
               <TextField label="Courier name" name={`couriers.${i}.name`} value={c.name} required />
-              <TextField label="Base (₹, first 500 g)" name={`couriers.${i}.baseRate`} type="number" value={c.baseRate} />
-              <TextField label="Per extra 500 g (₹)" name={`couriers.${i}.perKgRate`} type="number" value={c.perKgRate} />
-              <TextField label="COD %" name={`couriers.${i}.codPercent`} type="number" value={c.codPercent} />
-              <TextField label="COD floor (₹)" name={`couriers.${i}.codMin`} type="number" value={c.codMin} />
-              <TextField label="Fastest (days)" name={`couriers.${i}.etaFast`} type="number" value={c.etaDays[0]} />
-              <TextField label="Slowest (days)" name={`couriers.${i}.etaSlow`} type="number" value={c.etaDays[1]} />
+              <TextField
+                label="Base (₹, first 500 g)"
+                name={`couriers.${i}.baseRate`}
+                type="number"
+                step={anyStep}
+                value={c.baseRate}
+              />
+              <TextField
+                label="Per extra 500 g (₹)"
+                name={`couriers.${i}.perKgRate`}
+                type="number"
+                step={anyStep}
+                value={c.perKgRate}
+              />
+              <TextField
+                label="COD %"
+                name={`couriers.${i}.codPercent`}
+                type="number"
+                step={anyStep}
+                value={c.codPercent}
+              />
+              <TextField
+                label="COD floor (₹)"
+                name={`couriers.${i}.codMin`}
+                type="number"
+                step={anyStep}
+                value={c.codMin}
+              />
+              <TextField
+                label="Fastest (days)"
+                name={`couriers.${i}.etaFast`}
+                type="number"
+                step={1}
+                value={c.etaDays[0]}
+              />
+              <TextField
+                label="Slowest (days)"
+                name={`couriers.${i}.etaSlow`}
+                type="number"
+                step={1}
+                value={c.etaDays[1]}
+              />
               <Select
                 label="Offered"
                 name={`couriers.${i}.active`}
@@ -123,15 +179,17 @@ export function SettingsPage({ config, currency, carrierError, carrierOff }: Set
           ))}
           <div>
             <TextField
-              label="Same-zone multiplier — zones differ"
+              label="Different-zone multiplier"
               name="zoneMultiplier"
               type="number"
+              step={anyStep}
               value={tariff.zoneMultiplier}
             />
             <TextField
               label="Volumetric divisor (cm³ per kg)"
               name="volumetricDivisor"
               type="number"
+              step={anyStep}
               value={tariff.volumetricDivisor}
             />
           </div>
@@ -166,11 +224,13 @@ export function SettingsPage({ config, currency, carrierError, carrierOff }: Set
             label="Cash on delivery"
             name="cod"
             value={tariff.cod}
-            options={[
-              { value: 'off', label: 'Off — no COD fee on any rate' },
-              { value: 'separate', label: 'A separate COD rate beside each prepaid one' },
-              { value: 'always', label: 'Always — every rate carries the COD fee' },
-            ] as { value: CodMode; label: string }[]}
+            options={
+              [
+                { value: 'off', label: 'Off — no COD fee on any rate' },
+                { value: 'separate', label: 'A separate COD rate beside each prepaid one' },
+                { value: 'always', label: 'Always — every rate carries the COD fee' },
+              ] as { value: CodMode; label: string }[]
+            }
           />
           <Text tone="subdued" size="small">
             “A separate COD rate” is the honest choice for a mixed store: the buyer sees the surcharge and can pick
@@ -182,16 +242,18 @@ export function SettingsPage({ config, currency, carrierError, carrierOff }: Set
         </Form>
       </Card>
 
-      <Card title="Delivery modes" description="Each mode multiplies the card's base and weight; every one you add is more rates at checkout.">
+      <Card
+        title="Delivery modes"
+        description="Each mode multiplies the card's base and weight, and every one you add is more rates at checkout."
+      >
         <Form action="/api/modes" reload>
-          <TextField label="Standard" name="standard" type="text" value="on" help="Always offered." />
           <Select
             label="Express"
             name="express"
             value={modes.has('express') ? 'yes' : 'no'}
             options={[
-              { value: 'no', label: 'No' },
-              { value: 'yes', label: 'Yes' },
+              { value: 'no', label: 'Not offered' },
+              { value: 'yes', label: 'Offered, a day faster' },
             ]}
           />
           <Select
@@ -199,10 +261,13 @@ export function SettingsPage({ config, currency, carrierError, carrierOff }: Set
             name="surface"
             value={modes.has('surface') ? 'yes' : 'no'}
             options={[
-              { value: 'no', label: 'No' },
-              { value: 'yes', label: 'Yes' },
+              { value: 'no', label: 'Not offered' },
+              { value: 'yes', label: 'Offered, two to three days slower' },
             ]}
           />
+          <Text tone="subdued" size="small">
+            Standard is always offered. These two add a rate per courier per payment mode.
+          </Text>
           <div>
             <Button>Save</Button>
           </div>
@@ -210,7 +275,7 @@ export function SettingsPage({ config, currency, carrierError, carrierOff }: Set
       </Card>
 
       <Text tone="subdued" size="small">
-        Kitna prices {tariff.couriers.filter((c) => c.active).length} couriers from {money(0)} up. It does not buy
+        Kitna prices {tariff.couriers.filter((c) => c.active).length} couriers, domestic India only. It does not buy
         labels, track parcels, or arrange pickups.
       </Text>
     </Page>

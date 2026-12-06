@@ -47,7 +47,18 @@ Stored in your shop's own ShopNex data, under `config`, as JSON. Each courier ro
 `zoneMultiplier` and `volumetricDivisor` apply to the whole card. The settings page edits every one.
 
 The default eight are India Post, Shadowfax, Xpressbees, DTDC, Ekart, Ecom Express, Delhivery and Blue Dart.
-Add, remove, or switch any of them off.
+Each row can be switched off in the settings page. Adding a courier of your own is not supported yet: the card
+ships with these eight, and corrections to their numbers are what the page edits.
+
+A field left empty keeps the amount it already had, so clearing one to retype it never silently turns a rate
+into ₹0.
+
+## The cap on rates
+
+ShopNex keeps at most 20 rates from one app. Kitna offers the cheapest rate from **every** courier you switched
+on before it offers a courier's second-best, so adding Express or Surface cannot make a courier vanish from
+checkout — it only trims each courier's own alternatives. The settings page says when your card offers more than
+20, with the count.
 
 ## Why it is not ready after install
 

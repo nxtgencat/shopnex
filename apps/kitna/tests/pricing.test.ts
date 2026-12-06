@@ -74,7 +74,14 @@ describe('quotes', () => {
       confirmed(),
       request({
         items: [{ sku: 'a', fulfilledBy: null, title: 'Big', quantity: 14, priceCents: 1000 }],
-        destination: { countryCode: 'IN', province: 'DL', city: 'Delhi', zip: '110001', address1: null, address2: null },
+        destination: {
+          countryCode: 'IN',
+          province: 'DL',
+          city: 'Delhi',
+          zip: '110001',
+          address1: null,
+          address2: null,
+        },
       }),
     )
     assert.equal(rates.find((r) => r.code === 'kitna:delhivery:standard')!.priceCents, 100 * 240)
@@ -179,11 +186,7 @@ describe('refusals', () => {
     empty({}, {}, confirmed({ couriers: [] }))
   })
   test('chargeable weight above 50 kg', () => {
-    const heavy = quoteRates(
-      config({ parcel: { ...parcel, itemWeightGrams: 60_000 } }),
-      confirmed(),
-      request(),
-    )
+    const heavy = quoteRates(config({ parcel: { ...parcel, itemWeightGrams: 60_000 } }), confirmed(), request())
     assert.deepEqual(heavy, [])
   })
 })

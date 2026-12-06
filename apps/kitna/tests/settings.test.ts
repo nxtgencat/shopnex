@@ -4,8 +4,8 @@ import { DEFAULT_PARCEL, type Config } from '../src/config'
 import { DEFAULT_TARIFF } from '../src/tariff'
 import { SettingsPage } from '../src/settings'
 
-const render = (config: Config, currency = 'INR') =>
-  String(SettingsPage({ config, currency, carrierError: null, carrierOff: false }))
+const render = (config: Config, currency = 'INR', offered?: { rates: number; couriers: number; active: number }) =>
+  String(SettingsPage({ config, currency, carrierError: null, carrierOff: false, offered }))
 
 const confirmed = { ...DEFAULT_TARIFF, confirmedAt: '2026-12-05T00:00:00.000Z' }
 
@@ -38,4 +38,30 @@ test('the page posts to the routes the server answers', () => {
   for (const action of ['/api/config', '/api/tariff', '/api/confirm', '/api/payment', '/api/modes']) {
     assert.match(html, new RegExp(action.replace(/\//g, '\\/')))
   }
+})
+
+test('every rate field accepts the fraction a merchant types', () => {
+  // Without step="any" a number input sitting at 1.3 refuses 1.25 and 1.4: the merchant cannot correct the card
+  const html = render({ shipFromPin: '110001', parcel: DEFAULT_PARCEL, tariff: DEFAULT_TARIFF })
+  const numbers = [...html.matchAll(/<input[^>]*type="number"[^>]*>/g)].map((m) => m[0])
+  assert.ok(numbers.length >= 8, `expected the rate fields, found ${numbers.length}`)
+  for (const input of numbers) {
+    const name = /name="([^"]+)"/.exec(input)?.[1] ?? input
+    // Rupee and weight fields take a fraction; whole days take a whole number. Either way a step is stated,
+    // because a missing one silently anchors to the rendered value.
+    assert.match(input, /step="(any|1)"/, `${name} has no step, so a corrected value would be refused`)
+    if (/Rate|Percent|codMin|Multiplier|Divisor|Weight|Cm/.test(name)) {
+      assert.match(input, /step="any"/, `${name} is a typed amount and must accept a fraction`)
+    }
+  }
+})
+
+test('the page warns before the cap would hide a courier', () => {
+  const html = render({ shipFromPin: '110001', parcel: DEFAULT_PARCEL, tariff: DEFAULT_TARIFF }, 'INR', {
+    rates: 48,
+    couriers: 8,
+    active: 8,
+  })
+  assert.match(html, /More rates than checkout keeps/)
+  assert.match(html, /48/)
 })

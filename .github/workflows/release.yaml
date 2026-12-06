@@ -107,12 +107,28 @@ jobs:
               runner: ubuntu-24.04-arm,
             }
           - {
+              image: kitna,
+              suffix: -kitna,
+              file: deploy/Dockerfile.app,
+              app: kitna,
+              arch: amd64,
+              runner: ubuntu-latest,
+            }
+          - {
               image: paypal,
               suffix: -paypal,
               file: deploy/Dockerfile.app,
               app: paypal,
               arch: amd64,
               runner: ubuntu-latest,
+            }
+          - {
+              image: kitna,
+              suffix: -kitna,
+              file: deploy/Dockerfile.app,
+              app: kitna,
+              arch: arm64,
+              runner: ubuntu-24.04-arm,
             }
           - {
               image: paypal,
@@ -176,6 +192,7 @@ jobs:
           - { image: stripe, suffix: -stripe }
           - { image: cj-dropshipping, suffix: -cj-dropshipping }
           - { image: shippo, suffix: -shippo }
+          - { image: kitna, suffix: -kitna }
           - { image: reviews, suffix: -reviews }
           - { image: paypal, suffix: -paypal }
     steps:

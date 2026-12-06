@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import type { RatesRequest } from '@shopnex/app'
+import { DEFAULT_PARCEL, type Config } from '../src/config'
 import { DEFAULT_TARIFF } from '../src/tariff'
-import { DEFAULT_PARCEL } from '../src/config'
 import { ratesFor } from '../src/rates'
+import { settingsChanged } from '../src/config'
 
 const request = (patch: Partial<RatesRequest> = {}): RatesRequest => ({
   kind: 'rates',
@@ -16,46 +17,37 @@ const request = (patch: Partial<RatesRequest> = {}): RatesRequest => ({
   subtotalCents: 50_000,
   ...patch,
 })
+const config = (patch: Partial<Config> = {}): Config => ({
+  shipFromPin: '110001',
+  parcel: DEFAULT_PARCEL,
+  tariff: { ...DEFAULT_TARIFF, confirmedAt: '2026-12-05' },
+  ...patch,
+})
 
 describe('ratesFor', () => {
-  test('answers rates for a valid request', () => {
-    const answer = ratesFor(
-      { shipFromPin: '110001', parcel: DEFAULT_PARCEL, tariff: { ...DEFAULT_TARIFF, confirmedAt: '2026-12-05' } },
-      'INR',
-      request(),
-    )
-    assert.ok(answer.rates.length > 0)
-    assert.equal(answer.rates[0]!.priceCents, 4300)
+  test('prices in the currency the request names', () => {
+    assert.equal(ratesFor(config(), 'INR', request()).rates[0]!.priceCents, 4300)
   })
-
-  test('an unconfirmed tariff answers nothing, and does not throw', () => {
-    const answer = ratesFor({ shipFromPin: '110001', parcel: DEFAULT_PARCEL, tariff: DEFAULT_TARIFF }, 'INR', request())
-    assert.deepEqual(answer.rates, [])
+  test('nothing for a shop that is not INR', () => {
+    assert.deepEqual(ratesFor(config(), 'USD', request({ currency: 'USD' })).rates, [])
   })
-
-  test('a shop that is not INR answers nothing', () => {
-    const answer = ratesFor(
-      {
-        shipFromPin: '110001',
-        parcel: DEFAULT_PARCEL,
-        tariff: { ...DEFAULT_TARIFF, confirmedAt: '2026-12-05' },
-      },
-      'USD',
-      request({ currency: 'USD' }),
-    )
-    assert.deepEqual(answer.rates, [])
+  test('nothing for an unconfirmed card, and no throw', () => {
+    assert.deepEqual(ratesFor(config({ tariff: DEFAULT_TARIFF }), 'INR', request()).rates, [])
   })
-
   test('a malformed request is refused, not thrown on', () => {
-    const answer = ratesFor(
-      {
-        shipFromPin: '110001',
-        parcel: DEFAULT_PARCEL,
-        tariff: { ...DEFAULT_TARIFF, confirmedAt: '2026-12-05' },
-      },
-      'INR',
-      {} as never,
-    )
-    assert.deepEqual(answer.rates, [])
+    assert.deepEqual(ratesFor(config(), 'INR', {} as never).rates, [])
+  })
+})
+
+describe('settingsChanged', () => {
+  test('a new ship-from PIN changes every zone, so the card needs another look', () => {
+    assert.equal(settingsChanged(config(), { ...config(), shipFromPin: '400001' }), true)
+  })
+  test('a heavier item or a bigger box changes every billable slab', () => {
+    assert.equal(settingsChanged(config(), { ...config(), parcel: { ...DEFAULT_PARCEL, itemWeightGrams: 800 } }), true)
+    assert.equal(settingsChanged(config(), { ...config(), parcel: { ...DEFAULT_PARCEL, lengthCm: 40 } }), true)
+  })
+  test('opening the page and saving it again changes nothing', () => {
+    assert.equal(settingsChanged(config(), config()), false)
   })
 })

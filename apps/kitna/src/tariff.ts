@@ -173,7 +173,8 @@ export function validateTariff(value: unknown): { ok: true; tariff: Tariff } | {
   } else {
     const modes = value.modes as unknown[]
     for (const m of modes) {
-      if (typeof m !== 'string' || !MODES.includes(m as DeliveryMode)) errors.push(`Unknown delivery mode "${String(m)}".`)
+      if (typeof m !== 'string' || !MODES.includes(m as DeliveryMode))
+        errors.push(`Unknown delivery mode "${String(m)}".`)
     }
     if (new Set(modes).size !== modes.length) errors.push('A delivery mode is listed twice.')
   }
