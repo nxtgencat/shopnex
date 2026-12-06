@@ -28,7 +28,10 @@ export function useAddToCart(): (variantId: string, quantity: number) => Promise
       const existing = cartToken.get()
       try {
         const cart = existing
-          ? ((await client.cart.linesAdd({ cartId: existing, lines: [{ merchandiseId: variantId, quantity }] })) as Cart)
+          ? ((await client.cart.linesAdd({
+              cartId: existing,
+              lines: [{ merchandiseId: variantId, quantity }],
+            })) as Cart)
           : ((await client.cart.create({ lines: [{ merchandiseId: variantId, quantity }] })) as Cart)
         cartToken.set(cart.id)
         queryClient.setQueryData(queryKeys.cart(cart.id), cart)
@@ -58,11 +61,24 @@ export function useAddToCart(): (variantId: string, quantity: number) => Promise
   )
 }
 
-function isGoneCart(error: unknown): boolean {
+/**
+ * Whether an error means "this cart cannot be added to any more": it is gone (NOT_FOUND) or it has been checked out
+ * (CART_COMPLETED). Both must start a new cart rather than show an error — a shopper who has just placed an order is
+ * allowed to place another.
+ *
+ * The API sends two shapes: a typed error whose `code` is at the top level (CART_COMPLETED, NOT_FOUND, with no `data`),
+ * and a BAD_REQUEST with the domain code inside `data`. `@orpc/client` throws `{ defined, code, status, data }`.
+ */
+export function isGoneCart(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false
   const shape = error as { code?: unknown; data?: unknown }
   const data = typeof shape.data === 'object' && shape.data !== null ? (shape.data as { code?: unknown }) : {}
-  return shape.code === 'NOT_FOUND' || data.code === 'CART_NOT_FOUND' || data.code === 'CART_COMPLETED'
+  return (
+    shape.code === 'NOT_FOUND' ||
+    shape.code === 'CART_COMPLETED' ||
+    data.code === 'CART_NOT_FOUND' ||
+    data.code === 'CART_COMPLETED'
+  )
 }
 
 /** The drawer and the header badge are separate components; an event keeps the cart feature from being imported twice. */

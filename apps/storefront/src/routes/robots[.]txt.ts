@@ -14,7 +14,7 @@ export const Route = createFileRoute('/robots.txt')({
           'Allow: /',
           'Disallow: /cart',
           'Disallow: /checkout',
-          'Disallow: /order-return',
+          'Disallow: /payment/status',
           'Disallow: /account',
           'Disallow: /orders/',
           'Disallow: /search',

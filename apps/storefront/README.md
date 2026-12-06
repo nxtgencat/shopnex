@@ -24,15 +24,15 @@ pnpm --filter @shopnex/storefront-app start             # node server.mjs, PORT 
 
 ## Configuration
 
-| Variable | Used by | What it is |
-|---|---|---|
-| `SHOPNEX_URL` | server | The API origin server loaders call. **Not** the storefront's own origin. |
-| `SHOPNEX_PUBLIC_URL` | server | Fallback public API origin. |
-| `VITE_SHOPNEX_URL` | browser | The API origin the browser calls (Vite only exposes `VITE_*`). |
-| `VITE_SHOPNEX_PUBLIC_URL` | browser | Public API origin; may equal the above. |
-| `SHOPNEX_PUBLISHABLE_KEY` | server | `pk_…` key. Optional on a single-tenant shop; a wrong key is a 401. |
-| `VITE_SHOPNEX_PUBLISHABLE_KEY` | browser | The same key, exposed to the bundle. |
-| `APP_URL` | server | This storefront's public origin: canonical URLs, the sitemap, product media. |
+| Variable                       | Used by | What it is                                                                   |
+| ------------------------------ | ------- | ---------------------------------------------------------------------------- |
+| `SHOPNEX_URL`                  | server  | The API origin server loaders call. **Not** the storefront's own origin.     |
+| `SHOPNEX_PUBLIC_URL`           | server  | Fallback public API origin.                                                  |
+| `VITE_SHOPNEX_URL`             | browser | The API origin the browser calls (Vite only exposes `VITE_*`).               |
+| `VITE_SHOPNEX_PUBLIC_URL`      | browser | Public API origin; may equal the above.                                      |
+| `SHOPNEX_PUBLISHABLE_KEY`      | server  | `pk_…` key. Optional on a single-tenant shop; a wrong key is a 401.          |
+| `VITE_SHOPNEX_PUBLISHABLE_KEY` | browser | The same key, exposed to the bundle.                                         |
+| `APP_URL`                      | server  | This storefront's public origin: canonical URLs, the sitemap, product media. |
 
 `server.mjs` reads `.env` itself (Vite reads it for dev/build only); a real environment variable always wins.
 
@@ -40,7 +40,7 @@ pnpm --filter @shopnex/storefront-app start             # node server.mjs, PORT 
 
 - **Routes** (`src/routes`): `/`, `/shop`, `/search`, `/products/$handle`, `/collections/$handle`, `/pages/$handle` are
   server-rendered with real `<title>`, meta, canonical, Open Graph and JSON-LD; `/cart`, `/checkout`, `/account`,
-  `/orders/$id` and `/order-return` are client-rendered because their credential is a browser-held token.
+  `/orders/$id` and `/payment/status` are client-rendered because their credential is a browser-held token.
 - **Data** (`src/lib/api`): one TanStack Query layer over `@shopnex/storefront-sdk`. SSR calls the API origin directly;
   the browser calls the public origin. There is no proxy, no cookie and no server session.
 - **Identity**: the customer token and the cart token live in `localStorage` (`layered.customer-token`,
@@ -52,7 +52,7 @@ pnpm --filter @shopnex/storefront-app start             # node server.mjs, PORT 
 
 ## Things it deliberately does not do
 
-- **No theme document.** The admin's *Online store → Themes* editor has no target for this shop: content is edited as
+- **No theme document.** The admin's _Online store → Themes_ editor has no target for this shop: content is edited as
   products, collections, pages and menus. Merchant copy comes from **pages**, never from theme settings.
 - **No fake features.** Wishlist, newsletter, contact form, invoice download, returns, reorder and back-in-stock are not
   in the Storefront API, so they are absent rather than mocked.
@@ -61,17 +61,47 @@ pnpm --filter @shopnex/storefront-app start             # node server.mjs, PORT 
 - **No payment status of its own.** A provider-paid order says "waiting for payment confirmation" and links to the hosted
   page; the app never renders "paid" from a redirect.
 
+## Payments, and where the buyer comes back
+
+The storefront places the order and then hands the browser to the provider (Cashfree's own page), which collects the card
+or UPI details. It comes back to **`/payment/status`** on this app, not to the admin's hosted checkout: the storefront sends
+`returnUrl` with `checkout.complete`, and the API honours it only on this shop's storefront origin.
+
+`/payment/status` reads the order by **cart token** (`cart.checkoutStatus`) and polls while the money is moving, so a guest
+sees the real status without an account. "Paid" is only ever shown from `financialStatus`; the redirect proves nothing.
+The webhook is what settles the order.
+
+The cart token stays in `localStorage` until the order settles (paid, refunded or cancelled); it is what lets a buyer
+retry a failed payment, and what the return page reads.
+
+### Testing a real sandbox payment
+
+`tests/e2e/cashfree-sandbox.spec.ts` runs the whole round trip. It is skipped unless:
+
+- the Cashfree app is installed for the shop and its keys are verified (Admin → Settings → Payments → Cashfree);
+- `CASHFREE_APP_URL` is an **https** tunnel — Cashfree must be able to reach the app's webhook, or the order never
+  turns paid and the test reports a false failure.
+
+```sh
+cloudflared tunnel --url http://localhost:5200       # the Cashfree app
+# .env: CASHFREE_APP_URL=https://<tunnel>
+CASHFREE_APP_URL=https://<tunnel> pnpm --filter @shopnex/storefront-app exec playwright test tests/e2e/cashfree-sandbox.spec.ts
+```
+
+Cashfree **sandbox** accepts an `http` return URL (this app on `localhost:4321`); **production** requires `https`, which
+is a property of the shop's own address, not of this app.
+
 ## Scripts
 
-| Script | What it does |
-|---|---|
-| `pnpm --filter @shopnex/storefront-app dev` | Vite dev server on :4321 |
-| `pnpm --filter @shopnex/storefront-app build` | client + server build into `dist/` |
-| `pnpm --filter @shopnex/storefront-app start` | `node server.mjs` |
-| `pnpm --filter @shopnex/storefront-app test` | `node:test` unit tests and the built-server smoke tests |
-| `pnpm --filter @shopnex/storefront-app typecheck` | `tsc --noEmit` |
-| `pnpm --filter @shopnex/storefront-app seed:demo` | idempotent INR demo catalogue, settings, pages and menus |
-| `tsx server/smtp-sink.ts` | local SMTP sink on :1025 (+ `GET :1026/last-code?to=…` for tests) |
+| Script                                            | What it does                                                      |
+| ------------------------------------------------- | ----------------------------------------------------------------- |
+| `pnpm --filter @shopnex/storefront-app dev`       | Vite dev server on :4321                                          |
+| `pnpm --filter @shopnex/storefront-app build`     | client + server build into `dist/`                                |
+| `pnpm --filter @shopnex/storefront-app start`     | `node server.mjs`                                                 |
+| `pnpm --filter @shopnex/storefront-app test`      | `node:test` unit tests and the built-server smoke tests           |
+| `pnpm --filter @shopnex/storefront-app typecheck` | `tsc --noEmit`                                                    |
+| `pnpm --filter @shopnex/storefront-app seed:demo` | idempotent INR demo catalogue, settings, pages and menus          |
+| `tsx server/smtp-sink.ts`                         | local SMTP sink on :1025 (+ `GET :1026/last-code?to=…` for tests) |
 
 ## Local sign-in
 

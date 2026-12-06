@@ -13,6 +13,7 @@ import type { UseQueryOptions } from '@tanstack/react-query'
 import type {
   Cart,
   CheckoutOptions,
+  CheckoutStatus,
   Collection,
   Customer,
   CustomerOrder,
@@ -83,7 +84,10 @@ export function facetsQuery(
   vendors: { value: string; count: number }[]
   productTypes: { value: string; count: number }[]
   tags: { value: string; count: number }[]
-  price: { min: { amountMinor: number; currencyCode: string }; max: { amountMinor: number; currencyCode: string } } | null
+  price: {
+    min: { amountMinor: number; currencyCode: string }
+    max: { amountMinor: number; currencyCode: string }
+  } | null
 }> {
   return {
     queryKey: queryKeys.facets(filter),
@@ -142,6 +146,29 @@ export function cartQuery(client: StorefrontClient, token: string | null): Query
     queryFn: async () => (await client.cart.get({ id: token ?? '' })) as Cart,
     enabled: Boolean(token),
     staleTime: 0,
+  }
+}
+
+/**
+ * Whether the cart's order has been paid, read with the cart token so a guest sees it. Polls only while a provider
+ * payment is genuinely moving — a webhook lands whenever it lands — and stops once the order settles or the attempt ends.
+ */
+export function checkoutStatusQuery(client: StorefrontClient, token: string | null): QueryOptions<CheckoutStatus> {
+  return {
+    queryKey: queryKeys.checkoutStatus(token ?? ''),
+    queryFn: async () => (await client.cart.checkoutStatus({ cartId: token ?? '' })) as CheckoutStatus,
+    enabled: Boolean(token),
+    staleTime: 0,
+    refetchInterval: (query) => {
+      const status = query.state.data as CheckoutStatus | undefined
+      if (!status?.order) return false
+      if (status.order.cancelledAt) return false
+      // Only an app payment has something to wait for. A manual method (cash on delivery, bank transfer) stays pending
+      // until staff mark it paid: polling would ask the API every 3 s about something no webhook can change.
+      if (status.payment?.status !== 'pending') return false
+      if (['paid', 'refunded', 'partially_refunded', 'voided'].includes(status.order.financialStatus)) return false
+      return 3_000
+    },
   }
 }
 

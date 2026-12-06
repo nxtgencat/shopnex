@@ -45,7 +45,9 @@ test('an expired customer token clears once and keeps the cart', async ({ page }
   await expect(page.getByLabel('Email')).toBeVisible({ timeout: 20_000 })
 
   // The 401 arrives asynchronously after the form renders; poll rather than sampling once.
-  await expect.poll(async () => page.evaluate(() => localStorage.getItem('layered.customer-token')), { timeout: 20_000 }).toBeNull()
+  await expect
+    .poll(async () => page.evaluate(() => localStorage.getItem('layered.customer-token')), { timeout: 20_000 })
+    .toBeNull()
   const after = await page.evaluate(() => ({
     customer: localStorage.getItem('layered.customer-token'),
     cart: localStorage.getItem('layered.cart-id'),
@@ -65,7 +67,9 @@ test('a line that sells out after it is added stays visible and removable', asyn
   expect(token).toBeTruthy()
 
   // Sell the product out through the API's own data, then read the cart again.
-  await request.post(`${API}/api/__test/set-stock`, { data: { handle: 'ripple-vase', quantity: 0 } }).catch(() => undefined)
+  await request
+    .post(`${API}/api/__test/set-stock`, { data: { handle: 'ripple-vase', quantity: 0 } })
+    .catch(() => undefined)
   // The test endpoint may not exist on every deployment; fall back to a direct stock change via the cart's own response.
   await page.reload()
   await waitForHydration(page)
@@ -98,6 +102,7 @@ test('an order page never claims paid for a pending order', async ({ page }) => 
   await page.getByLabel('Phone').fill('9876543210')
   await page.getByRole('button', { name: 'Continue to shipping' }).click()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  await page.getByText('Cash on delivery').first().click()
   await page.getByRole('button', { name: 'Place order' }).click()
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]+$/, { timeout: 25_000 })
 
@@ -130,6 +135,8 @@ test('placing an order twice on a slow network creates one order', async ({ page
   await page.getByLabel('Phone').fill('9876543210')
   await page.getByRole('button', { name: 'Continue to shipping' }).click()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
+  // Cash on delivery: this test is about the submit guard, not about a provider (Cashfree is the preselected method)
+  await page.getByText('Cash on delivery').first().click()
 
   let completeCalls = 0
   page.on('request', (request) => {

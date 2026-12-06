@@ -14,7 +14,6 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
-import { Route as OrderReturnRouteImport } from './routes/order-return'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as ShopRouteImport } from './routes/shop'
@@ -22,6 +21,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as CollectionsHandleRouteImport } from './routes/collections/$handle'
 import { Route as OrdersIdRouteImport } from './routes/orders/$id'
 import { Route as PagesHandleRouteImport } from './routes/pages/$handle'
+import { Route as PaymentStatusRouteImport } from './routes/payment.status'
 import { Route as ProductsHandleRouteImport } from './routes/products/$handle'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,11 +47,6 @@ const CartRoute = CartRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OrderReturnRoute = OrderReturnRouteImport.update({
-  id: '/order-return',
-  path: '/order-return',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -89,6 +84,11 @@ const PagesHandleRoute = PagesHandleRouteImport.update({
   path: '/pages/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentStatusRoute = PaymentStatusRouteImport.update({
+  id: '/payment/status',
+  path: '/payment/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsHandleRoute = ProductsHandleRouteImport.update({
   id: '/products/$handle',
   path: '/products/$handle',
@@ -101,7 +101,6 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
-  '/order-return': typeof OrderReturnRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
@@ -109,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/collections/$handle': typeof CollectionsHandleRoute
   '/orders/$id': typeof OrdersIdRoute
   '/pages/$handle': typeof PagesHandleRoute
+  '/payment/status': typeof PaymentStatusRoute
   '/products/$handle': typeof ProductsHandleRoute
 }
 export interface FileRoutesByTo {
@@ -117,7 +117,6 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
-  '/order-return': typeof OrderReturnRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
@@ -125,6 +124,7 @@ export interface FileRoutesByTo {
   '/collections/$handle': typeof CollectionsHandleRoute
   '/orders/$id': typeof OrdersIdRoute
   '/pages/$handle': typeof PagesHandleRoute
+  '/payment/status': typeof PaymentStatusRoute
   '/products/$handle': typeof ProductsHandleRoute
 }
 export interface FileRoutesById {
@@ -134,7 +134,6 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
-  '/order-return': typeof OrderReturnRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/search': typeof SearchRoute
   '/shop': typeof ShopRoute
@@ -142,6 +141,7 @@ export interface FileRoutesById {
   '/collections/$handle': typeof CollectionsHandleRoute
   '/orders/$id': typeof OrdersIdRoute
   '/pages/$handle': typeof PagesHandleRoute
+  '/payment/status': typeof PaymentStatusRoute
   '/products/$handle': typeof ProductsHandleRoute
 }
 export interface FileRouteTypes {
@@ -152,7 +152,6 @@ export interface FileRouteTypes {
     | '/account'
     | '/cart'
     | '/checkout'
-    | '/order-return'
     | '/robots.txt'
     | '/search'
     | '/shop'
@@ -160,6 +159,7 @@ export interface FileRouteTypes {
     | '/collections/$handle'
     | '/orders/$id'
     | '/pages/$handle'
+    | '/payment/status'
     | '/products/$handle'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -168,7 +168,6 @@ export interface FileRouteTypes {
     | '/account'
     | '/cart'
     | '/checkout'
-    | '/order-return'
     | '/robots.txt'
     | '/search'
     | '/shop'
@@ -176,6 +175,7 @@ export interface FileRouteTypes {
     | '/collections/$handle'
     | '/orders/$id'
     | '/pages/$handle'
+    | '/payment/status'
     | '/products/$handle'
   id:
     | '__root__'
@@ -184,7 +184,6 @@ export interface FileRouteTypes {
     | '/account'
     | '/cart'
     | '/checkout'
-    | '/order-return'
     | '/robots.txt'
     | '/search'
     | '/shop'
@@ -192,6 +191,7 @@ export interface FileRouteTypes {
     | '/collections/$handle'
     | '/orders/$id'
     | '/pages/$handle'
+    | '/payment/status'
     | '/products/$handle'
   fileRoutesById: FileRoutesById
 }
@@ -201,7 +201,6 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
-  OrderReturnRoute: typeof OrderReturnRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SearchRoute: typeof SearchRoute
   ShopRoute: typeof ShopRoute
@@ -209,6 +208,7 @@ export interface RootRouteChildren {
   CollectionsHandleRoute: typeof CollectionsHandleRoute
   OrdersIdRoute: typeof OrdersIdRoute
   PagesHandleRoute: typeof PagesHandleRoute
+  PaymentStatusRoute: typeof PaymentStatusRoute
   ProductsHandleRoute: typeof ProductsHandleRoute
 }
 
@@ -247,13 +247,6 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/order-return': {
-      id: '/order-return'
-      path: '/order-return'
-      fullPath: '/order-return'
-      preLoaderRoute: typeof OrderReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -305,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PagesHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/payment/status': {
+      id: '/payment/status'
+      path: '/payment/status'
+      fullPath: '/payment/status'
+      preLoaderRoute: typeof PaymentStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products/$handle': {
       id: '/products/$handle'
       path: '/products/$handle'
@@ -321,7 +321,6 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
-  OrderReturnRoute: OrderReturnRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SearchRoute: SearchRoute,
   ShopRoute: ShopRoute,
@@ -329,6 +328,7 @@ const rootRouteChildren: RootRouteChildren = {
   CollectionsHandleRoute: CollectionsHandleRoute,
   OrdersIdRoute: OrdersIdRoute,
   PagesHandleRoute: PagesHandleRoute,
+  PaymentStatusRoute: PaymentStatusRoute,
   ProductsHandleRoute: ProductsHandleRoute,
 }
 export const routeTree = rootRouteImport

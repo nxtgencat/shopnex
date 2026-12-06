@@ -5,6 +5,7 @@ import { browserClient } from '@/lib/api/shopnex'
 import { cartQuery, checkoutOptionsQuery } from '@/lib/api/queries'
 import type { CheckoutOptions } from '@shopnex/storefront-sdk'
 import { cartToken, subscribeToTokens } from '@/lib/auth'
+import { shoppingCart } from '@/lib/domain/order'
 import { messageForError } from '@/lib/api/errors'
 import { queryKeys } from '@/lib/api/query-keys'
 import { log } from '@/lib/log'
@@ -47,14 +48,15 @@ export function useCart(): CartApi {
     staleTime: 0,
   })
   const cart = (cartQueryResult.data as Cart | undefined) ?? null
+  // A checked-out cart is history: every shopping surface treats it as no cart, so the shopper can start another order.
+  // The token stays in storage for the placed pages, which read the order it became.
+  const shopping = shoppingCart(cart)
 
-  // A cart that was checked out is no longer a cart. Its token stays in storage after a reload, so the first read of a
-  // `completed` cart clears it: the badge shows zero and the next add starts a new cart.
-  useEffect(() => {
-    if (cart?.status !== 'completed') return
-    if (cartToken.get() !== cart.id) return
-    cartToken.clear()
-  }, [cart])
+  // A cart that was checked out is no longer a cart: its token stays in storage after a reload, and the next add starts a
+  // new one (`use-add-to-cart` treats CART_COMPLETED as gone). The token is *kept* until the order settles, because it is
+  // what lets this browser read the order's payment state — and retry it — without an account. The placed pages clear it
+  // once the order is paid, refunded or cancelled; until then the badge stays at zero because a completed cart's lines
+  // are not counted.
 
   const store = useCallback(
     (next: Cart) => {
@@ -118,7 +120,7 @@ export function useCart(): CartApi {
   }, [cartQueryResult, optionsQuery])
 
   return {
-    cart,
+    cart: shopping,
     token,
     loading: Boolean(token) && cartQueryResult.isPending,
     error: cartQueryResult.error ? messageForError(cartQueryResult.error) : null,

@@ -4,6 +4,7 @@ import { browserClient } from '@/lib/api/shopnex'
 import { cartQuery } from '@/lib/api/queries'
 import { cartToken, subscribeToTokens } from '@/lib/auth'
 import type { Cart } from '@shopnex/storefront-sdk'
+import { shoppingCart } from '@/lib/domain/order'
 
 /**
  * The badge's number. It reads the same cart query the drawer and the cart page use, so a change made anywhere is one
@@ -18,8 +19,7 @@ export function useCartCount(): { count: number; cart: Cart | null } {
   useEffect(() => subscribeToTokens(() => setToken(cartToken.get())), [])
 
   const query = useQuery({ ...cartQuery(client, token), retry: false })
-  return {
-    count: (query.data as Cart | undefined)?.totalQuantity ?? 0,
-    cart: (query.data as Cart | undefined) ?? null,
-  }
+  // A checked-out cart is history: the badge must agree with the drawer and /cart, which both show no cart.
+  const cart = shoppingCart(query.data as Cart | undefined)
+  return { count: cart?.totalQuantity ?? 0, cart }
 }

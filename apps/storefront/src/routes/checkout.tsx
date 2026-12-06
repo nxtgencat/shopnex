@@ -31,7 +31,7 @@ function CheckoutRoute() {
     )
   }
 
-  const live = cart.cart && cart.cart.status === 'active' && cart.cart.lines.length > 0
+  const live = cart.cart && cart.cart.lines.length > 0
   if (!live) {
     return (
       <>
@@ -42,12 +42,8 @@ function CheckoutRoute() {
         </section>
         <div className="pg">
           <div className="empty-state">
-            <h2 className="disp big2">{cart.cart?.status === 'completed' ? 'This cart is already an order' : 'Your cart is empty'}</h2>
-            <p>
-              {cart.cart?.status === 'completed'
-                ? 'Its order is in your account, when you signed in with the same email.'
-                : 'Add a piece before checking out.'}
-            </p>
+            <h2 className="disp big2">Your cart is empty</h2>
+            <p>Add a piece before checking out.</p>
             <Link className="btn pri" to="/shop">
               Browse the shop
             </Link>

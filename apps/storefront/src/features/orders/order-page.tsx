@@ -1,8 +1,48 @@
 import { Link } from '@tanstack/react-router'
+import { useState } from 'react'
 import type { CustomerOrder, Shop } from '@shopnex/storefront-sdk'
 import { Icon } from '@/components/ui/icon'
 import { formatMoney } from '@/lib/domain/money'
 import { orderStatusLabel, orderTimeline } from '@/lib/domain/order'
+import { browserClient } from '@/lib/api/shopnex'
+import { cartToken } from '@/lib/auth'
+
+/** "Try payment again" for a failed or expired app payment: a second attempt of the same order, never a second order. */
+function RetryPayment() {
+  const [starting, setStarting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function start() {
+    const token = cartToken.get()
+    if (!token) return
+    setStarting(true)
+    setError(null)
+    try {
+      const result = await browserClient().checkout.retry({ cartId: token })
+      if (result.paymentUrl) {
+        window.location.assign(result.paymentUrl)
+        return
+      }
+      setError(result.error ?? 'The payment could not be started. Try again in a moment.')
+    } catch {
+      setError('The payment could not be started. Try again in a moment.')
+    }
+    setStarting(false)
+  }
+
+  return (
+    <>
+      <button className="btn pri" style={{ marginTop: 10 }} type="button" onClick={start} disabled={starting}>
+        {starting ? 'Opening payment…' : 'Try payment again'}
+      </button>
+      {error ? (
+        <p className="field-error" style={{ marginTop: 8 }}>
+          {error}
+        </p>
+      ) : null}
+    </>
+  )
+}
 
 /**
  * The order screen, the design's placed page: a mesh hero with the check and the title, the timeline of bars, the lines,
@@ -17,13 +57,25 @@ export function OrderPage({
   shop,
   orderNumber,
   hostedConfirmationUrl,
+  address,
+  paymentInstructions,
+  retryable = false,
 }: {
-  order: CustomerOrder
+  order: Omit<CustomerOrder, 'shippingAddress' | 'paymentInstructions' | 'customFields'>
   shop: Pick<Shop, 'name' | 'currencyCode' | 'languageCode'> | null
   /** What the buyer was shown ("#1001"); falls back to the order number. */
   orderNumber?: number
   /** The hosted checkout's confirmation page, when the order was paid there. */
   hostedConfirmationUrl?: string | null
+  /**
+   * Where it ships, when the reader may see it. A guest reaching this page with only the cart token gets the order
+   * without an address (the API never sends one), so the block is absent rather than empty.
+   */
+  address?: CustomerOrder['shippingAddress']
+  /** How to pay a manual method that is still unpaid; staff-facing shape, so only for a signed-in buyer. */
+  paymentInstructions?: string | null
+  /** Show "Try payment again" in the payment block: an app attempt that failed or expired on a live order. */
+  retryable?: boolean
 }) {
   const language = shop?.languageCode
   const timeline = orderTimeline(order)
@@ -34,7 +86,10 @@ export function OrderPage({
     <>
       <section className="hero mesh ohr" style={{ '--c': '#a3203a' } as React.CSSProperties}>
         <div className="rings" />
-        <div className="cr" style={{ position: 'absolute', left: 'clamp(16px,3.5vw,50px)', top: 'var(--top)', zIndex: 60 }}>
+        <div
+          className="cr"
+          style={{ position: 'absolute', left: 'clamp(16px,3.5vw,50px)', top: 'var(--top)', zIndex: 60 }}
+        >
           <Link className="back" to="/account" aria-label="Back to your account">
             <Icon name="arrowLeft" size={18} />
           </Link>
@@ -56,7 +111,8 @@ export function OrderPage({
         <div className="two">
           <div className="card2">
             <p className="mono" style={{ marginBottom: 14 }}>
-              Order #{orderNumber ?? order.orderNumber} · {new Date(order.createdAt).toLocaleDateString(language === 'en' ? undefined : language, {
+              Order #{orderNumber ?? order.orderNumber} ·{' '}
+              {new Date(order.createdAt).toLocaleDateString(language === 'en' ? undefined : language, {
                 day: 'numeric',
                 month: 'short',
                 year: 'numeric',
@@ -82,7 +138,11 @@ export function OrderPage({
                     <b>
                       {line.title} × {line.quantity}
                     </b>
-                    {line.variantTitle ? <span className="mono" style={{ opacity: 0.6 }}>{line.variantTitle}</span> : null}
+                    {line.variantTitle ? (
+                      <span className="mono" style={{ opacity: 0.6 }}>
+                        {line.variantTitle}
+                      </span>
+                    ) : null}
                   </div>
                   <b className="mono">{formatMoney(line.totalPrice, language)}</b>
                 </div>
@@ -91,7 +151,9 @@ export function OrderPage({
 
             {order.fulfillments.length > 0 ? (
               <div style={{ marginTop: 20 }}>
-                <p className="mono" style={{ marginBottom: 8 }}>Tracking</p>
+                <p className="mono" style={{ marginBottom: 8 }}>
+                  Tracking
+                </p>
                 {order.fulfillments.map((fulfillment) => (
                   <p key={`${fulfillment.createdAt}-${fulfillment.trackingNumber ?? ''}`}>
                     {fulfillment.trackingCompany ? `${fulfillment.trackingCompany} · ` : ''}
@@ -141,20 +203,20 @@ export function OrderPage({
               </div>
             </div>
 
-            {order.shippingAddress ? (
+            {address ? (
               <div className="tot">
                 <p className="mono">Deliver to</p>
                 <span>
-                  {order.shippingAddress.name}
-                  {order.shippingAddress.company ? `, ${order.shippingAddress.company}` : ''}
+                  {address.name}
+                  {address.company ? `, ${address.company}` : ''}
                   <br />
-                  {order.shippingAddress.address1}
-                  {order.shippingAddress.address2 ? `, ${order.shippingAddress.address2}` : ''}
+                  {address.address1}
+                  {address.address2 ? `, ${address.address2}` : ''}
                   <br />
-                  {order.shippingAddress.city}
-                  {order.shippingAddress.province ? `, ${order.shippingAddress.province}` : ''} {order.shippingAddress.zip}
+                  {address.city}
+                  {address.province ? `, ${address.province}` : ''} {address.zip}
                   <br />
-                  {order.shippingAddress.countryCode}
+                  {address.countryCode}
                 </span>
               </div>
             ) : null}
@@ -165,15 +227,16 @@ export function OrderPage({
                 {order.paymentMethod ?? '—'}
                 {paid ? '' : ' · awaiting confirmation'}
               </span>
-              {!paid && order.paymentInstructions ? (
-                <span style={{ marginTop: 6 }}>{order.paymentInstructions}</span>
-              ) : null}
+              {!paid && paymentInstructions ? <span style={{ marginTop: 6 }}>{paymentInstructions}</span> : null}
               {!paid && hostedConfirmationUrl ? (
                 <a className="lnk mono" href={hostedConfirmationUrl} style={{ marginTop: 8 }}>
                   Check payment status on the shop’s page
                 </a>
               ) : null}
-              <p className="mono" style={{ marginTop: 12 }}>Status</p>
+              {retryable ? <RetryPayment /> : null}
+              <p className="mono" style={{ marginTop: 12 }}>
+                Status
+              </p>
               <span className={`bdg2 ${status.tone === 'warning' ? 'p' : ''}`} style={{ justifySelf: 'start' }}>
                 {status.label}
               </span>

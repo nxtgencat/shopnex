@@ -25,7 +25,7 @@ test('each URL carries a lastmod', () => {
 
 test('no cart, checkout, account or search URL is listed', () => {
   const xml = buildSitemap({ origin: 'https://shop.example', products, collections, pages })
-  for (const path of ['/cart', '/checkout', '/account', '/search', '/order-return']) {
+  for (const path of ['/cart', '/checkout', '/account', '/search', '/payment/status']) {
     assert.ok(!xml.includes(path), path)
   }
 })

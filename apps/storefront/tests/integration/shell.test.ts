@@ -31,7 +31,7 @@ test('unknown records are real 404s, not empty pages', async () => {
 })
 
 test('standing routes answer', async () => {
-  for (const path of ['/shop', '/search', '/cart', '/checkout', '/order-return', '/account', '/orders/unknown']) {
+  for (const path of ['/shop', '/search', '/cart', '/checkout', '/payment/status', '/account', '/orders/unknown']) {
     const { status } = await get(path)
     assert.ok(status < 500, path)
   }

@@ -1,21 +1,25 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { Cart, CustomerOrder, Shop } from '@shopnex/storefront-sdk'
 import { OrderPage } from '@/features/orders/order-page'
+import { useCheckoutStatus } from '@/features/checkout/use-checkout-status'
 import { useSession } from '@/lib/useSession'
 import { browserClient } from '@/lib/api/shopnex'
 import { cartQuery, orderQuery, shopQuery } from '@/lib/api/queries'
 import { cartToken } from '@/lib/auth'
 import { messageForError } from '@/lib/api/errors'
+import { isSettled } from '@/lib/domain/order'
 
 /**
- * `/orders/$id` — the order's placed screen.
+ * `/orders/$id` — the placed screen.
  *
- * The order is read with the **customer token** (`customer.order`), because the API has no public read by order id (gap
- * G17). Signed in, this shows the real record: lines, totals, address, instructions and tracking. Signed out — a guest
- * checkout — there is nothing to read from the API, so the page honestly says the order was placed and offers the shop's
- * contact page; it never invents a status or a total.
+ * Signed in, the order is read with the **customer token** (`customer.order`): the full record, including where it
+ * ships. Signed out — a guest checkout — it is read by **cart token** (`cart.checkoutStatus`), which carries the order
+ * without the address or the staff-facing fields. Neither path invents a status: both come from the API.
+ *
+ * A guest who no longer has the cart token has nothing to read from the public API, so the page says the order was
+ * placed and offers sign-in; it never claims a payment it was not told about.
  */
 export const Route = createFileRoute('/orders/$id')({
   head: () => ({ meta: [{ title: 'Your order' }, { name: 'robots', content: 'noindex' }] }),
@@ -31,13 +35,20 @@ function OrderRoute() {
   const orderResult = useQuery({ ...orderQuery(client, id, session.signedIn), retry: false })
   const cartResult = useQuery({ ...cartQuery(client, cartToken.get()), retry: false })
   const cart = cartResult.data as Cart | undefined
+  const guest = useCheckoutStatus(cartToken.get())
 
-  // A provider-paid order that has not settled needs somewhere to go. `cart.checkoutUrl` is the hosted confirmation page,
-  // which polls the provider and is the source of truth; the app only links to it. The cart token stays in localStorage
-  // and never becomes part of this URL.
+  // The hosted confirmation page is the source of truth for a pending provider payment, and the only place that can
+  // restart one on the admin's side.
   const hostedConfirmationUrl = cart?.checkoutUrl ?? null
+  const guestOrder = !session.signedIn && guest.status?.order?.id === id ? guest.status!.order : null
 
-  if (!session.signedIn) {
+  // The token has done its job once the order settles: clearing it stops a leaked token reading it later, and the
+  // badge stops showing a cart for a completed checkout.
+  useEffect(() => {
+    if (!session.signedIn && guest.settled) cartToken.clear()
+  }, [session.signedIn, guest.settled])
+
+  if (!session.signedIn && !guestOrder) {
     return (
       <>
         <section className="hero mesh ohr" style={{ '--c': '#a3203a' } as React.CSSProperties}>
@@ -47,9 +58,13 @@ function OrderRoute() {
         <div className="pg">
           <div className="empty-state">
             <h2 className="disp big2">Thank you</h2>
-            <p>
-              The shop has your order. Sign in with the email you used to see it here, with its status and tracking.
-            </p>
+            {guest.loading ? (
+              <p>Looking up your order…</p>
+            ) : (
+              <p>
+                The shop has your order. Sign in with the email you used to see it here, with its status and tracking.
+              </p>
+            )}
             <div className="ar" style={{ justifyContent: 'center' }}>
               <Link className="btn pri" to="/account">
                 Sign in to see it
@@ -64,7 +79,7 @@ function OrderRoute() {
     )
   }
 
-  if (orderResult.isPending) {
+  if (session.signedIn && orderResult.isPending) {
     return (
       <div className="pg" style={{ paddingTop: 'var(--top)' }}>
         <div className="skeleton" style={{ height: 420, maxWidth: 760 }} />
@@ -72,7 +87,7 @@ function OrderRoute() {
     )
   }
 
-  if (orderResult.error) {
+  if (session.signedIn && orderResult.error) {
     return (
       <div className="pg" style={{ paddingTop: 'var(--top)' }}>
         <div className="empty-state">
@@ -86,5 +101,26 @@ function OrderRoute() {
     )
   }
 
-  return <OrderPage order={orderResult.data as CustomerOrder} shop={shop} hostedConfirmationUrl={hostedConfirmationUrl} />
+  if (guestOrder) {
+    return (
+      <OrderPage
+        order={guestOrder}
+        shop={shop}
+        hostedConfirmationUrl={hostedConfirmationUrl}
+        retryable={guest.retryable}
+        orderNumber={guestOrder.orderNumber}
+      />
+    )
+  }
+
+  const order = orderResult.data as CustomerOrder
+  return (
+    <OrderPage
+      order={order}
+      shop={shop}
+      hostedConfirmationUrl={hostedConfirmationUrl}
+      address={order.shippingAddress}
+      paymentInstructions={order.paymentInstructions}
+    />
+  )
 }

@@ -13,7 +13,7 @@ for (const id of [
   '/search',
   '/cart',
   '/checkout',
-  '/order-return',
+  '/payment/status',
   '/account',
   '/orders/$id',
   '/pages/$handle',

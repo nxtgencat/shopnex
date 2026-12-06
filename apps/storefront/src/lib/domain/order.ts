@@ -93,6 +93,35 @@ function isAppPayment(method: string | null): boolean {
   return !/cash on delivery|cod|bank transfer|manual|invoice/i.test(method)
 }
 
+/**
+ * What a shopping surface (the drawer, `/cart`, `/checkout`) should treat as "the cart".
+ *
+ * A cart that has been checked out is history: it must render as an empty cart, so the shopper can start another order,
+ * while the token stays in storage for the placed pages (`/orders/$id`, `/payment/status`) to read the order it became.
+ */
+export function shoppingCart<T extends { status: 'active' | 'completed' }>(cart: T | null | undefined): T | null {
+  return cart && cart.status === 'active' ? cart : null
+}
+
+/** Whether the order has nothing left to wait for: paid, refunded, voided, or cancelled. */
+export function isSettled(order: { financialStatus: string; cancelledAt?: string | null }): boolean {
+  if (order.cancelledAt) return true
+  return ['paid', 'partially_refunded', 'refunded', 'voided'].includes(order.financialStatus)
+}
+
+/**
+ * Whether "Try payment again" makes sense: an app payment attempt that failed or expired, on an order that still stands.
+ * Keyed on the payment, so a manual method (cash on delivery) never offers it; `cancelledAt` matters too, because the
+ * expiry worker cancels an unpaid order and the API refuses to start a payment on one.
+ */
+export function isRetryable(input: {
+  payment: { status: 'pending' | 'resolved' | 'rejected' | 'expired' } | null
+  cancelledAt: string | null
+}): boolean {
+  if (!input.payment || input.cancelledAt) return false
+  return input.payment.status === 'rejected' || input.payment.status === 'expired'
+}
+
 /** The order's status, in one short label for a badge. */
 export function orderStatusLabel(order: OrderForStatus): { label: string; tone: 'success' | 'warning' | 'neutral' } {
   if (order.cancelledAt) return { label: 'Cancelled', tone: 'neutral' }

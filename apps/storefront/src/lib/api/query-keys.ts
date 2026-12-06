@@ -39,9 +39,10 @@ export const queryKeys = {
   menu: (handle: string) => ['menu', handle] as const,
   // A null token means "no cart", which is one stable key rather than a key with null inside it.
   cart: (token: string | null) => (token ? (['cart', token] as const) : (['cart'] as const)),
-  checkoutOptions: (cartId: string, address: CheckoutAddressKey = {}) =>
-    ['checkout-options', cartId, address] as const,
+  checkoutOptions: (cartId: string, address: CheckoutAddressKey = {}) => ['checkout-options', cartId, address] as const,
   customer: () => ['customer'] as const,
   orders: (after?: string) => (after ? (['orders', after] as const) : (['orders'] as const)),
   order: (id: string) => ['order', id] as const,
+  // Keyed by the cart token, like the cart itself: it is what authorises the read
+  checkoutStatus: (token: string) => ['checkout-status', token] as const,
 }

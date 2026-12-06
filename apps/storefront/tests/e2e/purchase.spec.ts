@@ -32,7 +32,10 @@ test('a guest can buy a piece with cash on delivery', async ({ page }) => {
   await page.goto('/shop')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Shop')
 
-  await page.getByRole('link', { name: /Ripple Vase/ }).first().click()
+  await page
+    .getByRole('link', { name: /Ripple Vase/ })
+    .first()
+    .click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Ripple Vase')
 
   // `networkidle` is not enough: the page is interactive only after hydration. The helper retries until the badge changes.
@@ -60,6 +63,7 @@ test('a guest can buy a piece with cash on delivery', async ({ page }) => {
   await page.getByRole('button', { name: 'Continue to payment' }).click()
   await expect(page.getByText('Cash on delivery')).toBeVisible()
 
+  await page.getByText('Cash on delivery').first().click()
   await page.getByRole('button', { name: 'Place order' }).click()
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]+$/, { timeout: 20_000 })
   await expect(page.getByText(/Order placed|Thank you/i).first()).toBeVisible()
@@ -90,7 +94,12 @@ test('an invalid coupon is refused with a reason, not silently', async ({ page }
   await waitForHydration(page)
   await page.getByLabel('Discount code').first().fill('NOT-A-CODE')
   await page.getByRole('button', { name: 'Apply' }).click()
-  await expect(page.locator('.field-error, .mono').filter({ hasText: /code|not available/i }).first()).toBeVisible()
+  await expect(
+    page
+      .locator('.field-error, .mono')
+      .filter({ hasText: /code|not available/i })
+      .first(),
+  ).toBeVisible()
 })
 
 test('the account signs in with an emailed code', async ({ page, request }) => {

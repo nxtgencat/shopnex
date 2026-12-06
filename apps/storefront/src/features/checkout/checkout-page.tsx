@@ -114,40 +114,41 @@ export function CheckoutPage({ cart, shop }: { cart: Cart; shop: Shop | null }) 
       setOrderError(null)
       setDiscountError(null)
       try {
-      const result = await client.checkout.complete({
-        cartId: cart.id,
-        email: address.email.trim(),
-        name: `${address.firstName.trim()} ${address.lastName.trim()}`.trim(),
-        phone: address.phone.trim() || undefined,
-        shippingAddress: {
-          firstName: address.firstName.trim(),
-          lastName: address.lastName.trim(),
-          company: address.company.trim() || undefined,
-          address1: address.address1.trim(),
-          address2: address.address2.trim() || undefined,
-          city: address.city.trim(),
-          province: address.province.trim() || undefined,
-          countryCode: address.countryCode.toUpperCase(),
-          zip: address.zip.trim(),
+        const result = await client.checkout.complete({
+          cartId: cart.id,
+          email: address.email.trim(),
+          name: `${address.firstName.trim()} ${address.lastName.trim()}`.trim(),
           phone: address.phone.trim() || undefined,
-        },
-        ...(rateId ? { shippingRateId: rateId } : {}),
-        ...(methodId ? { paymentMethodId: methodId } : {}),
-      })
-      // The API answered. A hosted payment takes over the tab; an order without one goes to its placed screen.
-      if (result.paymentUrl) {
-        window.location.assign(result.paymentUrl)
-        return
-      }
-      if (result.paymentError) {
-        setOrderError(result.paymentError)
-        return
-      }
-      await queryClient.invalidateQueries({ queryKey: ['cart'] })
-      // The cart is now an order: its token is no longer a cart to reopen. Clearing it makes the badge and the drawer
-      // agree with the server, and a refresh cannot read a completed cart.
-      cartToken.clear()
-      await navigate({ to: '/orders/$id', params: { id: result.orderId } })
+          shippingAddress: {
+            firstName: address.firstName.trim(),
+            lastName: address.lastName.trim(),
+            company: address.company.trim() || undefined,
+            address1: address.address1.trim(),
+            address2: address.address2.trim() || undefined,
+            city: address.city.trim(),
+            province: address.province.trim() || undefined,
+            countryCode: address.countryCode.toUpperCase(),
+            zip: address.zip.trim(),
+            phone: address.phone.trim() || undefined,
+          },
+          ...(rateId ? { shippingRateId: rateId } : {}),
+          ...(methodId ? { paymentMethodId: methodId } : {}),
+          // Come back to this storefront after paying, in its own design, rather than the admin's hosted page
+          returnUrl: `${window.location.origin}/payment/status`,
+        })
+        // The API answered. A hosted payment takes over the tab; an order without one goes to its placed screen.
+        if (result.paymentUrl) {
+          window.location.assign(result.paymentUrl)
+          return
+        }
+        if (result.paymentError) {
+          setOrderError(result.paymentError)
+          return
+        }
+        await queryClient.invalidateQueries({ queryKey: ['cart'] })
+        // The cart token stays: it is what lets this browser read the order's payment state (and retry it) without an
+        // account. The placed pages clear it once the order has settled — paid, refunded or cancelled.
+        await navigate({ to: '/orders/$id', params: { id: result.orderId } })
       } catch (error) {
         log.error('checkout complete', error)
         const message = messageForError(error)
@@ -263,7 +264,9 @@ export function CheckoutPage({ cart, shop }: { cart: Cart; shop: Shop | null }) 
           <div className="tot">
             <div>
               <span>Subtotal</span>
-              <b>{cost ? formatMoney(cost.subtotalAmount, language) : formatMoney(cart.cost.subtotalAmount, language)}</b>
+              <b>
+                {cost ? formatMoney(cost.subtotalAmount, language) : formatMoney(cart.cost.subtotalAmount, language)}
+              </b>
             </div>
             {cost && cost.discountAmount.amountMinor > 0 ? (
               <div>
@@ -273,7 +276,13 @@ export function CheckoutPage({ cart, shop }: { cart: Cart; shop: Shop | null }) 
             ) : null}
             <div>
               <span>Shipping</span>
-              <b>{cost ? (cost.shippingAmount.amountMinor === 0 ? 'Free' : formatMoney(cost.shippingAmount, language)) : '—'}</b>
+              <b>
+                {cost
+                  ? cost.shippingAmount.amountMinor === 0
+                    ? 'Free'
+                    : formatMoney(cost.shippingAmount, language)
+                  : '—'}
+              </b>
             </div>
             {cost && cost.totalTaxAmount && cost.totalTaxAmount.amountMinor > 0 ? (
               <div>
@@ -310,7 +319,8 @@ function AddressForm({
 }) {
   const countries = shopCountries.length > 0 ? shopCountries : ['IN']
   // Include the current value, so a restored or preselected country is never silently replaced by the first option.
-  const countryOptions = address.countryCode && !countries.includes(address.countryCode) ? [address.countryCode, ...countries] : countries
+  const countryOptions =
+    address.countryCode && !countries.includes(address.countryCode) ? [address.countryCode, ...countries] : countries
   const field = (name: keyof CheckoutAddress, label: string, type = 'text', wide = false) => (
     <label className={`fd${wide ? ' w' : ''}${errors[name] ? ' bad' : ''}`}>
       <span className="mono">{label}</span>
@@ -439,12 +449,18 @@ function ShippingStep({
                 <b>{rate.title}</b>
                 {rate.description ? <em style={{ display: 'block', opacity: 0.7 }}>{rate.description}</em> : null}
               </span>
-              <strong className="mono">{rate.price.amountMinor === 0 ? 'Free' : formatMoney(rate.price, language)}</strong>
+              <strong className="mono">
+                {rate.price.amountMinor === 0 ? 'Free' : formatMoney(rate.price, language)}
+              </strong>
             </button>
           ))}
         </div>
       )}
-      {loading ? <p className="mono" style={{ marginTop: 12 }}>Pricing for this address…</p> : null}
+      {loading ? (
+        <p className="mono" style={{ marginTop: 12 }}>
+          Pricing for this address…
+        </p>
+      ) : null}
       <div className="ar">
         <button className="btn ol" type="button" onClick={onBack}>
           Back
@@ -535,7 +551,10 @@ function PaymentStep({
 
       {discountError ? (
         <p className="field-error">
-          {discountError} <Link to="/cart" className="lnk">Remove the code in your cart</Link>
+          {discountError}{' '}
+          <Link to="/cart" className="lnk">
+            Remove the code in your cart
+          </Link>
         </p>
       ) : null}
       {error ? <p className="field-error">{error}</p> : null}
@@ -544,7 +563,12 @@ function PaymentStep({
         <button className="btn ol" type="button" onClick={onBack} disabled={placing}>
           Back
         </button>
-        <button className={`btn pri${placing ? ' ld' : ''}`} type="button" onClick={onPlace} disabled={placing || !methodId}>
+        <button
+          className={`btn pri${placing ? ' ld' : ''}`}
+          type="button"
+          onClick={onPlace}
+          disabled={placing || !methodId}
+        >
           {placing ? 'Placing…' : 'Place order'}
         </button>
       </div>
