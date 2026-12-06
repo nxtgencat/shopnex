@@ -369,6 +369,30 @@ export const CustomerOrder = z.object({
   customFields: CustomFields,
 })
 
+/**
+ * A placed order as a guest sees it: no address, no payment instructions, no staff fields. Read with the cart token by
+ * `cart.checkoutStatus`, so a buyer who is not signed in can still see what they bought and whether it is paid.
+ */
+export const CustomerOrderSummary = CustomerOrder.omit({
+  shippingAddress: true,
+  paymentInstructions: true,
+  customFields: true,
+})
+
+/** Whether the cart's order has been paid, as a guest may see it. No customer data. */
+export const CheckoutStatus = z.object({
+  /** Null until the cart is placed as an order */
+  order: CustomerOrderSummary.nullable(),
+  /** The latest app payment attempt; null for manual methods */
+  payment: z
+    .object({
+      status: z.enum(['pending', 'resolved', 'rejected', 'expired']),
+      /** A buyer-safe sentence, never the provider's or the staff's own text */
+      error: z.string().nullable(),
+    })
+    .nullable(),
+})
+
 // Shopify CartDeliveryOption (one delivery group: rates apply to the whole cart)
 export const ShippingRate = z.object({
   /** A flat rate's id, or carrier:{service}:{code} for a carrier service's live rate (only with an address) */
@@ -429,6 +453,8 @@ export type Shop = z.infer<typeof Shop>
 export type CustomFields = z.infer<typeof CustomFields>
 export type Customer = z.infer<typeof Customer>
 export type CustomerOrder = z.infer<typeof CustomerOrder>
+export type CustomerOrderSummary = z.infer<typeof CustomerOrderSummary>
+export type CheckoutStatus = z.infer<typeof CheckoutStatus>
 export type OrderAddress = z.infer<typeof OrderAddress>
 export type SelectedOption = z.infer<typeof SelectedOption>
 export type ProductOptionValue = z.infer<typeof ProductOptionValue>

@@ -121,9 +121,10 @@ app.use((c, next) => (c.req.path === `${BASE}/v1/health` ? next() : requestLogge
  */
 if (process.env.NODE_ENV !== 'production' && process.env.SHOPNEX_TEST_ENDPOINTS === '1') {
   app.post('/__test/set-stock', async (c) => {
-    const body = await c.req.json().catch(() => null)
-    const handle = body?.handle
-    const quantity = body?.quantity
+    const raw = (await c.req.json().catch(() => null)) as unknown
+    const body = typeof raw === 'object' && raw !== null ? (raw as { handle?: unknown; quantity?: unknown }) : {}
+    const handle = typeof body.handle === 'string' ? body.handle : null
+    const quantity = typeof body.quantity === 'number' ? body.quantity : null
     if (!handle || typeof quantity !== 'number' || quantity < 0) {
       return c.json({ error: 'handle and a non-negative quantity are required' }, 400)
     }

@@ -665,4 +665,172 @@ describe('checking out with a payments app', () => {
     )
     await cleanApps(app.id)
   })
+
+  test('checkoutStatus answers a guest by cart token: the order exists before payment, with no customer data', async () => {
+    const { app, method, cart } = await cardCart()
+    try {
+      const placed = await run<Record<string, any>>(sf.checkout!.complete, {
+        cartId: cart.id,
+        email: 'Guest@Example.test',
+        name: 'Guest Buyer',
+        shippingAddress: { lastName: 'Buyer', address1: '1 Main St', city: 'Paris', countryCode: 'FR' },
+        paymentMethodId: method.id,
+      })
+      const status = await run<Record<string, any>>(sf.cart!.checkoutStatus, { cartId: cart.id })
+      assert.equal(status.order.id, placed.orderId)
+      assert.equal(status.order.financialStatus, 'pending', 'the order exists before the money does')
+      assert.deepEqual(
+        Object.keys(status.order).filter((k) =>
+          ['shippingAddress', 'paymentInstructions', 'customFields', 'email'].includes(k),
+        ),
+        [],
+        'no customer data in a guest-readable payload',
+      )
+      assert.deepEqual(status.payment, { status: 'pending', error: null })
+    } finally {
+      await cleanApps(app.id)
+    }
+  })
+
+  test('checkoutStatus is NOT_FOUND for an unknown cart, and an unplaced cart answers with a null order', async () => {
+    await assert.rejects(run(sf.cart!.checkoutStatus, { cartId: 'cart_nope' }), typed('NOT_FOUND', 404))
+    const p = await fx.product({ priceCents: 900 })
+    const fresh = await run<Cart>(sf.cart!.create, { lines: [{ merchandiseId: variantOf(p), quantity: 1 }] })
+    assert.deepEqual(await run(sf.cart!.checkoutStatus, { cartId: fresh.id }), { order: null, payment: null })
+  })
+
+  test('returnUrl is honoured on the shop’s storefront origin and falls back to the hosted page anywhere else', async () => {
+    const { app, method, cart } = await cardCart()
+    try {
+      await run<Record<string, any>>(sf.checkout!.complete, {
+        cartId: cart.id,
+        email: 'a@example.test',
+        paymentMethodId: method.id,
+        returnUrl: 'http://localhost:4321/order-return',
+      })
+      assert.match(asked.at(-1)!.body.returnUrl, /^http:\/\/localhost:4321\/order-return$/)
+
+      const p = await fx.product({ priceCents: 700 })
+      const other = await run<Cart>(sf.cart!.create, { lines: [{ merchandiseId: variantOf(p), quantity: 1 }] })
+      const refused = await run<Record<string, any>>(sf.checkout!.complete, {
+        cartId: other.id,
+        email: 'b@example.test',
+        paymentMethodId: method.id,
+        returnUrl: 'https://evil.example.com/steal',
+      })
+      assert.ok(refused.orderId, 'a bad returnUrl must not block the sale')
+      assert.match(
+        asked.at(-1)!.body.returnUrl,
+        /^http:\/\/localhost:3000\/checkout\//,
+        'falls back to the hosted page',
+      )
+    } finally {
+      await cleanApps(app.id)
+    }
+  })
+
+  test('retry starts a new attempt for a placed unpaid order and never places a second order', async () => {
+    const { app, method, cart } = await cardCart()
+    try {
+      const placed = await run<Record<string, any>>(sf.checkout!.complete, {
+        cartId: cart.id,
+        email: 'a@example.test',
+        paymentMethodId: method.id,
+      })
+      const retried = await run<Record<string, any>>(sf.checkout!.retry, { cartId: cart.id })
+      assert.ok(retried.paymentUrl, 'a new attempt starts')
+      assert.equal(retried.error, null)
+      // The completed checkout already started a pending attempt, so this retry reuses it rather than asking the provider
+      // again. Whether a retry that *does* create an attempt picks the storefront URL is the next test's job.
+      assert.equal(asked.at(-1)!.body.returnUrl, 'http://localhost:3000/checkout/' + cart.id, 'no new provider call')
+      const orders = await db.select().from(fx.schemas.orders).where(eq(fx.schemas.orders.id, placed.orderId))
+      assert.equal(orders.length, 1)
+      const again = await run<Record<string, any>>(sf.checkout!.retry, { cartId: cart.id })
+      assert.ok(again.paymentUrl, 'a second retry reuses the pending attempt')
+      const all = await db.select().from(fx.schemas.orders)
+      assert.equal(all.length, 1, 'still one order')
+    } finally {
+      await cleanApps(app.id)
+    }
+  })
+
+  test('a retry that has to start a new attempt asks the provider for the storefront’s own return URL', async () => {
+    const { app, method, cart } = await cardCart()
+    try {
+      await run<Record<string, any>>(sf.checkout!.complete, {
+        cartId: cart.id,
+        email: 'a@example.test',
+        paymentMethodId: method.id,
+      })
+      // The previous attempt is gone (expired or declined), so the retry must create a session — and choose its URL
+      await db.execute(fx.sql`
+        update payment_sessions set status = 'rejected', error_message = 'The bank declined the payment'
+        where order_id = (select order_id from carts where token = ${cart.id})
+      `)
+      const before = asked.length
+      await run<Record<string, any>>(sf.checkout!.retry, { cartId: cart.id })
+      assert.equal(asked.length, before + 1, 'the provider was asked again')
+      assert.equal(
+        asked.at(-1)!.body.returnUrl,
+        'http://localhost:4321/payment/status',
+        'a retry never sends the buyer to the admin’s hosted page',
+      )
+    } finally {
+      await cleanApps(app.id)
+    }
+  })
+
+  test('retry refuses an unplaced cart and a cart that does not exist', async () => {
+    const p = await fx.product({ priceCents: 700 })
+    const fresh = await run<Cart>(sf.cart!.create, { lines: [{ merchandiseId: variantOf(p), quantity: 1 }] })
+    await assert.rejects(run(sf.checkout!.retry, { cartId: fresh.id }), typed('CART_NOT_COMPLETED', 409))
+    await assert.rejects(run(sf.checkout!.retry, { cartId: 'cart_nope' }), typed('NOT_FOUND', 404))
+  })
+
+  test('retry refuses an order that is paid or cancelled: there is nothing to pay', async () => {
+    const { app, method, cart } = await cardCart()
+    try {
+      const placed = await run<Record<string, any>>(sf.checkout!.complete, {
+        cartId: cart.id,
+        email: 'a@example.test',
+        paymentMethodId: method.id,
+      })
+      await db
+        .update(fx.schemas.orders)
+        .set({ financialStatus: 'paid' })
+        .where(eq(fx.schemas.orders.id, placed.orderId))
+      await assert.rejects(run(sf.checkout!.retry, { cartId: cart.id }), typed('NOT_PAYABLE', 409))
+
+      await db
+        .update(fx.schemas.orders)
+        .set({ financialStatus: 'pending', cancelledAt: new Date() })
+        .where(eq(fx.schemas.orders.id, placed.orderId))
+      await assert.rejects(run(sf.checkout!.retry, { cartId: cart.id }), typed('NOT_PAYABLE', 409))
+    } finally {
+      await cleanApps(app.id)
+    }
+  })
+
+  test('checkoutStatus never forwards the staff-facing error text to a buyer', async () => {
+    const { app, method, cart } = await cardCart()
+    try {
+      const placed = await run<Record<string, any>>(sf.checkout!.complete, {
+        cartId: cart.id,
+        email: 'a@example.test',
+        paymentMethodId: method.id,
+      })
+      // What a provider outage writes: staff text, with the app's own answer in it
+      await db.execute(
+        fx.sql`update payment_sessions set error_message = 'Payments app unavailable: 500 {"error":"internal"}' where order_id = ${placed.orderId}`,
+      )
+      const status = await run<Record<string, any>>(sf.cart!.checkoutStatus, { cartId: cart.id })
+      assert.equal(
+        status.payment.error,
+        'The payment could not be completed.',
+        'provider text is mapped, never forwarded',
+      )
+    } finally {
+      await cleanApps(app.id)
+    }
+  })
 })

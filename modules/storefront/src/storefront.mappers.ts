@@ -16,6 +16,7 @@ import type {
   Collection,
   Customer,
   CustomerOrder,
+  CustomerOrderSummary,
   Image,
   MenuItem,
   Money,
@@ -247,6 +248,35 @@ export function toCustomerOrder(o: OrderRow, fields: FieldsView): CustomerOrder 
     shippingAddress: toOrderAddress(o.shippingAddress),
     customFields: fields(o.customFields),
   }
+}
+
+/** The placed order as a guest sees it: the same row `toCustomerOrder` reads, minus address, instructions and staff fields */
+export function toCustomerOrderSummary(o: OrderRow): CustomerOrderSummary {
+  const full = toCustomerOrder(o, () => ({}))
+  const { shippingAddress: _address, paymentInstructions: _instructions, customFields: _fields, ...summary } = full
+  return summary
+}
+
+/**
+ * `paymentSessions.errorMessage` is written for staff and may hold the provider's own answer. Only the sentences the
+ * webhook writes for buyers pass through; everything else becomes a neutral line. A null stays null.
+ */
+export function buyerSafePaymentError(stored: string | null): string | null {
+  if (!stored) return null
+  // apps/cashfree/src/webhook.ts — failureReason()
+  const buyerSentences = [
+    'The payment was not completed',
+    'Cashfree reversed this payment',
+    'This payment was not captured',
+    'The bank declined the payment',
+    'The payment was declined for insufficient funds',
+    'The payment attempt failed',
+  ]
+  if (buyerSentences.includes(stored)) return stored
+  if (stored === 'Not completed in time') return 'The payment was not completed in time.'
+  // The buyer did nothing wrong: a newer attempt replaced this one
+  if (stored === 'Replaced by a new payment attempt') return null
+  return 'The payment could not be completed.'
 }
 
 /** The signed-in customer of this shop (from the customer token header), else UNAUTHORIZED */

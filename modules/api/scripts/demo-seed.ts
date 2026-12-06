@@ -5,7 +5,8 @@
 //
 //   DEMO_OWNER_EMAIL / DEMO_OWNER_PASSWORD   the real admin (required, keep the password private)
 //   DEMO_EMAIL / DEMO_PASSWORD               the shared login shown on the demo page (defaults below)
-//   APP_URL                                  public origin, saved as the shop's Storefront URL
+//   APP_URL                                  this instance's public origin (the admin and the API)
+//   STOREFRONT_URL                           the shop's storefront, where a buyer is sent back after paying
 import { randomUUID } from 'node:crypto'
 import { eq } from 'drizzle-orm'
 import { db } from '@shopnex/db'
@@ -36,7 +37,7 @@ await ensureDefaultShop()
 await updateShop(DEFAULT_SHOP_ID, {
   name: 'ShopNex Demo',
   currency: 'USD',
-  storefrontUrl: process.env.APP_URL || null,
+  storefrontUrl: process.env.STOREFRONT_URL || null,
   seoTitle: 'ShopNex Demo Store',
   seoDescription: 'A demo store running on ShopNex, the open-source commerce platform.',
 })

@@ -10,11 +10,12 @@ import { db } from '@shopnex/db'
 import { languageService } from '@shopnex/languages'
 import { sendLoginCode } from '@shopnex/email'
 import { orderService } from '@shopnex/orders'
+import { PaymentError, paymentService } from '@shopnex/payments'
 import { CUSTOMER_TOKEN_HEADER } from '@shopnex/storefront-sdk/constants'
 import { themeService, verifyPreviewToken } from '@shopnex/theme'
 import {
   activeProduct,
-  appUrl,
+  buyerSafePaymentError,
   fieldsView,
   money,
   paginate,
@@ -24,12 +25,15 @@ import {
   toCollection,
   toCustomer,
   toCustomerOrder,
+  toCustomerOrderSummary,
   toMenuItems,
   toPage,
   toProduct,
   withLiveCollections,
 } from './storefront.mappers'
 import { defined, storefront } from './storefront.procedures'
+import { requestOrigin, resolveReturnUrl, retryReturnUrl } from './storefront.return-url'
+import { log } from './log'
 import {
   translateCollection,
   translateCollections,
@@ -263,6 +267,18 @@ export const storefrontRouter = storefront.router({
     discountCodesUpdate: storefront.cart.discountCodesUpdate.handler(async ({ input, context }) =>
       toCart(await cartService.setDiscountCode(context.shop.id, input.cartId, input.discountCodes[0] ?? null, db)),
     ),
+    checkoutStatus: storefront.cart.checkoutStatus.handler(async ({ input, context }) => {
+      const cart = await cartService.findByToken(context.shop.id, input.cartId, db)
+      if (!cart) throw defined('NOT_FOUND', 'Cart not found or expired')
+      if (!cart.orderId) return { order: null, payment: null }
+      const order = await orderService.getById(context.shop.id, cart.orderId, db)
+      if (!order) return { order: null, payment: null }
+      const payment = await paymentService.latestPayment(context.shop.id, order.id, db)
+      return {
+        order: toCustomerOrderSummary(order),
+        payment: payment ? { status: payment.status, error: buyerSafePaymentError(payment.errorMessage) } : null,
+      }
+    }),
   },
   customer: {
     requestCode: storefront.customer.requestCode.handler(async ({ input, context }) => {
@@ -357,15 +373,42 @@ export const storefrontRouter = storefront.router({
         paymentMethods: options.paymentMethods,
       }
     }),
-    complete: storefront.checkout.complete.handler(({ input: { cartId, shippingAddress, ...buyer }, context }) =>
-      checkoutService.complete(
-        context.shop.id,
-        cartId,
-        { ...buyer, shippingAddress: shippingAddress && checkoutService.toMailingAddress(shippingAddress) },
-        // The hosted confirmation page shows the payment's outcome
-        { returnUrl: `${appUrl()}/checkout/${cartId}`, visitorIp: clientIp(context.headers) },
-        db,
-      ),
+    complete: storefront.checkout.complete.handler(
+      ({ input: { cartId, shippingAddress, returnUrl, ...buyer }, context }) => {
+        const from = requestOrigin(context.headers)
+        const resolved = resolveReturnUrl({ shop: context.shop, requested: returnUrl, cartId, from })
+        // A stale or mistyped setting must not stop a sale: the order goes through and the buyer lands on the hosted page
+        if (resolved.rejected) {
+          log.warn(
+            { shopId: context.shop.id, rejected: resolved.rejected },
+            'refused a return URL outside the shop storefront',
+          )
+        }
+        return checkoutService.complete(
+          context.shop.id,
+          cartId,
+          { ...buyer, shippingAddress: shippingAddress && checkoutService.toMailingAddress(shippingAddress) },
+          { returnUrl: resolved.url, visitorIp: clientIp(context.headers) },
+          db,
+        )
+      },
     ),
+    retry: storefront.checkout.retry.handler(async ({ input, context }) => {
+      const cart = await cartService.findByToken(context.shop.id, input.cartId, db)
+      if (!cart) throw defined('NOT_FOUND', 'Cart not found or expired')
+      // Retrying is for a placed order; a cart that is still a cart has nothing to pay
+      if (!cart.orderId) throw defined('CART_NOT_COMPLETED', 'This cart has not been placed as an order')
+      const { url } = retryReturnUrl({ shop: context.shop, cartId: input.cartId, from: requestOrigin(context.headers) })
+      try {
+        const session = await paymentService.startPayment(context.shop.id, cart.orderId, { returnUrl: url }, db)
+        return { paymentUrl: session.redirectUrl, error: null }
+      } catch (error) {
+        // A provider outage is not "this order cannot be paid": only a refused order becomes NOT_PAYABLE
+        if (error instanceof PaymentError && error.code === 'NOT_PAYABLE') {
+          throw defined('NOT_PAYABLE', error.message)
+        }
+        throw error
+      }
+    }),
   },
 })

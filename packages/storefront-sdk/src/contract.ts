@@ -8,6 +8,7 @@ import {
   CartLineInput,
   CartLineUpdateInput,
   CheckoutOptions,
+  CheckoutStatus,
   Collection,
   Customer,
   CustomerOrder,
@@ -38,6 +39,10 @@ export const storefrontErrorMap = {
   TOO_MANY_REQUESTS: { status: 429 },
   /** The shop doesn't send email (or turned the sign-in code off), so customers can't sign in */
   CUSTOMER_LOGIN_UNAVAILABLE: { status: 503 },
+  /** Retrying the payment of a cart that was never placed as an order */
+  CART_NOT_COMPLETED: { status: 409 },
+  /** The order is already paid or cancelled, or its payment method is gone: there is nothing to retry */
+  NOT_PAYABLE: { status: 409 },
 }
 
 // Narrow a product listing. Values within one filter match any; different filters all apply.
@@ -183,6 +188,15 @@ export const storefrontContract = {
       .input(z.object({ cartId: z.string(), discountCodes: z.array(z.string().trim().min(1).max(100)).max(1) }))
       .errors(cartErrors)
       .output(Cart),
+    /**
+     * Whether the cart's order has been paid, read with the cart token so a buyer who is not signed in can see it.
+     * No customer data: no email, phone, address or customer id.
+     */
+    checkoutStatus: oc
+      .route({ method: 'GET', path: '/storefront/carts/{cartId}/checkout-status' })
+      .input(z.object({ cartId: z.string() }))
+      .errors(notFound)
+      .output(CheckoutStatus),
   }),
 
   // The merchant's theme customizations (see ./theme). ≠ Shopify: themes there are Liquid, not API clients.
@@ -331,6 +345,14 @@ export const storefrontContract = {
           note: z.string().trim().max(1000).optional(),
           /** Pays what it can of the order; the payment method takes the rest. A code that can't be used refuses the order. */
           giftCardCode: z.string().trim().max(40).optional(),
+          /**
+           * Where the buyer returns after paying, when a payments app is used. Honoured only on this shop's storefront
+           * origin; anywhere else falls back to the hosted confirmation rather than failing the order.
+           */
+          returnUrl: z
+            .url({ protocol: /^https?$/ })
+            .max(500)
+            .optional(),
         }),
       )
       .errors({ ...cartErrors, EMPTY_CART })
@@ -347,6 +369,25 @@ export const storefrontContract = {
           paymentUrl: z.string().nullable(),
           /** The payment couldn't be started; the order is placed and unpaid, completing again retries */
           paymentError: z.string().nullable(),
+        }),
+      ),
+    /**
+     * A new payment attempt for a placed, unpaid order, read by cart token. Never places a second order: it starts (or
+     * reuses) the payment of the order the cart already became.
+     */
+    retry: oc
+      .route({ method: 'POST', path: '/storefront/carts/{cartId}/retry-payment' })
+      .input(z.object({ cartId: z.string() }))
+      .errors({
+        NOT_FOUND,
+        CART_NOT_COMPLETED: storefrontErrorMap.CART_NOT_COMPLETED,
+        NOT_PAYABLE: storefrontErrorMap.NOT_PAYABLE,
+      })
+      .output(
+        z.object({
+          /** Where the buyer pays. Null when the provider could not be reached (see `error`). */
+          paymentUrl: z.string().nullable(),
+          error: z.string().nullable(),
         }),
       ),
   }),

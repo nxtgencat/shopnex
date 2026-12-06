@@ -6,12 +6,15 @@ import { call } from '@orpc/server'
 process.env.DATABASE_URL = 'pglite:memory'
 process.env.SHOPNEX_SECRET = 'test-secret-test-secret-test-secret-0123'
 process.env.APP_URL = 'http://localhost:3000'
+// What `pnpm dev` sets: the storefront's own origin. The shop's storefrontUrl resolves to it (tenancy's single-mode
+// fallback), which is what the checkout's returnUrl allowlist matches against.
+process.env.STOREFRONT_URL = 'http://localhost:4321'
 delete process.env.TENANCY_MODE
 
 const { db, prepareDatabase, requireEmbeddedDatabase } = await import('@shopnex/db')
 // These tests delete rows: never against a real database
 requireEmbeddedDatabase()
-const { eq, inArray } = await import('drizzle-orm')
+const { eq, inArray, sql } = await import('drizzle-orm')
 const { storefrontModule } = await import('../src/storefront.module')
 const { productService, collectionService } = await import('@shopnex/catalog')
 const { channelService, storefrontKeyService } = await import('@shopnex/channels')
@@ -43,7 +46,7 @@ const schemas = {
 }
 const { shops } = await import('@shopnex/core/schema')
 
-export { db, prepareDatabase, eq, productService, collectionService, channelService, storefrontKeyService }
+export { db, prepareDatabase, eq, sql, productService, collectionService, channelService, storefrontKeyService }
 export { pageService, menuService, cartService, customerService, accountService, orderService, themeService }
 export { createPreviewToken, discountService, paymentMethodService, customFieldService, schemas, shops }
 export const SHOP = 'default'
