@@ -167,6 +167,12 @@ export const ENV_VARS: EnvVar[] = [
     description: 'Public URL of the optional Shippo app. Set it on ShopNex to make the app installable.',
   },
   {
+    name: 'KITNA_APP_URL',
+    required: false,
+    description:
+      'Public URL of the optional Kitna app (`apps/kitna`, port 4800), which prices India domestic delivery from a rate card the merchant confirms. Set it on ShopNex to make the app installable; under Docker, `--profile kitna` starts it (defaults to `https://kitna.<DOMAIN>` when `DOMAIN` is set). It needs no credentials of its own, only `KITNA_APP_KEY`, the private key that identifies the app.',
+  },
+  {
     name: 'REVIEWS_APP_URL',
     required: false,
     description:

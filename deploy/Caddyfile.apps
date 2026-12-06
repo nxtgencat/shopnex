@@ -17,6 +17,11 @@ shippo.{$DOMAIN} {
 	reverse_proxy shippo:4900
 }
 
+# Profiled: answers 502 until COMPOSE_PROFILES=kitna starts the service
+kitna.{$DOMAIN} {
+	reverse_proxy kitna:4800
+}
+
 paypal.{$DOMAIN} {
 	reverse_proxy paypal:5300
 }

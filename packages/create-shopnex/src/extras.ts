@@ -28,6 +28,7 @@ export const extras: Extra[] = [
     database: true,
   },
   { name: 'shippo', label: 'Shippo', dir: 'shippo', port: 4900, urlEnv: 'SHIPPO_APP_URL', keyEnv: 'SHIPPO_APP_KEY' },
+  { name: 'kitna', label: 'Kitna', dir: 'kitna', port: 4800, urlEnv: 'KITNA_APP_URL', keyEnv: 'KITNA_APP_KEY' },
   {
     name: 'reviews',
     label: 'Reviews',

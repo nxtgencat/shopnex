@@ -761,6 +761,14 @@ const BUNDLED_APPS = [
     scopes: ['write_shipping'] as ApiScope[],
   },
   {
+    clientId: 'app_kitna',
+    urlEnv: 'KITNA_APP_URL',
+    internalUrl: 'http://kitna:4800',
+    name: 'Kitna',
+    description: 'India domestic delivery prices at checkout from a rate card you control: PIN to PIN, in rupees.',
+    scopes: ['write_shipping'] as ApiScope[],
+  },
+  {
     clientId: 'app_reviews',
     urlEnv: 'REVIEWS_APP_URL',
     internalUrl: 'http://reviews:5100',

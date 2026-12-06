@@ -9,6 +9,14 @@ import { pickExtras, selectExtras, extras } from '../src/extras'
 import { parse } from '../src/args'
 import { planFromBundle } from '../src/plan'
 
+test('kitna is an app --with can start', () => {
+  const [kitna] = pickExtras(['kitna'])
+  assert.equal(kitna!.dir, 'kitna')
+  assert.equal(kitna!.port, 4800)
+  assert.equal(kitna!.urlEnv, 'KITNA_APP_URL')
+  assert.equal(kitna!.keyEnv, 'KITNA_APP_KEY')
+})
+
 test('--with takes names comma separated or repeated, once each, and refuses unknown ones', () => {
   assert.deepEqual(pickExtras(undefined), [])
   assert.deepEqual(
@@ -130,7 +138,7 @@ test('every bundled app starts by default; --with narrows it and --no-apps turns
   assert.deepEqual(selectExtras(parse(['--no-apps'])), [])
   assert.deepEqual(
     extras.map((e) => e.name),
-    ['stripe', 'cashfree', 'cj', 'shippo', 'reviews', 'paypal'],
+    ['stripe', 'cashfree', 'cj', 'shippo', 'kitna', 'reviews', 'paypal'],
   )
   assert.throws(() => parse(['--no-apps', '--with', 'stripe']), UsageError)
 })
