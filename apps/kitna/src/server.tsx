@@ -26,6 +26,7 @@ import {
 } from './config'
 import { normalizePin, validateTariff, type CodMode, type DeliveryMode, type Tariff } from './tariff'
 import { ratesFor } from './rates'
+import { SettingsPage } from './settings'
 import { log } from './log'
 
 // Public origin ShopNex and the admin (iframe) reach this app at
@@ -60,12 +61,61 @@ app.route('/', shopnex.routes)
 
 // --- settings (embedded page) ---
 
+app.get('/', async (c) => {
+  const shop = await shopnex.authenticate(c)
+  const config = await loadConfig(shop)
+  const currency = (await shop.admin.api.get('/shop')).currency
+  let carrierError: string | null = null
+  let carrierOff = false
+  // `active` is the merchant's switch in Settings → Shipping: registering doesn't turn it back on
+  await register(shop, config)
+    .then((service) => (carrierOff = !service.active))
+    .catch((error) => (carrierError = message(error)))
+  return c.html(<SettingsPage config={config} currency={currency} carrierError={carrierError} carrierOff={carrierOff} />)
+})
 const body = async (c: { req: { json(): Promise<unknown> } }) =>
   ((await c.req.json().catch(() => ({}))) ?? {}) as Record<string, unknown>
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 const number = (v: unknown, fallback: number, max: number) => {
   const n = Number(v)
   return Number.isFinite(n) && n > 0 && n <= max ? n : fallback
+}
+const rounded = (v: unknown, fallback: number) => {
+  const n = Number(v)
+  return Number.isFinite(n) && n >= 0 ? n : fallback
+}
+
+/**
+ * The rate card as the settings form posts it: `couriers.0.baseRate` and friends, because a form cannot send
+ * nested JSON. Rebuild the shape the validator expects and let it be the only judge of the result.
+ */
+function tariffFromForm(form: Record<string, unknown>, base: Tariff): Tariff {
+  const couriers: Tariff['couriers'] = []
+  for (let i = 0; form[`couriers.${i}.name`] !== undefined; i++) {
+    const at = (field: string) => form[`couriers.${i}.${field}`]
+    const known = base.couriers[i]
+    couriers.push({
+      code: text(at('code')) || known?.code || '',
+      name: text(at('name')),
+      baseRate: rounded(at('baseRate'), known?.baseRate ?? 0),
+      perKgRate: rounded(at('perKgRate'), known?.perKgRate ?? 0),
+      codPercent: rounded(at('codPercent'), known?.codPercent ?? 0),
+      codMin: rounded(at('codMin'), known?.codMin ?? 0),
+      etaDays: [
+        Math.max(1, Math.round(rounded(at('etaFast'), known?.etaDays[0] ?? 1))),
+        Math.max(1, Math.round(rounded(at('etaSlow'), known?.etaDays[1] ?? 1))),
+      ],
+      active: text(at('active')) !== 'no',
+      expressMultiplier: known?.expressMultiplier,
+      surfaceDiscount: known?.surfaceDiscount,
+    })
+  }
+  return {
+    ...base,
+    zoneMultiplier: rounded(form.zoneMultiplier, base.zoneMultiplier),
+    volumetricDivisor: rounded(form.volumetricDivisor, base.volumetricDivisor),
+    couriers,
+  }
 }
 
 /** Saves, re-registers, and answers what the page needs; a bad form is a 400 with the reasons, never a 500. */
@@ -97,10 +147,9 @@ app.post('/api/config', async (c) => {
 
 app.post('/api/tariff', async (c) => {
   const shop = await shopnex.authenticate(c)
-  const input = await body(c)
-  const checked = validateTariff(input.tariff)
-  if (!checked.ok) return c.json({ error: checked.errors.join(' ') }, 400)
   const config = await loadConfig(shop)
+  const checked = validateTariff(tariffFromForm(await body(c), config.tariff))
+  if (!checked.ok) return c.json({ error: checked.errors.join(' ') }, 400)
   config.tariff = clearConfirmationOnEdit(config.tariff, checked.tariff)
   return commit(shop, config, c)
 })
