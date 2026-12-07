@@ -49,38 +49,42 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: NotFound,
   // Any route that throws notFound() gets this head; a route with its own (a deleted product) may still override it.
   // A 404 is not indexable in practice because of its status code; the meta is a second signal, not the first.
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { title: 'Shop' },
-    ],
-    // The splash flag the reference sets with an inline script before the first paint (temp/index.html 3). This app cannot
-    // mutate `<html>` before hydration (React owns it, and a route swap then crashes on a node it did not render), so the
-    // storefront decides the same thing in the curtain's own effect, one frame in: a returning visitor's curtain is hidden
-    // before it can animate, a first visit's runs. The difference is one frame of the curtain, not visible in practice.
-    scripts: [],
-    // The design's faces, preloaded so the first paint has its type instead of a flash of fallback. Bricolage Grotesque is
-    // the display face from v12 onward and is the one a visitor sees first (the hero title); Inter carries body copy; DM
-    // Mono is only in labels.
+  head: ({ loaderData }) => {
+    const shop = loaderData?.shop ?? null
+    const name = shop?.name?.trim() || 'Shop'
+    // The shop's own SEO title if the merchant set one; otherwise its name and what it sells, never a generic string.
+    const title = shop?.seo?.title?.trim() || name
+    const description =
+      shop?.seo?.description?.trim() || 'Printed decor, devotional pieces and original figures, finished by hand.'
+    return {
+      meta: [
+        { charSet: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { title },
+        { name: 'description', content: description },
+        { property: 'og:site_name', content: name },
+        { property: 'og:title', content: title },
+        { property: 'og:description', content: description },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:image', content: '/static/brand/og-image.png' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        // The browser and the OS pick the first icon they understand; the PNGs cover the sizes an SVG cannot.
+        { name: 'theme-color', content: '#f5e6df' },
+      ],
+    // The shop's own mark, drawn from its logo. `srishti-icon.svg` is the master and scales cleanly; the PNGs are for the sizes
+    // where a browser or an OS will not take an SVG (Safari's pinned tab, an Android home screen, a link preview).
     links: [
-      {
-        rel: 'preload',
-        href: '/static/fonts/bricolage-grotesque-700.woff2',
-        as: 'font',
-        type: 'font/woff2',
-        crossOrigin: 'anonymous',
-      },
-      {
-        rel: 'preload',
-        href: '/static/fonts/inter-variable.woff2',
-        as: 'font',
-        type: 'font/woff2',
-        crossOrigin: 'anonymous',
-      },
+      { rel: 'icon', href: '/static/brand/srishti-icon.svg', type: 'image/svg+xml' },
+      { rel: 'icon', href: '/static/brand/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { rel: 'icon', href: '/static/brand/favicon-16.png', sizes: '16x16', type: 'image/png' },
+      { rel: 'apple-touch-icon', href: '/static/brand/apple-touch-icon.png', sizes: '180x180' },
+      { rel: 'manifest', href: '/static/brand/site.webmanifest' },
+      { rel: 'preload', href: '/static/fonts/bricolage-grotesque-700.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      { rel: 'preload', href: '/static/fonts/inter-variable.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
       { rel: 'preload', href: '/static/fonts/dm-mono-500.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
     ],
-  }),
+    }
+  },
   component: RootComponent,
 })
 

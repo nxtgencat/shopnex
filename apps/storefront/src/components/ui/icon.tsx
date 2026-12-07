@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  Layers,
   Minus,
   Plus,
   ShoppingBag,
@@ -21,8 +20,8 @@ import type { CSSProperties } from 'react'
  * Sizes come from the design's CSS where it sets one (`.chip svg`, `.heart svg`, `.fq svg`, `.cx svg`, `.back svg`); a caller
  * passes an explicit `size` only where the reference did so inline.
  *
- * There is deliberately no `account` role: the account nav item is a word ("Account"), not a glyph, both in the bar and in the
- * mobile panel, so nothing draws one.
+ * Two roles are deliberately absent. There is no `account`: the account nav item is a word ("Account"), not a glyph, in the bar
+ * and in the mobile panel. There is no `mark`: the navbar brand is the shop's own flame, drawn from its logo in `brand-icon.tsx`.
  */
 export type IconName =
   | 'arrowLeft'
@@ -33,7 +32,6 @@ export type IconName =
   | 'bag'
   | 'less'
   | 'more'
-  | 'mark'
 
 const ICONS = {
   arrowLeft: ArrowLeft,
@@ -44,7 +42,6 @@ const ICONS = {
   bag: ShoppingBag,
   less: Minus,
   more: Plus,
-  mark: Layers,
 } as const
 
 export interface IconProps {

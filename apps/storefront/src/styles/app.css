@@ -237,23 +237,75 @@
 }
 
 /*
- * The brand mark, from the icon pack. The design draws a filled circle with three slots; the pack's layered glyph carries the
- * same idea at the pack's stroke weight, so the nav, the buttons and the mark all read as one icon system. It inherits
- * `currentColor`, which is what makes it flip with `.nav.dark`.
+ * The brand mark, from the shop's own logo (`public/static/brand/srishti-icon.svg`, drawn inline so it can take `currentColor`).
+ *
+ * The flame is tall and narrow — 0.648:1 — so a square box would leave it swimming. The box is the flame's own proportion at the
+ * nav's 34 px height, which is what keeps it optically the same weight as the 34 px icons the design uses beside it.
  */
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 34px;
+  width: 22px;
   height: 34px;
-  border-radius: 50%;
   flex: none;
   color: var(--ink);
   transition: color 0.4s;
 }
 
+.brand-mark svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .nav.dark .brand-mark {
   color: var(--cream);
+}
+
+/*
+ * The name beside the mark.
+ *
+ * The design sets `.brand` at letter-spacing .06em (v12 raises it to .1em) because its own wordmark was a short uppercase word.
+ * "Srishti Artlier" is two words and 50% longer, so the tracking comes down to the display face's own tight setting and the
+ * name is set in its natural case — the logo's script wordmark is mixed case, and upper-casing it would neither fit nor match.
+ */
+.brand .bn {
+  font-family: var(--fd);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/*
+ * The name at phone widths.
+ *
+ * "Srishti Artlier" is 152 px at 19 px, which does not fit beside the actions on a 320–390 px phone. It steps down twice rather
+ * than wrapping or truncating: a two-word shop name broken across lines in a 52 px bar is worse than a smaller lockup.
+ */
+@media (max-width: 819px) {
+  .brand .bn {
+    font-size: 16px;
+  }
+
+  .brand-mark {
+    height: 30px;
+    width: 19px;
+  }
+}
+
+@media (max-width: 389px) {
+  .brand .bn {
+    font-size: 14px;
+    letter-spacing: -0.03em;
+  }
+
+  .brand-mark {
+    height: 26px;
+    width: 17px;
+  }
 }
 
 /*
@@ -350,7 +402,15 @@
   }
 }
 
-@media (min-width: 360px) {
+/*
+ * The "Shop all" button, sized against the real brand.
+ *
+ * The cutoff was 360 px while the brand read "LAYERED" (113 px) at 19 px. "Srishti Artlier" is longer, so the brand now steps down
+ * on phones (see `.brand .bn`), and the measurement that decides the button is the one with that step applied: spare is −27 px at
+ * 320, −7 at 340, **+2 at 360, +10 at 375**, +32 at 414 and +98 at 480. The button therefore starts at 375 — the common phone —
+ * and below it the panel's own Shop link carries the catalogue.
+ */
+@media (min-width: 375px) {
   .cta {
     display: grid;
   }

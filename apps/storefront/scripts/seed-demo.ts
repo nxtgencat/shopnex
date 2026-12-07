@@ -92,13 +92,13 @@ type Db = Awaited<typeof import('@shopnex/db')>['db']
 async function seedShop(db: Db, shopId: string): Promise<void> {
   await db.execute(sql`
     update shops set
-      name = 'Layered',
+      name = 'Srishti Artlier',
       currency = 'INR',
       language = 'en',
       taxes_included = true,
       tax_shipping = true,
       ship_to_countries = array['IN']::text[],
-      seo_title = 'Layered — printed décor, devotional pieces and figures',
+      seo_title = 'Srishti Artlier — printed décor, devotional pieces and figures',
       seo_description = 'A small studio making printed home décor, devotional pieces and original figures, finished by hand.',
       metadata = 'storefront-demo'
     where id = ${shopId}
@@ -160,7 +160,7 @@ async function seedSettings(db: Db, shopId: string): Promise<void> {
       port: 1025,
       secure: false,
       username: '',
-      fromName: 'Layered',
+      fromName: 'Srishti Artlier',
       fromEmail: 'shop@localhost',
     })
     await db.execute(sql`
@@ -188,7 +188,7 @@ async function seedPages(db: Db, shopId: string): Promise<void> {
       handle: 'about',
       title: 'About the studio',
       body: [
-        '<p>Layered is a small studio that designs objects on screen and makes them, layer by layer, in the workshop. Everything here was drawn in house and finished by hand.</p>',
+        '<p>Srishti Artlier is a small studio that designs objects on screen and makes them, layer by layer, in the workshop. Everything here was drawn in house and finished by hand.</p>',
         '<p>We work in PLA+, a plant-based plastic, and print in 0.12 mm layers on machines we maintain ourselves. The layers are the texture, not a flaw.</p>',
         '<h2>What we make</h2><p>Home décor, devotional pieces and original anime-inspired figures. Small runs, made to be used.</p>',
       ].join(''),
@@ -198,12 +198,12 @@ async function seedPages(db: Db, shopId: string): Promise<void> {
       handle: 'made-in-layers',
       title: 'Made in layers',
       body: [
-        '<p>Layered is a small studio that designs objects on screen and makes them, layer by layer, in the workshop. Everything you see here was drawn in house and finished by hand.</p>',
+        '<p>Srishti Artlier is a small studio that designs objects on screen and makes them, layer by layer, in the workshop. Everything you see here was drawn in house and finished by hand.</p>',
         '<h2>Design</h2><p>Each piece starts as a curve on a screen: the way light will catch a rib, where a thumb will rest, how the base meets a shelf.</p>',
         '<h2>Print</h2><p>Melted PLA+ is laid down in thin lines, one on another, for hours. The layers are the texture, not a flaw.</p>',
         '<h2>Finish</h2><p>Seams are sanded, supports removed, and every piece is checked under a lamp before it is packed.</p>',
       ].join(''),
-      seoDescription: 'How Layered designs, prints and finishes its pieces.',
+      seoDescription: 'How Srishti Artlier designs, prints and finishes its pieces.',
     },
     {
       handle: 'contact',
@@ -489,7 +489,7 @@ async function seedCatalog(db: Db, shopId: string): Promise<{ products: number; 
     const rows = (await db.execute(sql`
       insert into products (shop_id, slug, title, status, description, description_html, vendor, product_type, tags, custom_fields, price_cents, seo_title, seo_description)
       values (${shopId}, ${product.slug}, ${product.title}, 'active', ${product.description},
-              ${`<p>${product.description}</p>`}, 'Layered', ${product.type},
+              ${`<p>${product.description}</p>`}, 'Srishti Artlier', ${product.type},
               array['demo']::text[], ${JSON.stringify({ accent: product.accent })}::jsonb, ${product.price},
               ${product.title}, ${product.description})
       on conflict (shop_id, slug) do update set title = excluded.title, updated_at = now()
