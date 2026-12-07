@@ -1,6 +1,5 @@
 import { createStart, createMiddleware } from '@tanstack/react-start'
 import { buildCsp } from '@/server/csp'
-
 /**
  * Per-request security headers for the whole storefront.
  *
@@ -28,7 +27,7 @@ export const startInstance = createStart(() => ({
       headers.set('x-frame-options', 'DENY')
       headers.set(
         'content-security-policy',
-        buildCsp({ nonce, scripts: await merchantScripts(), apiOrigin: browserApiOrigin() }),
+        buildCsp({ nonce, scripts: await merchantScripts(), apiOrigins: browserApiOrigins() }),
       )
 
       const contentType = result.response.headers.get('content-type') ?? ''
@@ -138,20 +137,32 @@ function resolveServerBaseUrl(): string {
 }
 
 /**
- * The origin product media and API calls are served from, for `img-src` and `connect-src`.
+ * The origin product media is served from, for `img-src` and `connect-src`.
  *
- * This must be the **API** origin (`SHOPNEX_URL`), not the storefront's public origin. They are the same host behind
- * Caddy, but they are different processes, and on a split deployment (storefront on one host, API on another) naming the
- * storefront's own origin blocks every product image — which is exactly what the production-build repro showed:
- * `img-src … http://localhost:4321` refusing an image served from `http://localhost:3000`.
+ * Two different answers exist depending on the deployment, and getting it wrong blocks every image:
+ *
+ * - **One host** (the Docker image, the dev server): Caddy serves the storefront and `/api/*` on the same origin, so the
+ *   public origin — `SHOPNEX_PUBLIC_URL` — is the right one. `SHOPNEX_URL` cannot be used here: inside the container it is
+ *   `http://localhost:3001`, the admin's *internal* port, which no browser can reach and which is not where `/api` is served
+ *   from the outside.
+ * - **Split hosts** (storefront on one domain, API on another): `SHOPNEX_PUBLIC_URL` is the storefront's own origin, so the
+ *   API origin has to be named separately.
+ *
+ * The choice is made by what the two variables actually are: when the public URL is set it is an origin the browser reaches;
+ * `SHOPNEX_URL` is only the answer when no public URL exists at all (a server-rendered-only install). Both are allowed, so a
+ * deployment where they genuinely differ still loads its images.
  */
-function browserApiOrigin(): string | undefined {
-  const value = process.env.SHOPNEX_URL ?? process.env.SHOPNEX_PUBLIC_URL ?? publicUrl()
-  if (!value) return undefined
-  try {
-    const url = new URL(value)
-    return `${url.protocol}//${url.host}`
-  } catch {
-    return undefined
+function browserApiOrigins(): string[] {
+  const candidates = [process.env.SHOPNEX_PUBLIC_URL, process.env.APP_URL, process.env.SHOPNEX_URL]
+  const origins: string[] = []
+  for (const value of candidates) {
+    if (!value || value.trim().length === 0) continue
+    try {
+      const url = new URL(value)
+      origins.push(`${url.protocol}//${url.host}`)
+    } catch {
+      // a malformed value names nothing; the policy stays closed rather than open
+    }
   }
+  return [...new Set(origins)]
 }

@@ -22,13 +22,23 @@ test('the storefront cannot be framed', () => {
 })
 
 test('images may come from the API media host and data:', () => {
-  const csp = buildCsp({ nonce: 'n', scripts: [], apiOrigin: 'http://localhost:3000' })
+  const csp = buildCsp({ nonce: 'n', scripts: [], apiOrigins: ['http://localhost:3000'] })
   const img = /img-src ([^;]+)/.exec(csp)?.[1] ?? ''
   for (const source of ["'self'", 'https:', 'data:', 'http://localhost:3000']) assert.ok(img.includes(source), source)
 })
 
 test('connect-src names the API origin', () => {
-  assert.match(buildCsp({ nonce: 'n', scripts: [], apiOrigin: 'https://api.shop.example' }), /connect-src[^;]*https:\/\/api\.shop\.example/)
+  assert.match(
+    buildCsp({ nonce: 'n', scripts: [], apiOrigins: ['https://api.shop.example'] }),
+    /connect-src[^;]*https:\/\/api\.shop\.example/,
+  )
+})
+
+test('every named API origin is allowed, for a storefront and API on separate hosts', () => {
+  const csp = buildCsp({ nonce: 'n', scripts: [], apiOrigins: ['https://shop.example', 'https://api.shop.example'] })
+  const img = /img-src ([^;]+)/.exec(csp)?.[1] ?? ''
+  assert.ok(img.includes('https://shop.example'))
+  assert.ok(img.includes('https://api.shop.example'))
 })
 
 test('style-src allows inline because the design sets inline custom properties', () => {
