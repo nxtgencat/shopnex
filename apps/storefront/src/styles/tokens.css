@@ -632,3 +632,48 @@ input,textarea{-webkit-user-select:text;user-select:text}
 @media(max-width:819px){.dash{grid-template-columns:minmax(0,1fr)}}
 /* account order rows: left-aligned text and a fixed thumbnail column so ids line up row to row */
 .card2.oc,.card2.oc>div{text-align:left}.card2.oc>div:last-child{text-align:right}@media(min-width:820px){.lst .card2.oc{display:grid;grid-template-columns:116px minmax(0,1fr) auto;gap:16px;align-items:center}}
+
+/* ===== v21: product photography in the hero, shop header and product view ===== */
+/* photo thumbnails everywhere else (cart, quick view, orders): T[id] ends in #ph, so slots switch from contain to cover */
+img[src$="#ph"]{position:absolute!important;inset:0;width:100%!important;height:100%;max-width:none;object-fit:cover;filter:none;z-index:0}
+.ct,.tz span{position:relative;overflow:hidden}
+.tm img[src$="#ph"]{inset:-6%;width:112%!important;height:112%}
+.tm:has(img[src$="#ph"])::after{display:none}
+/* hero: photo layer sits over the colour mesh and is revealed with the same circle wipe */
+.photo{position:absolute;inset:0;z-index:1;overflow:hidden;visibility:hidden;pointer-events:none;background:#1a0a0a}
+.photo::after{content:"";position:absolute;inset:0;background:radial-gradient(85% 75% at 0% 100%,rgba(18,5,7,.8),transparent 62%),linear-gradient(0deg,rgba(18,5,7,.5),transparent 36%)}
+.pbox{position:absolute;left:50%;top:58%;width:max(100%,calc(max(100vh,560px)*1.779));width:max(100%,calc(max(100svh,560px)*1.779));aspect-ratio:2576/1448;transform:translate(-50%,-58%)}
+.par{position:absolute;inset:0;transform-origin:48.6% 42%;will-change:transform}.par img{display:block;width:100%;height:100%;object-fit:cover}
+.halo{position:absolute;left:48.7%;top:33%;width:74%;aspect-ratio:1;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);opacity:.5;background:repeating-radial-gradient(circle,rgba(255,206,160,.22) 0 1px,transparent 1px 44px);-webkit-mask:radial-gradient(circle,transparent 0 13%,#000 22%,transparent 56%);mask:radial-gradient(circle,transparent 0 13%,#000 22%,transparent 56%);animation:halo 9s ease-in-out infinite alternate}
+@keyframes halo{to{transform:translate(-50%,-50%) scale(1.07)}}
+#hero.pm{color:var(--cream);align-items:flex-start}
+#hero.pm .stage{align-self:stretch;width:auto}
+#hero.pm .title{text-align:left;max-width:min(36vw,560px)}
+#hero.pm .hm{justify-content:flex-start}
+#hero.pm .btn.nx{color:var(--cream);background:rgba(255,255,255,.1);border-color:rgba(245,230,223,.45)}#hero.pm .btn.nx:hover{background:rgba(255,255,255,.22)}
+.hcap{position:absolute;z-index:60;right:clamp(16px,3.5vw,50px);bottom:clamp(24px,4.5vh,40px);width:min(300px,26vw);display:none;gap:8px;color:var(--cream);pointer-events:none}
+#hero.pm .hcap{display:grid}.hcap p{font-size:14px;line-height:1.5;opacity:.88}.hcap .mono{opacity:.7}
+@media(max-width:819px){
+ .pbox{top:2%;width:auto;height:74%;transform:translateX(-50%);-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
+ .photo::after{background:linear-gradient(0deg,rgba(18,5,7,.7),transparent 40%)}
+ #hero.pm .title{max-width:100%}.hcap,#hero.pm .hcap{display:none}
+}
+/* shop header: dark photo layer crossfades in for All and Devotional, other categories keep their colour mesh */
+.ph:has(.pbg){min-height:clamp(300px,31vw,480px)}
+.ph .pbg{--k:1.04;--cx:69;position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .9s var(--e);background:var(--g),#1a0a0a}
+.ph.pf .pbg{opacity:1}
+.ph .pbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1a0a0a 0,rgba(26,10,10,.9) 22%,rgba(26,10,10,.35) 48%,transparent 66%)}
+.ph .pbg img{position:absolute;max-width:none;width:calc(var(--k)*100%);left:calc((var(--cx) - 48.6*var(--k))*1%);top:calc(var(--top) + 22px - var(--k)*100vw/1.779*.25)}
+@media(max-width:819px){.ph .pbg{--k:1.7;--cx:74}}
+/* product view: dark photo stage, 3 views, hover zoom, gentle parallax */
+.pv{position:relative;background:var(--g),#1a0a0a;isolation:isolate}
+.vimgs{position:absolute;inset:0;overflow:hidden}
+.vpar{position:absolute;inset:-3%;will-change:transform}
+.vpar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform-origin:var(--zx,50%) var(--zy,50%);transition:opacity .8s var(--e),transform 1s var(--e),transform-origin .35s ease-out}
+.vpar img.on{opacity:1}.pv.zm .vpar img.on{transform:scale(1.4)}
+.fin .chip{height:40px;border-color:rgba(43,13,20,.5)}
+.vth{position:absolute;z-index:2;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;padding:6px;border-radius:20px;background:rgba(26,10,10,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.vth button{width:52px;height:52px;border-radius:14px;overflow:hidden;border:2px solid transparent;opacity:.65;transition:opacity .3s,border-color .3s}
+.vth button:hover,.vth button.on{opacity:1}.vth button.on{border-color:var(--cream)}.vth button:focus-visible{outline-color:var(--cream)}
+.vth img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:819px){.pv{min-height:64vh}.vimgs{bottom:78px}.vth{left:50%;top:auto;bottom:10px;transform:translateX(-50%);flex-direction:row}}

@@ -4,6 +4,7 @@ import type { Customer, CustomerOrder, Shop } from '@shopnex/storefront-sdk'
 import { Icon } from '@/components/ui/icon'
 import { formatMoney } from '@/lib/domain/money'
 import { orderStatusLabel } from '@/lib/domain/order'
+import { photoUrl } from '@/lib/domain/tone'
 import { messageForError } from '@/lib/api/errors'
 
 /**
@@ -256,7 +257,7 @@ function SignedIn({
                   <div className="tz">
                     {order.lines.slice(0, 3).map((line, index) => (
                       <span key={`${line.title}-${index}`} className="mesh" style={{ '--c': '#a3203a' } as React.CSSProperties}>
-                        {line.image?.url ? <img src={line.image.url} alt="" /> : null}
+                        {line.image?.url ? <img src={photoUrl(line.image.url)} alt="" /> : null}
                       </span>
                     ))}
                   </div>

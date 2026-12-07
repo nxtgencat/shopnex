@@ -7,6 +7,7 @@ import { checkoutOptionsQuery } from '@/lib/api/queries'
 import { cartToken } from '@/lib/auth'
 import { messageForError } from '@/lib/api/errors'
 import { formatMoney } from '@/lib/domain/money'
+import { photoUrl } from '@/lib/domain/tone'
 import { addressForQuote, shipsTo, validateCheckout, type CheckoutAddress } from '@/lib/domain/checkout'
 import { createSubmitGuard } from '@/features/checkout/submit-guard'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
@@ -252,7 +253,7 @@ export function CheckoutPage({ cart, shop }: { cart: Cart; shop: Shop | null }) 
             {cart.lines.map((line) => (
               <div className="ir" key={line.id}>
                 <div className="ct mesh" style={{ '--c': '#a3203a' } as React.CSSProperties}>
-                  {line.merchandise.image?.url ? <img src={line.merchandise.image.url} alt="" /> : null}
+                  {line.merchandise.image?.url ? <img src={photoUrl(line.merchandise.image.url)} alt="" /> : null}
                 </div>
                 <div>
                   <b>

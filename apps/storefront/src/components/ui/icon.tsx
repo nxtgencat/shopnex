@@ -7,7 +7,6 @@ import {
   Minus,
   Plus,
   ShoppingBag,
-  User,
   X,
 } from 'lucide-react'
 import type { CSSProperties } from 'react'
@@ -16,11 +15,14 @@ import type { CSSProperties } from 'react'
  * The app's icons, all from `lucide-react`.
  *
  * One dependency, one stroke grammar: every icon is a 24-unit `viewBox` stroked at 1.75 with round caps, which is the weight the
- * design's own marks were drawn at. A name here is a *role* (`bag`, `account`, `less`), not a shape, so the drawing can be
- * replaced in one place and every control follows.
+ * design's own marks were drawn at. A name here is a *role* (`bag`, `less`), not a shape, so the drawing can be replaced in one
+ * place and every control follows.
  *
  * Sizes come from the design's CSS where it sets one (`.chip svg`, `.heart svg`, `.fq svg`, `.cx svg`, `.back svg`); a caller
  * passes an explicit `size` only where the reference did so inline.
+ *
+ * There is deliberately no `account` role: the account nav item is a word ("Account"), not a glyph, both in the bar and in the
+ * mobile panel, so nothing draws one.
  */
 export type IconName =
   | 'arrowLeft'
@@ -28,7 +30,6 @@ export type IconName =
   | 'check'
   | 'chevronDown'
   | 'close'
-  | 'account'
   | 'bag'
   | 'less'
   | 'more'
@@ -40,7 +41,6 @@ const ICONS = {
   check: Check,
   chevronDown: ChevronDown,
   close: X,
-  account: User,
   bag: ShoppingBag,
   less: Minus,
   more: Plus,

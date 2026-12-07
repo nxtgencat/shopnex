@@ -4,7 +4,7 @@ import type { Cart, CartLine, CheckoutOptions, Product, Shop } from '@shopnex/st
 import { Icon } from '@/components/ui/icon'
 import { formatMoney } from '@/lib/domain/money'
 import { discountState, freeShippingSignal, lineStatus } from '@/lib/domain/cart'
-import { accentFor, usableImage } from '@/lib/domain/tone'
+import { accentFor, photoUrl, usableImage } from '@/lib/domain/tone'
 import { messageForError } from '@/lib/api/errors'
 import { SplitHeading } from '@/motion/split-headings'
 
@@ -156,7 +156,11 @@ export function CartPage({
                   <Link to="/products/$handle" params={{ handle: product.handle }} className="tl">
                     <div className="tm mesh">
                       {usableImage(product.featuredImage?.url) ? (
-                        <img src={product.featuredImage.url} alt={product.featuredImage.altText ?? product.title} loading="lazy" />
+                        <img
+                          src={photoUrl(product.featuredImage.url)}
+                          alt={product.featuredImage.altText ?? product.title}
+                          loading="lazy"
+                        />
                       ) : null}
                       <i className="glr" />
                     </div>
@@ -194,7 +198,7 @@ function CartRow({
   return (
     <div className="ci" style={status.problem ? { opacity: 0.7 } : undefined}>
       <div className="ct mesh" style={{ '--c': accentFor({ handle: line.merchandise.product.handle }) } as React.CSSProperties}>
-        {image ? <img src={image.url} alt="" /> : null}
+        {image ? <img src={photoUrl(image.url)} alt="" /> : null}
       </div>
       <div className="cb">
         <div className="ch2">

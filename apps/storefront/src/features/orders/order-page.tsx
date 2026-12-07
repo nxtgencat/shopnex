@@ -4,6 +4,7 @@ import type { CustomerOrder, Shop } from '@shopnex/storefront-sdk'
 import { Icon } from '@/components/ui/icon'
 import { formatMoney } from '@/lib/domain/money'
 import { orderStatusLabel, orderTimeline } from '@/lib/domain/order'
+import { photoUrl } from '@/lib/domain/tone'
 import { browserClient } from '@/lib/api/shopnex'
 import { cartToken } from '@/lib/auth'
 
@@ -132,7 +133,7 @@ export function OrderPage({
               {order.lines.map((line) => (
                 <div className="ir" key={`${line.title}-${line.variantTitle ?? ''}-${line.quantity}`}>
                   <div className="ct mesh" style={{ '--c': '#a3203a' } as React.CSSProperties}>
-                    {line.image?.url ? <img src={line.image.url} alt="" /> : null}
+                    {line.image?.url ? <img src={photoUrl(line.image.url)} alt="" /> : null}
                   </div>
                   <div>
                     <b>

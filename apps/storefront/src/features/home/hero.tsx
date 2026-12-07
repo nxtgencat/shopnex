@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { gsap } from 'gsap'
 import { Icon } from '@/components/ui/icon'
 import { formatMoney } from '@/lib/domain/money'
-import { accentFor, usableImage } from '@/lib/domain/tone'
+import { accentFor, photoUrl, usableImage } from '@/lib/domain/tone'
 import { prefersReducedMotion } from '@/motion/smooth-scroll'
 
 const ROTATE_MS = 5600
@@ -33,6 +33,8 @@ export function Hero({ products }: { products: Product[]; language?: string }) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const heroRef = useRef<HTMLElement>(null)
+  const photoRef = useRef<HTMLDivElement>(null)
+  const captionRef = useRef<HTMLDivElement>(null)
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
   const current = products[index]
   const total = products.length
@@ -102,6 +104,32 @@ export function Hero({ products }: { products: Product[]; language?: string }) {
       { yPercent: 115 },
       { yPercent: 0, stagger: 0.025, duration: 1.1, ease: 'expo.out', overwrite: true },
     )
+
+    /*
+     * The photograph's own reveal, from the reference's `INIT.home()` (temp/index.html 803–807): the layer fades up while a
+     * circle wipe opens from 50% 58% to 150%, the frame pushes in from `scale 1.14` to 1.02 over 3.4s, and the caption rises
+     * 14 px. All of it is keyed on the product, so a rotation replays the reveal.
+     */
+    const photo = hero.querySelector<HTMLElement>('.photo')
+    if (photo) {
+      gsap.set(photo, { autoAlpha: 1 })
+      gsap.fromTo(
+        photo,
+        { clipPath: 'circle(0% at 50% 58%)' },
+        { clipPath: 'circle(150% at 50% 58%)', duration: 1.15, ease: 'expo.inOut', overwrite: true },
+      )
+      const frame = photo.querySelector<HTMLElement>('.par')
+      if (frame) {
+        gsap.fromTo(frame, { scale: 1.14 }, { scale: 1.02, duration: 3.4, ease: 'expo.out', overwrite: true })
+      }
+      if (captionRef.current) {
+        gsap.fromTo(
+          captionRef.current,
+          { opacity: 0, y: 14 },
+          { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', delay: 0.35, overwrite: true },
+        )
+      }
+    }
   }, [current])
 
   // The object's entrance: `scale .001 → 1` over 1.4s `elastic.out(1,.6)`, rotated from -26° over 1.8s `expo.out`.
@@ -140,6 +168,11 @@ export function Hero({ products }: { products: Product[]; language?: string }) {
       const layer = stage.querySelector<HTMLElement>('.fl')
       if (layer) {
         layer.style.transform = `translate(${(position.x * 16).toFixed(2)}px,${(float + position.y * 8).toFixed(2)}px) rotate(${(tilt + position.x * 3.5).toFixed(2)}deg)`
+      }
+      // The photograph drifts the other way, gently: `-Q.x*14 / -Q.y*9` at the scale the push-in settled on (line 812).
+      const photo = photoRef.current
+      if (photo) {
+        photo.style.transform = `translate3d(${(-position.x * 14).toFixed(1)}px,${(-position.y * 9).toFixed(1)}px,0) scale(1.02)`
       }
       frame = requestAnimationFrame(tick)
     }
@@ -188,30 +221,59 @@ export function Hero({ products }: { products: Product[]; language?: string }) {
 
   const image = usableImage(current.featuredImage?.url) ? current.featuredImage : null
   const colour = accentFor(current)
+  const photo = image ? photoUrl(image.url) : null
 
   return (
     <section
       ref={heroRef}
-      className="hero mesh"
+      className={`hero mesh${photo ? ' pm' : ''}`}
       id="hero"
       style={{ '--c': colour } as React.CSSProperties}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
     >
       <div className="reveal mesh" />
-      <div className="rings" />
-      <div className="stage" ref={stageRef}>
-        <div className="obj">
-          <div className="fl">
-            {image ? (
-              <img src={image.url} alt={image.altText ?? current.title} fetchPriority="high" />
-            ) : (
-              <div className="img-fallback" aria-hidden="true" />
-            )}
+      {/*
+       * The reference's photo layer (temp/index.html 610–614): a full-bleed dark photograph over the colour mesh, revealed by
+       * the same circle wipe as a cut-out object. `.pbox` keeps the photograph's own 2576×1448 frame at the viewport's width,
+       * `.par` drifts with the pointer, and `.halo` is the soft ring of light behind the subject.
+       */}
+      {photo ? (
+        <div className="photo" aria-hidden="true">
+          <div className="pbox">
+            <div className="par" ref={photoRef}>
+              <img src={photo} alt="" />
+              <i className="halo" />
+            </div>
           </div>
         </div>
+      ) : null}
+      <div className="rings" />
+      {/*
+       * The reference renders an *empty* stage on a photo product (`<div class="stage"></div>`, temp/index.html 772): the
+       * photograph replaces the floating object rather than sitting on top of it. Rendering both stacked a cut-out over the
+       * photo.
+       */}
+      <div className="stage" ref={stageRef}>
+        {photo ? null : (
+          <div className="obj">
+            <div className="fl">
+              {image ? (
+                <img src={image.url} alt={image.altText ?? current.title} fetchPriority="high" />
+              ) : (
+                <div className="img-fallback" aria-hidden="true" />
+              )}
+            </div>
+          </div>
+        )}
       </div>
       <div className="count disp out">{String(index + 1).padStart(2, '0')}</div>
+      {photo ? (
+        <div className="hcap" ref={captionRef}>
+          {current.productType || current.vendor ? <span className="mono">{current.productType || current.vendor}</span> : null}
+          {current.description ? <p>{current.description}</p> : null}
+        </div>
+      ) : null}
       <h1 className="title disp" ref={titleRef}>
         {current.title.split(' ').map((word, wordIndex) => (
           <span className="w" key={`${word}-${wordIndex}`}>

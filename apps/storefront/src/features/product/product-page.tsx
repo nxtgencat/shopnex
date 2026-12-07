@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { Product, ProductOption, ProductVariant } from '@shopnex/storefront-sdk'
+import { gsap } from 'gsap'
 import { Icon } from '@/components/ui/icon'
 import { entrance } from '@/components/ui/reveal'
 import { formatMoney } from '@/lib/domain/money'
-import { accentFor, usableImage } from '@/lib/domain/tone'
+import { accentFor, photoUrl, usableImage } from '@/lib/domain/tone'
+import { prefersReducedMotion } from '@/motion/smooth-scroll'
 import { SafeHtml } from '@/lib/safe-html'
 import { SplitHeading } from '@/motion/split-headings'
 
@@ -93,17 +95,7 @@ export function ProductPage({
         <div className="viewer mesh" style={{ '--c': colour } as React.CSSProperties}>
           <div className="reveal mesh" />
           <div className="rings" />
-          <div className="stage">
-            {image ? (
-              <div className="obj">
-                <div className="fl">
-                  <img src={image.url} alt={image.altText ?? product.title} />
-                </div>
-              </div>
-            ) : (
-              <div className="img-fallback" aria-hidden="true" />
-            )}
-          </div>
+          <Gallery product={product} image={image} />
         </div>
 
         <div className="info">
@@ -237,13 +229,133 @@ export function ProductPage({
   )
 }
 
+/**
+ * The product's photo stage, the reference's `pview()` (temp/index.html 769–770, styled by `.pv` / `.vimgs` / `.vpar` /
+ * `.vth` at v21 lines 34–44).
+ *
+ * The reference gives a photographed product three views — statue, close-up, on silk — each with its own `object-position`.
+ * The shop has one image per product, so the stage shows that one image; the thumbnail rail appears once there is more than
+ * one view, because a rail of a single button is furniture with nothing to do. The behaviours are the reference's:
+ *
+ * - a circle wipe opens the stage on arrival (1.3s `expo.inOut`) and the frame settles from `scale 1.14` to 1;
+ * - the frame drifts against the pointer by 10 / 7 px;
+ * - hovering the stage zooms the active image to 1.4, anchored at the pointer (`--zx`/`--zy`) and released on leave;
+ * - a horizontal swipe of 50 px steps to the next view on touch.
+ */
+function Gallery({ product, image }: { product: Product; image: { url: string; altText?: string | null } | null }) {
+  const frameRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const swipeStart = useRef<number | null>(null)
+  const [view, setView] = useState(0)
+
+  // One image means one view; the alt text still names the piece.
+  const views = image ? [{ src: photoUrl(image.url), alt: image.altText ?? product.title }] : []
+
+  useEffect(() => {
+    const stage = stageRef.current
+    const frame = frameRef.current
+    if (!stage || !frame || prefersReducedMotion()) return
+    gsap.fromTo(
+      stage.querySelector('.vimgs'),
+      { clipPath: 'circle(0% at 50% 55%)' },
+      { clipPath: 'circle(150% at 50% 55%)', duration: 1.3, ease: 'expo.inOut' },
+    )
+    gsap.fromTo(frame, { scale: 1.14 }, { scale: 1, duration: 2.4, ease: 'expo.out', delay: 0.3 })
+
+    if (!window.matchMedia('(hover: hover)').matches) return
+    const target = { x: 0, y: 0 }
+    const position = { x: 0, y: 0 }
+    let raf = 0
+    const onMove = (event: PointerEvent) => {
+      target.x = (event.clientX / window.innerWidth) * 2 - 1
+      target.y = (event.clientY / window.innerHeight) * 2 - 1
+    }
+    const tick = () => {
+      position.x += (target.x - position.x) * 0.06
+      position.y += (target.y - position.y) * 0.06
+      frame.style.transform = `translate3d(${(-position.x * 10).toFixed(1)}px,${(-position.y * 7).toFixed(1)}px,0) scale(1)`
+      raf = requestAnimationFrame(tick)
+    }
+    window.addEventListener('pointermove', onMove)
+    raf = requestAnimationFrame(tick)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      cancelAnimationFrame(raf)
+      gsap.killTweensOf([frame, stage.querySelector('.vimgs')])
+    }
+  }, [])
+
+  // Hover zoom, anchored on the pointer (reference lines 827–828).
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== 'mouse' || prefersReducedMotion()) return
+    const stage = stageRef.current
+    if (!stage) return
+    const rect = stage.getBoundingClientRect()
+    stage.style.setProperty('--zx', `${((event.clientX - rect.left) / rect.width) * 100}%`)
+    stage.style.setProperty('--zy', `${((event.clientY - rect.top) / rect.height) * 100}%`)
+    stage.classList.add('zm')
+  }
+
+  return (
+    <div
+      className="stage pv"
+      ref={stageRef}
+      role="group"
+      aria-label={`${product.title} photos`}
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => stageRef.current?.classList.remove('zm')}
+      onPointerDown={(event) => {
+        swipeStart.current = event.clientX
+      }}
+      onPointerUp={(event) => {
+        if (swipeStart.current === null || views.length < 2) return
+        const delta = event.clientX - swipeStart.current
+        swipeStart.current = null
+        if (event.pointerType !== 'mouse' && Math.abs(delta) > 50) {
+          setView((current) => (current + (delta < 0 ? 1 : views.length - 1)) % views.length)
+        }
+      }}
+    >
+      {views.length > 0 ? (
+        <>
+          <div className="vimgs">
+            <div className="vpar" ref={frameRef}>
+              {views.map((entry, index) => (
+                <img key={entry.src} className={index === view ? 'on' : undefined} src={entry.src} alt={entry.alt} />
+              ))}
+            </div>
+          </div>
+          {views.length > 1 ? (
+            <div className="vth">
+              {views.map((entry, index) => (
+                <button
+                  key={entry.src}
+                  type="button"
+                  className={index === view ? 'on' : undefined}
+                  aria-label={`View ${index + 1}`}
+                  aria-pressed={index === view}
+                  onClick={() => setView(index)}
+                >
+                  <img src={entry.src} alt="" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <div className="img-fallback" aria-hidden="true" />
+      )}
+    </div>
+  )
+}
+
 function RelatedTile({ product, language }: { product: Product; language?: string }) {
   const image = usableImage(product.featuredImage?.url) ? product.featuredImage : null
   return (
     <article className="tile" {...entrance} style={{ '--c': accentFor(product) } as React.CSSProperties}>
       <Link to="/products/$handle" params={{ handle: product.handle }} className="tl">
         <div className="tm mesh">
-          {image ? <img src={image.url} alt={image.altText ?? product.title} loading="lazy" /> : null}
+          {image ? <img src={photoUrl(image.url)} alt={image.altText ?? product.title} loading="lazy" /> : null}
           <i className="glr" />
         </div>
         <div className="tb">

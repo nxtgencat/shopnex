@@ -30,3 +30,19 @@ export function stableIndex(value: string, length: number): number {
 export function usableImage(url: string | null | undefined): url is string {
   return typeof url === 'string' && url.trim().length > 0
 }
+
+/**
+ * A product image's URL, marked for the reference's *photo* treatment.
+ *
+ * The reference (temp/index.html 605–607) tells its two kinds of product image apart by a `#ph` fragment on the URL: a photo
+ * fills its container with `object-fit: cover`, while a cut-out floats at its natural shape on the colour mesh. The shop's
+ * images are all real product photographs, so every one of them takes the photo treatment — the marker is added here, in one
+ * place, rather than in each of the eight components that shows an image.
+ *
+ * The fragment is inert: browsers never send it to the server and the file API ignores it, so the URL still resolves to the
+ * same bytes. It is also stable across renders, which matters because the server and the browser must produce identical markup.
+ */
+export function photoUrl(url: string): string {
+  return url.includes('#') ? url : `${url}#ph`
+}
+

@@ -4,7 +4,7 @@ import type { Product } from '@shopnex/storefront-sdk'
 import { gsap } from 'gsap'
 import { Icon } from '@/components/ui/icon'
 import { formatMoney } from '@/lib/domain/money'
-import { accentFor, usableImage } from '@/lib/domain/tone'
+import { accentFor, photoUrl, usableImage } from '@/lib/domain/tone'
 import { prefersReducedMotion } from '@/motion/smooth-scroll'
 import { useAddToCart } from '@/features/cart/use-add-to-cart'
 
@@ -115,7 +115,7 @@ export function QuickView({
         {product ? (
           <>
             <div className="tm mesh" style={{ '--c': accentFor(product) } as React.CSSProperties}>
-              {image ? <img src={image.url} alt={image.altText ?? product.title} style={{ width: '70%' }} /> : null}
+              {image ? <img src={photoUrl(image.url)} alt={image.altText ?? product.title} /> : null}
             </div>
             <div className="qi">
               <p className="mono">{product.productType || product.vendor || ''}</p>

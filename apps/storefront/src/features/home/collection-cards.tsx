@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { Collection, Product } from '@shopnex/storefront-sdk'
-import { accentFor, usableImage } from '@/lib/domain/tone'
+import { accentFor, photoUrl, usableImage } from '@/lib/domain/tone'
 import { entrance } from '@/components/ui/reveal'
 import { useCategoryParallax } from '@/motion/tile-hover'
 import { SplitHeading } from '@/motion/split-headings'
@@ -54,7 +54,7 @@ export function CollectionCards({ cards }: { cards: CollectionCardData[] }) {
             >
               <h3 className="disp">{collection.title}</h3>
               <span className="n disp out">{String(index + 1).padStart(2, '0')}</span>
-              {image ? <img src={image.url} alt={image.altText ?? lead?.title ?? collection.title} loading="lazy" /> : null}
+              {image ? <img src={photoUrl(image.url)} alt={image.altText ?? lead?.title ?? collection.title} loading="lazy" /> : null}
               <span className="mono">{count > 0 ? `${count} ${count === 1 ? 'piece' : 'pieces'}` : 'View collection'}</span>
             </Link>
           )

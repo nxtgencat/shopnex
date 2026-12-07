@@ -1,7 +1,7 @@
 import type { Product } from '@shopnex/storefront-sdk'
 import { Link } from '@tanstack/react-router'
 import { formatMoney } from '@/lib/domain/money'
-import { accentFor, usableImage } from '@/lib/domain/tone'
+import { accentFor, photoUrl, usableImage } from '@/lib/domain/tone'
 import { Icon } from '@/components/ui/icon'
 import { entrance } from '@/components/ui/reveal'
 
@@ -41,7 +41,7 @@ export function ProductTile({
       <Link to="/products/$handle" params={{ handle: product.handle }} className="tl">
         <div className="tm mesh">
           {image ? (
-            <img src={image.url} alt={image.altText ?? product.title} loading="lazy" width={640} height={800} />
+            <img src={photoUrl(image.url)} alt={image.altText ?? product.title} loading="lazy" width={640} height={800} />
           ) : null}
           <i className="glr" />
         </div>

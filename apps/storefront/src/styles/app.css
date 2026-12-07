@@ -257,6 +257,144 @@
 }
 
 /*
+ * The collection card in its photo state (`.cat` with a `#ph` image).
+ *
+ * `.cat` was drawn for a *cut-out* floating on the colour mesh, and two of its rules misfire once a photograph fills the card:
+ *
+ * 1. `.cat img{left:50%;margin-left:-31%}` centres a 62%-wide cut-out. The reference's v21 overrides the image's `inset` and
+ *    `width` but not `margin-left`, so the photograph kept a −31% margin and was drawn 120 px to the left of a 386 px card,
+ *    leaving a band of bare mesh down the right side. The margin is reset here.
+ * 2. `.cat[style*="d1a45f"]{color:var(--ink)}` (and its sisters) turns the label dark so it reads on a *light mesh*. Behind a
+ *    dark photograph the same rule puts dark ink on dark pixels. With a photo the card is dark by definition, so the label
+ *    returns to the cream it starts with, and the ordinal's outline stroke follows it.
+ *
+ * The card's own overlay is what keeps the label legible: a gradient from the bottom-left, where the title and count sit.
+ */
+.cat:has(img[src$='#ph']) {
+  color: #fdf6f1;
+  --sk: #fdf6f1;
+}
+
+.cat:has(img[src$='#ph']) img {
+  margin-left: 0;
+  left: 0;
+  /*
+   * The card's photograph is oversized so the parallax cannot expose an edge.
+   *
+   * `useCategoryParallax` scrubs the image from `yPercent 6` to `-8` as the card crosses the viewport — up to 14% of the
+   * image's own height, measured at 11–17 px on a 333 px card. The v21 rule makes the image exactly the card's size, so any
+   * upward step bared the card's mesh colour along the bottom edge: a brown band under the photo while scrolling.
+   *
+   * `inset:-6%` gives 6% of overscan on every side, which covers the whole 14% sweep (7% of travel each way from centre) with
+   * room to spare, and is the same overscan the reference uses for its own tiles (`.tm img[src$="#ph"]{inset:-6%}`). The card
+   * still clips it, so nothing spills.
+   */
+  inset: -6%;
+  /* The v21 rule sets `width:100%!important` (tokens.css 638), so an override has to carry the flag as well — exactly as the
+     reference's own tile rule does (`.tm img[src$="#ph"]{width:112%!important}`).
+     Height overscan is 16% against a measured 34 px maximum travel, which leaves ≥10 px of photograph beyond the card edge at
+     both extremes of the scroll. */
+  width: 112% !important;
+  height: 132%;
+  max-width: none;
+}
+
+.cat:has(img[src$='#ph'])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  /*
+   * Two scrims, one per corner that carries text: the title sits top-left and the count bottom-left. The reference's own
+   * overlay for a photo tile is a radial from the lower-left, which leaves the title on bare pixels — legible over a dark
+   * photograph, weak over a light one (the mesh still shows through a cut-out painted with `cover`). The top scrim is what
+   * makes the label readable either way, without dimming the subject in the middle of the card.
+   */
+  background:
+    linear-gradient(180deg, rgba(18, 5, 7, 0.55) 0, rgba(18, 5, 7, 0.18) 26%, transparent 46%),
+    radial-gradient(120% 90% at 0% 100%, rgba(18, 5, 7, 0.78), transparent 58%),
+    linear-gradient(0deg, rgba(18, 5, 7, 0.5), transparent 42%);
+}
+
+/* The title, ordinal and count sit above the overlay. */
+.cat h3,
+.cat .n,
+.cat .mono {
+  z-index: 2;
+}
+
+/*
+ * The design's `.brand` at the tablet width, and the "Shop all" button below it.
+ *
+ * Two reference rules were written against the reference's own markup and misfire on this one:
+ *
+ * 1. `@media(min-width:820px) and (max-width:960px){.brand span{display:none}}` (tokens.css 202) hides the wordmark, because the
+ *    reference's `.brand` contains *one* span. Here `.brand` wraps `.brand-mark` (the icon) and `.bn` (the name), so the rule
+ *    matched both and the nav lost its logo *and* its name across 820–960 px. Both are restored: the pill is centred and does not
+ *    depend on the brand's width, and the measured clearance between the brand and the pill is 151 px at 820 and 218 px at 960,
+ *    so neither collides.
+ * 2. `@media(max-width:1100px){.cta{display:none}}` (tokens.css 201) hides "Shop all" below 1100 px, so sm and md had no way to
+ *    reach the catalogue from the nav. The button is 88 px wide; measured spare space is 4 px at 414, 68 px at 480 and 228 px at
+ *    640 (the nav's inner width minus the brand, the action group and its gaps). It therefore shows from 480 px up, and only the
+ *    genuinely tight phones drop it. Below 1100 the pill's links also relax to 13 px side padding (the same reference rule), which
+ *    is what leaves the gap.
+ */
+@media (min-width: 820px) and (max-width: 960px) {
+  .brand .bn {
+    display: block;
+  }
+
+  .brand .brand-mark {
+    display: grid;
+  }
+}
+
+@media (min-width: 360px) {
+  .cta {
+    display: grid;
+  }
+}
+
+/*
+ * The account link's two homes.
+ *
+ * The bar has one row and three things that want it: the brand, the actions, and "Shop all". The account link cannot sit in that
+ * row beside a 113 px brand, a cart chip, a menu button and the catalogue button on a phone, so it follows the medium it is
+ * presented in: wherever the menu button exists (below 820 px) the account is a row *inside* the menu panel; at 820 px and up,
+ * where the panel does not exist, it is a chip in the bar.
+ *
+ * That is one home at every width and never both, so the link is never duplicated and never unreachable. Both are text — "Account"
+ * — because the account is a word here, not a symbol, so the chip is a normal `.chip` (not `.ic`) and has no icon and no
+ * `aria-label`: its own text is its label.
+ *
+ * `site-header.tsx` renders both; these rules decide which one is on screen.
+ */
+.m-account {
+  /* Outranks the reference's `.pill a { display: grid }` (0,1,1), which would otherwise show the row at every width. */
+  display: none;
+}
+
+.nav .pill .m-account {
+  display: none;
+}
+
+@media (max-width: 819px) {
+  /*
+   * The panel's account row is one of the section links, so it carries no styling of its own: it inherits the panel's height,
+   * radius, padding and font from `.nav .pill a` (tokens.css 223), exactly like Home, Shop and Contact. All this rule states is
+   * that the row exists here.
+   */
+  .nav .pill .m-account {
+    display: grid;
+  }
+
+  .acct {
+    display: none;
+  }
+}
+
+/*
  * The back control's arrow.
  *
  * The reference draws a *right*-pointing arrow and mirrors it with `scaleX(-1)` on `.back svg`, so its back button points left.

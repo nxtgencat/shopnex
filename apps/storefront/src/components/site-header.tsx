@@ -229,13 +229,23 @@ export function SiteHeader({
               </Link>
             ),
           )}
+          {/*
+           * The account link's second home. On a phone narrow enough that the bar cannot hold the account chip, the chip is
+           * hidden and this row takes its place inside the menu panel, so the visitor never loses the way to their account —
+           * only where it is reached from changes. Hidden on every width where the chip is in the bar.
+           */}
+          {customerAccounts ? (
+            <Link className="m-account" to="/account" onClick={() => setMenuOpen(false)}>
+              Account
+            </Link>
+          ) : null}
         </nav>
       ) : null}
 
       <div className="acts">
         {customerAccounts ? (
-          <Link className="chip ic" to="/account" aria-label="Account">
-            <Icon name="account" />
+          <Link className="chip acct" to="/account">
+            Account
           </Link>
         ) : null}
         <button ref={cartRef} type="button" className="chip ic mag" onClick={onCartClick} aria-label={cartLabel(cartCount)}>

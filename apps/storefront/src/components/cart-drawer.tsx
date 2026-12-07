@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icon'
 import { formatMoney } from '@/lib/domain/money'
 import { discountState, freeShippingSignal, lineStatus } from '@/lib/domain/cart'
 import { messageForError } from '@/lib/api/errors'
-import { accentFor, usableImage } from '@/lib/domain/tone'
+import { accentFor, photoUrl, usableImage } from '@/lib/domain/tone'
 import { prefersReducedMotion } from '@/motion/smooth-scroll'
 import { useSmoothScroll } from '@/motion/smooth-scroll'
 
@@ -248,7 +248,7 @@ function CartLineRow({
   return (
     <div className="ci" style={status.problem ? { opacity: 0.7 } : undefined}>
       <div className="ct mesh" style={{ '--c': accentFor({ handle: line.merchandise.product.handle }) } as React.CSSProperties}>
-        {image ? <img src={image.url} alt="" /> : null}
+        {image ? <img src={photoUrl(image.url)} alt="" /> : null}
       </div>
       <div className="cb">
         <div className="ch2">

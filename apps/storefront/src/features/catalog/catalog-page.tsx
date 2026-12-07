@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/icon'
 import { useDropdown } from '@/components/ui/dropdown'
 import { QuickView } from '@/components/quick-view'
 import { useTileHover } from '@/motion/tile-hover'
+import { usableImage } from '@/lib/domain/tone'
 import { PRICE_BANDS, SORTS, type CatalogSearch } from '@/features/catalog/search-params'
 import { SplitHeading } from '@/motion/split-headings'
 
@@ -162,12 +163,25 @@ export function CatalogPage({
   const count = products.length
   const total = totalCount ?? count
   const resultLabel = useMemo(() => `${count} of ${total} pieces`, [count, total])
+  // The reference's shop header shows a photograph only when the grid has one (temp/index.html 779). The lead product's
+  // image is that photograph, so the band is never empty and never invents an image the shop does not have.
+  const headerPhoto = products.find((product) => usableImage(product.featuredImage?.url))?.featuredImage?.url
 
   return (
     <>
-      <section className="ph mesh" style={{ '--c': accent } as React.CSSProperties}>
+      <section className={`ph mesh${headerPhoto ? ' pf dk' : ''}`} style={{ '--c': accent } as React.CSSProperties}>
         <div className="reveal mesh" />
         <div className="rings" />
+        {/*
+         * The reference's dark photo band behind the shop heading (temp/index.html 629–634): `.pbg` is a photograph at
+         * `--k` oversize, offset by `--cx`, with a left-to-right black gradient over it so the breadcrumb and title stay
+         * readable. It cross-fades in on `.pf`, which is the reference's own state class.
+         */}
+        {headerPhoto ? (
+          <div className="pbg" aria-hidden="true">
+            <img src={headerPhoto} alt="" />
+          </div>
+        ) : null}
         <div className="crm">
           <Link className="back" to="/" aria-label="Go back">
             <Icon name="arrowLeft" />

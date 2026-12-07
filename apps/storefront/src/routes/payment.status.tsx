@@ -4,6 +4,7 @@ import { cartToken } from '@/lib/auth'
 import { browserClient } from '@/lib/api/shopnex'
 import { useCheckoutStatus } from '@/features/checkout/use-checkout-status'
 import { formatMoney } from '@/lib/domain/money'
+import { photoUrl } from '@/lib/domain/tone'
 import { orderStatusLabel } from '@/lib/domain/order'
 
 /**
@@ -165,7 +166,7 @@ function OrderReturn() {
             {order.lines.map((line) => (
               <div className="ir" key={`${line.title}-${line.variantTitle ?? ''}-${line.quantity}`}>
                 <div className="ct mesh" style={{ '--c': '#a3203a' } as React.CSSProperties}>
-                  {line.image?.url ? <img src={line.image.url} alt="" /> : null}
+                  {line.image?.url ? <img src={photoUrl(line.image.url)} alt="" /> : null}
                 </div>
                 <div>
                   <b>
