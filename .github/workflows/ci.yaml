@@ -66,6 +66,10 @@ jobs:
       # The admin UI's client code takes no server code from the packages it imports (the browser fails at runtime otherwise)
       - run: pnpm bundle:check
 
+      # Every folder in apps/ built on @shopnex/app has its image built, smoke-tested and released (a new app added to
+      # apps/ alone leaves the demo without an image, which is how cashfree and kitna shipped)
+      - run: pnpm apps:check
+
       # Only the files this PR changes: the codebase isn't fully formatted yet, so a repo-wide check would fail
       - name: Format (changed files)
         if: github.event_name == 'pull_request'
@@ -139,7 +143,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        app: [stripe, paypal, cj-dropshipping]
+        app: [stripe, cashfree, cj-dropshipping, kitna, shippo, reviews, paypal]
     steps:
       - uses: actions/checkout@v7
 

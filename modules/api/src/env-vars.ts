@@ -144,6 +144,12 @@ export const ENV_VARS: EnvVar[] = [
       'Public URL of the bundled Stripe app, e.g. `https://stripe.example.com`. Under Docker set it on the `stripe` service (the app announces it to ShopNex); defaults to `https://stripe.<DOMAIN>` when `DOMAIN` is set in the deploy compose file, else `http://localhost:4600`. Without Docker, set it on ShopNex too.',
   },
   {
+    name: 'CASHFREE_APP_URL',
+    required: false,
+    description:
+      'Public URL of the bundled Cashfree app, e.g. `https://cashfree.example.com`. Under Docker set it on the `cashfree` service (the app announces it to ShopNex); defaults to `https://cashfree.<DOMAIN>` when `DOMAIN` is set in the deploy compose file, else `http://localhost:5200`. Cashfree calls this app for every payment and refund event, so it must be reachable from the internet over https. The Cashfree keys themselves are entered in the admin, not here.',
+  },
+  {
     name: 'CJ_DROPSHIPPING_APP_URL',
     required: false,
     description:
@@ -159,6 +165,12 @@ export const ENV_VARS: EnvVar[] = [
     name: 'SHIPPO_APP_URL',
     required: false,
     description: 'Public URL of the optional Shippo app. Set it on ShopNex to make the app installable.',
+  },
+  {
+    name: 'KITNA_APP_URL',
+    required: false,
+    description:
+      'Public URL of the optional Kitna app (`apps/kitna`, port 4800), which prices India domestic delivery from a rate card the merchant confirms. Set it on ShopNex to make the app installable; under Docker, `--profile kitna` starts it (defaults to `https://kitna.<DOMAIN>` when `DOMAIN` is set). It needs no credentials of its own, only `KITNA_APP_KEY`, the private key that identifies the app.',
   },
   {
     name: 'REVIEWS_APP_URL',
