@@ -27,3 +27,7 @@ temp
 .playwright-cli/
 dev.err
 dev.log
+
+# The port's evidence screenshots (docs/port/evidence, ~835 MB of reference/port captures).
+# The written record in docs/port/*.md and the generated reference extracts are committed; the images are not.
+docs/port/evidence

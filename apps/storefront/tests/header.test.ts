@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Menu } from '@shopnex/storefront-sdk'
-import { cartLabel, isActiveRoute, navItemsFromMenu } from '../src/components/site-header'
+import { cartLabel, isActiveSection, navItemsFromMenu } from '../src/components/site-header'
 import { footerColumns } from '../src/components/site-footer'
 
 const menu = Menu.parse({
@@ -34,12 +34,15 @@ test('an empty menu invents nothing', () => {
 })
 
 test('the current route is the one highlighted', () => {
-  assert.equal(isActiveRoute('/', '/'), true)
-  assert.equal(isActiveRoute('/shop', '/'), false)
-  assert.equal(isActiveRoute('/shop', '/shop'), true)
-  assert.equal(isActiveRoute('/products/vase', '/products'), true)
-  assert.equal(isActiveRoute('/collections/decor', '/shop'), false)
-  assert.equal(isActiveRoute('/shop', 'https://example.com'), false)
+  // The reference's NAVK map: the home and shop links own whole sections, a page owns its own handle.
+  assert.equal(isActiveSection('/', '/'), true)
+  assert.equal(isActiveSection('/shop', '/'), false)
+  assert.equal(isActiveSection('/shop', '/shop'), true)
+  assert.equal(isActiveSection('/products/vase', '/shop'), true)
+  assert.equal(isActiveSection('/collections/decor', '/shop'), true)
+  assert.equal(isActiveSection('/pages/about', '/pages/about'), true)
+  assert.equal(isActiveSection('/pages/about', '/'), false)
+  assert.equal(isActiveSection('/shop', 'https://example.com'), false)
 })
 
 test('the cart button names its count', () => {

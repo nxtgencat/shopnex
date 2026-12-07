@@ -1,68 +1,61 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { Link } from '@tanstack/react-router'
-import type { Collection } from '@shopnex/storefront-sdk'
-import { gsap } from 'gsap'
+import type { Collection, Product } from '@shopnex/storefront-sdk'
 import { accentFor, usableImage } from '@/lib/domain/tone'
-import { prefersReducedMotion } from '@/motion/smooth-scroll'
+import { entrance } from '@/components/ui/reveal'
+import { useCategoryParallax } from '@/motion/tile-hover'
+import { SplitHeading } from '@/motion/split-headings'
+
+/** One collection card's facts: the collection itself, its lead product, and how many pieces it holds. */
+export interface CollectionCardData {
+  collection: Collection
+  lead: Product | null
+  count: number
+}
 
 /**
- * The design's three collection cards: the collection's own image, its title, its ordinal and its product count, each on a
- * mesh in its own accent. A collection without an image keeps the mesh; the card never grows a hole.
+ * The collection cards, the reference's home section 3 (temp/index.html 724, styled by `.cats` / `.cat` at 48-51 and v12's
+ * 386):
  *
- * The images drift with a small vertical parallax, the reference's `yPercent 6 → -8, sine.inOut, scrub`, so the section
- * has depth without motion sickness. Under reduced motion they sit still.
+ *   section.sec > p.mono > h2.disp.big2 > div.cats > a.cat.mesh[--c] — 3
+ *                                                     h3.disp + span.n.disp.out + img + span.mono
+ *
+ * The heading, the ordinals and the layout are the reference's. The three facts on a card are the shop's:
+ *
+ * - **Image** is the collection's lead product — the object its own grid would open with. `Collection.image` is null in this
+ *   contract, and the reference's card is a product floating on the mesh, so the product *is* the design's visual.
+ * - **Count** is the number of products the API returned for that collection (`first: 1` gives the lead; the count comes
+ *   from a dedicated read), never a guess from a title.
+ * - **Colour** is the collection's accent from server data.
+ *
+ * A collection with no products keeps the mesh and says "View collection" rather than printing "0 pieces".
  */
-export function CollectionCards({
-  collections,
-  counts,
-}: {
-  collections: Collection[]
-  /** Product count per collection handle, from `collection.productsCount` when the API sends it. */
-  counts?: Record<string, number>
-}) {
+export function CollectionCards({ cards }: { cards: CollectionCardData[] }) {
   const sectionRef = useRef<HTMLDivElement>(null)
+  useCategoryParallax(sectionRef)
 
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section || prefersReducedMotion()) return
-    const images = section.querySelectorAll<HTMLElement>('.cat img')
-    if (images.length === 0) return
-    const tweens = [...images].map((image) =>
-      gsap.fromTo(
-        image,
-        { yPercent: 6 },
-        {
-          yPercent: -8,
-          ease: 'sine.inOut',
-          scrollTrigger: { trigger: image.closest('.cat'), start: 'top bottom', end: 'bottom top', scrub: true },
-        },
-      ),
-    )
-    return () => tweens.forEach((tween) => tween.kill())
-  }, [collections.length])
-
-  if (collections.length === 0) return null
+  if (cards.length === 0) return null
 
   return (
     <section className="sec">
       <p className="mono">Collections</p>
-      <h2 className="disp big2">Browse by collection</h2>
+      <SplitHeading className="disp big2" text="Three ways to live in layers" />
       <div className="cats" ref={sectionRef}>
-        {collections.slice(0, 3).map((collection, index) => {
-          const image = usableImage(collection.image?.url) ? collection.image : null
-          const count = counts?.[collection.handle]
+        {cards.slice(0, 3).map(({ collection, lead, count }, index) => {
+          const image = lead && usableImage(lead.featuredImage?.url) ? lead.featuredImage : null
           return (
             <Link
               key={collection.id}
               className="cat mesh"
+              {...entrance}
               style={{ '--c': accentFor(collection) } as React.CSSProperties}
               to="/collections/$handle"
               params={{ handle: collection.handle }}
             >
               <h3 className="disp">{collection.title}</h3>
               <span className="n disp out">{String(index + 1).padStart(2, '0')}</span>
-              {image ? <img src={image.url} alt={image.altText ?? collection.title} loading="lazy" /> : null}
-              <span className="mono">{typeof count === 'number' ? `${count} pieces` : 'View collection'}</span>
+              {image ? <img src={image.url} alt={image.altText ?? lead?.title ?? collection.title} loading="lazy" /> : null}
+              <span className="mono">{count > 0 ? `${count} ${count === 1 ? 'piece' : 'pieces'}` : 'View collection'}</span>
             </Link>
           )
         })}

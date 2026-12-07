@@ -3,39 +3,69 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  Menu,
+  Layers,
+  Minus,
+  Plus,
   ShoppingBag,
   User,
   X,
 } from 'lucide-react'
-import type { ComponentType } from 'react'
+import type { CSSProperties } from 'react'
 
-// Every icon in the app comes from this registry, so stroke weight and shape stay consistent and lucide-react is the
-// single icon dependency. Add names here rather than importing icons in feature files.
-const icons = {
+/**
+ * The app's icons, all from `lucide-react`.
+ *
+ * One dependency, one stroke grammar: every icon is a 24-unit `viewBox` stroked at 1.75 with round caps, which is the weight the
+ * design's own marks were drawn at. A name here is a *role* (`bag`, `account`, `less`), not a shape, so the drawing can be
+ * replaced in one place and every control follows.
+ *
+ * Sizes come from the design's CSS where it sets one (`.chip svg`, `.heart svg`, `.fq svg`, `.cx svg`, `.back svg`); a caller
+ * passes an explicit `size` only where the reference did so inline.
+ */
+export type IconName =
+  | 'arrowLeft'
+  | 'arrowRight'
+  | 'check'
+  | 'chevronDown'
+  | 'close'
+  | 'account'
+  | 'bag'
+  | 'less'
+  | 'more'
+  | 'mark'
+
+const ICONS = {
   arrowLeft: ArrowLeft,
   arrowRight: ArrowRight,
   check: Check,
   chevronDown: ChevronDown,
   close: X,
-  menu: Menu,
-  cart: ShoppingBag,
   account: User,
-} satisfies Record<string, ComponentType<{ size?: number | string; strokeWidth?: number; className?: string }>>
+  bag: ShoppingBag,
+  less: Minus,
+  more: Plus,
+  mark: Layers,
+} as const
 
-export type IconName = keyof typeof icons
-
-export function Icon({
-  name,
-  size = 20,
-  strokeWidth = 1.8,
-  className,
-}: {
+export interface IconProps {
   name: IconName
-  size?: number | string
+  size?: number
   strokeWidth?: number
   className?: string
-}) {
-  const Component = icons[name]
-  return <Component size={size} strokeWidth={strokeWidth} className={className} aria-hidden="true" />
+  style?: CSSProperties
+}
+
+export function Icon({ name, size, strokeWidth = 1.75, className, style }: IconProps) {
+  const Drawing = ICONS[name]
+  return (
+    <Drawing
+      size={size}
+      strokeWidth={strokeWidth}
+      absoluteStrokeWidth={false}
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+      style={style}
+    />
+  )
 }

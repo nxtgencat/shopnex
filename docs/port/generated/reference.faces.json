@@ -1,0 +1,33 @@
+{
+  "source": "temp\\index.html",
+  "faces": [
+    {
+      "family": "Archivo Black",
+      "weight": "400",
+      "bytes": 18604,
+      "sha256": "25f33e61cf995abd6be62931cf03bf427286259177b43618cc410ee0157cfd30",
+      "file": "archivo-black-400.woff2"
+    },
+    {
+      "family": "Inter",
+      "weight": "100 900",
+      "bytes": 48256,
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "file": "inter-variable.woff2"
+    },
+    {
+      "family": "DM Mono",
+      "weight": "400",
+      "bytes": 14820,
+      "sha256": "e1896b13b2b1bb112fac2f9571bd6c40e118746e77a4511edbf43fbb41bf3e1e",
+      "file": "dm-mono-400.woff2"
+    },
+    {
+      "family": "DM Mono",
+      "weight": "500",
+      "bytes": 14988,
+      "sha256": "9964608a849396bd00c4bfd7034afe03486469dcf20b4f6b8cbdfdd310369951",
+      "file": "dm-mono-500.woff2"
+    }
+  ]
+}

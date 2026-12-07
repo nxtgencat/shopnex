@@ -2,29 +2,28 @@ import { useEffect, useRef } from 'react'
 import { prefersReducedMotion } from '@/motion/smooth-scroll'
 
 /**
- * The design's marquee: a strip of outlined and solid words separated by hollow dots, drifting left forever, and skewed
- * by the page's scroll velocity — fast scroll leans the text, a still page stands it upright.
+ * The home marquee (temp/index.html 723 + 759, styled by `.mq` 38-39 and v12's `.mqt` 60px).
  *
- * The strip is duplicated once and the loop wraps at half its own width, which is what makes it seamless. Words are the
- * real collection titles (or, with no collections, the product types), never invented copy.
+ * The reference's three beats are the shop's three collections — "Home décor", "Devotional", "Anime" — with the middle one
+ * solid and the others outlined. Here the words are the shop's own collection titles, so a shop with different collections
+ * gets its own band; the alternation of `.out` / solid is the design's, applied by index.
+ *
+ * Motion is the reference's exactly:
+ * - `x -= (reduced ? 0 : 1.1) + |velocity| * 0.5` per frame, where `velocity` is the page's Lenis velocity smoothed at .08 —
+ *   so a fast scroll leans the band and flings it, and a still page drifts at 1.1 px/frame.
+ * - `skewX(clamp(-8, 8, velocity * -0.4))`.
+ * - The track is duplicated and wraps at half its own width: the seam is never visible.
+ *
+ * Under reduced motion the words are static (the reference's own fallback), and the animation does not run at all.
  */
-export function Marquee({
-  words,
-  variant = 'default',
-  speed = 1.1,
-}: {
-  words: string[]
-  variant?: 'default' | 'alt'
-  speed?: number
-}) {
+export function Marquee({ words, variant = 'default' }: { words: string[]; variant?: 'default' | 'alt' }) {
   const trackRef = useRef<HTMLDivElement>(null)
-  const items = words.length > 0 ? words : []
+  const items = words.filter((word) => word.trim().length > 0)
 
   useEffect(() => {
     const track = trackRef.current
-    if (!track || items.length === 0) return
-    if (prefersReducedMotion()) return
-
+    if (!track || items.length === 0 || prefersReducedMotion()) return
+    const speed = variant === 'alt' ? 0.9 : 1.1
     let x = 0
     let velocity = 0
     let frame = 0
@@ -35,16 +34,18 @@ export function Marquee({
       x -= speed + Math.abs(velocity) * 0.5
       const half = track.scrollWidth / 2
       if (half > 0 && x <= -half) x += half
-      track.style.transform = `translate(${x}px,0) skewX(${Math.max(-8, Math.min(8, velocity * -0.4))}deg)`
+      const skew = Math.max(-8, Math.min(8, velocity * -0.4))
+      track.style.transform = `translate(${x}px,0)${variant === 'alt' ? '' : ` skewX(${skew}deg)`}`
       frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [items.length, speed])
+  }, [items.length, variant])
 
   if (items.length === 0) return null
 
-  // Two identical copies: the loop wraps at half the track, so the seam is never visible.
+  // The reference repeats its phrase eight times; two copies of a real collection list reach the same track width, and the
+  // wrap at half the track is what keeps it seamless.
   const copies = [0, 1]
   return (
     <div className={variant === 'alt' ? 'mq alt' : 'mq'} aria-hidden="true">

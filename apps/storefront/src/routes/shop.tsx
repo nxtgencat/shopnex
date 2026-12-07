@@ -33,11 +33,25 @@ export const Route = createFileRoute('/shop')({
       quietly(context.queryClient.ensureQueryData(collectionsQuery(client, 12)) as Promise<Connection<Collection>>, 'collections'),
     ])
 
+    // Each rail chip needs the category's own count, which the collection record does not carry. One read per collection,
+    // cached with the rest of the catalogue, is the only honest source (an invented "0 pieces" would mislead a filter).
+    const categories = await Promise.all(
+      (collections?.nodes ?? []).map(async (collection) => {
+        const members = await quietly(
+          context.queryClient.ensureQueryData(productsQuery(client, { collection: collection.handle })) as Promise<
+            Connection<Product>
+          >,
+          `collection ${collection.handle}`,
+        )
+        return { collection, count: members?.nodes.length ?? 0 }
+      }),
+    )
+
     return {
       shop,
       products: products?.nodes ?? [],
       nextCursor: products?.pageInfo.hasNextPage ? (products.pageInfo.endCursor ?? null) : null,
-      collections: collections?.nodes ?? [],
+      categories,
     }
   },
   head: ({ loaderData }) => {
@@ -58,7 +72,7 @@ export const Route = createFileRoute('/shop')({
 })
 
 function ShopRoute() {
-  const { shop, products, nextCursor, collections } = Route.useLoaderData()
+  const { shop, products, nextCursor, categories } = Route.useLoaderData()
   const search = Route.useSearch()
   return (
     <CatalogPage
@@ -68,7 +82,8 @@ function ShopRoute() {
       nextCursor={nextCursor}
       search={search}
       basePath="/shop"
-      collections={collections}
+      categories={categories}
+      totalCount={products.length}
     />
   )
 }

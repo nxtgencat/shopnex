@@ -2,14 +2,35 @@
 @import './tokens.css';
 
 /*
- * The four faces the design uses, served from this origin. The reference embeds them as base64 in its <style>; these are
- * the same bytes extracted to files, so the type is identical while HTML stays small and fonts are cached and preloaded.
- * Inter is the variable file (weight 100-900), which is why one declaration covers every body weight.
+ * `tokens.css` is the design's own stylesheet, carried verbatim: the four faces, the reset, every component rule and every
+ * responsive override, in the reference's revision order (base, then v3 … v20). Read it as the design; do not add a
+ * component's styles to it.
+ *
+ * This file holds only what the reference does not draw, each built from the reference's own vocabulary, plus the two
+ * things a React app needs that a single static page does not: a font-face list the SSR `<head>` can preload, and the
+ * states a data-driven shop reaches that a demo never does (loading, empty-but-real, a missing image, an unapplied code).
+ */
+
+/*
+ * The design's four faces, served from this origin. The reference embeds them as base64 inside its `<style>`; these are
+ * byte-identical files (SHA-256 checked in tests/port-reference.test.ts), which keeps the HTML small and lets the browser
+ * cache and preload them.
+ *
+ * Bricolage Grotesque is the display face from v12 onward. The reference loads two weights from Google Fonts; Google serves
+ * the same Latin variable file for both, so one self-hosted file declares both. Archivo Black stays declared because the
+ * reference still names it first in the pre-v12 stack and a fallback chain must resolve, not 404.
  */
 @font-face {
   font-family: 'Archivo Black';
   src: url('/static/fonts/archivo-black-400.woff2') format('woff2');
   font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('/static/fonts/bricolage-grotesque-700.woff2') format('woff2');
+  font-weight: 700 800;
   font-display: swap;
 }
 
@@ -35,12 +56,12 @@
 }
 
 /*
- * States the reference does not draw, extended in its own language: a skeleton in the cream/ink palette, an authored
- * empty state (the design already has .empty; this adds the body copy), a field error, a visible focus ring, and an image
- * fallback that holds the layout when a product image is missing.
+ * States the reference does not draw, extended in its own language: a skeleton in the cream/ink palette, an authored empty
+ * state (the design already has `.empty`; this adds the body copy), a field error, and an image fallback that holds the
+ * layout when a product image is missing.
  */
 .skeleton {
-  border-radius: 22px;
+  border-radius: var(--r, 18px);
   background: linear-gradient(100deg, rgba(43, 13, 20, 0.06) 30%, rgba(43, 13, 20, 0.12) 50%, rgba(43, 13, 20, 0.06) 70%);
   background-size: 220% 100%;
   animation: sk 1.4s linear infinite;
@@ -87,11 +108,6 @@
   height: auto;
 }
 
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .skeleton {
     animation: none;
@@ -102,17 +118,17 @@
 .consent {
   position: fixed;
   z-index: 100;
-  left: clamp(12px, 3vw, 40px);
-  right: clamp(12px, 3vw, 40px);
+  left: var(--gut);
+  right: var(--gut);
   bottom: calc(16px + env(safe-area-inset-bottom));
   max-width: 720px;
   margin: 0 auto;
   padding: 20px 22px;
   border: 1.5px solid var(--ink);
-  border-radius: 22px;
-  background: var(--cream);
+  border-radius: var(--r);
+  background: var(--s1);
   color: var(--ink);
-  box-shadow: 0 20px 50px -18px rgba(43, 13, 20, 0.45);
+  box-shadow: 0 24px 50px -20px rgba(43, 13, 20, 0.5);
   display: grid;
   gap: 14px;
 }
@@ -143,17 +159,17 @@
 }
 
 .prose h2 {
-  font-family: 'Archivo Black', Inter, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
-  line-height: 0.98;
-  font-size: clamp(26px, 3.4vw, 40px);
+  font-family: var(--fd);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-size: clamp(22px, 2.6vw, 34px);
   margin-top: 1.6em;
 }
 
 .prose h3 {
   font-weight: 700;
-  font-size: 21px;
+  font-size: 19px;
   margin-top: 1.4em;
 }
 
@@ -172,7 +188,7 @@
 }
 
 .prose img {
-  border-radius: 18px;
+  border-radius: var(--r);
   max-width: 100%;
   height: auto;
 }
@@ -196,30 +212,207 @@
   text-align: left;
 }
 
-
-/* The design's `.tb` puts `em` (the price) on row 1 by name. In CSS Grid an item with an explicit row is placed before
-   auto-placed ones, so the title (`b`, auto) lands in the next free cell - under the price. The reference's markup happens
-   to work because the price is the second child; stating both columns keeps the design's intent with any child order. */
-.tb {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 12px;
-  padding: 14px 4px 0;
+/*
+ * The how-it's-made band: a sticky column inside a tall scroll track.
+ *
+ * The track is what scrolls (320% of the viewport, the reference's pin distance); the band sticks to the top of the viewport
+ * while the track passes it, so the band holds still exactly as the reference's pinned section does. Nothing is reparented, so
+ * React's tree is never disturbed — see the comment in `how-its-made.tsx` for why the reference's `pin` cannot be used here.
+ */
+.how-track {
+  position: relative;
+  height: 420svh;
 }
 
+.how-track .how {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+@media (max-width: 819px) {
+  .how-track {
+    height: 360svh;
+  }
+}
+
+/*
+ * The brand mark, from the icon pack. The design draws a filled circle with three slots; the pack's layered glyph carries the
+ * same idea at the pack's stroke weight, so the nav, the buttons and the mark all read as one icon system. It inherits
+ * `currentColor`, which is what makes it flip with `.nav.dark`.
+ */
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex: none;
+  color: var(--ink);
+  transition: color 0.4s;
+}
+
+.nav.dark .brand-mark {
+  color: var(--cream);
+}
+
+/*
+ * The back control's arrow.
+ *
+ * The reference draws a *right*-pointing arrow and mirrors it with `scaleX(-1)` on `.back svg`, so its back button points left.
+ * This app draws a real `ArrowLeft`. Leaving the reference's mirror in place cancels it out — the back arrow points right, and the
+ * hero's "Next piece" arrow, which has no `.back` ancestor, is unaffected but wrong for the same reason (it used the same
+ * name). The mirror is therefore cancelled for `.back` and a right arrow is used where the design means "forward".
+ */
+.back svg {
+  transform: none;
+}
+
+/*
+ * The icon pack's optical sizes.
+ *
+ * A lucide glyph is a 24-unit drawing. At 11–14 px the 1.75 stroke of a 24 px icon is proportionally far too heavy and the
+ * shape collapses into a blob (a tick reads as a chevron), so the small contexts get a lighter weight as well as a smaller box.
+ * These are the design's own measurements, per context.
+ */
+.chip svg,
+.acts .chip.ic svg {
+  width: 17px;
+  height: 17px;
+}
+
+.fchip i svg,
+.ck i svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.4;
+  /*
+   * The design hides the unselected tick with `stroke-dasharray:14; stroke-dashoffset:14` (a path-length trick tuned to its own
+   * 12-unit tick). The icon pack's check has a different path length, so that dash leaves a visible fragment; opacity is the
+   * equivalent that cannot depend on the drawing's geometry.
+   */
+  stroke-dasharray: none;
+  opacity: 0;
+  transition: opacity 0.2s var(--e);
+}
+
+.fchip.on i svg,
+.ck.on i svg {
+  opacity: 1;
+}
+
+.bx svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.4;
+}
+
+.dd-b svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+.dd-o .tk {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+}
+
+.heart svg {
+  width: 20px;
+  height: 20px;
+}
+
+.qv svg,
+.sx i svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.2;
+}
+
+.cx svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+.rm svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.2;
+}
+
+.back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+/*
+ * The quantity steppers' buttons.
+ *
+ * The design centres the character `−`/`+` with the line box, which an `<svg>` does not have: a block-level icon with no
+ * alignment sits at the top-left of its button. Both steppers (the PDP's large `.qty` and the drawer/cart's small `.sm`) centre
+ * their icon with a grid cell, so the glyph is optically centred at either size.
+ */
+.qty button,
+.sm button {
+  display: grid;
+  place-items: center;
+}
+
+/* The quantity steppers: the glyph is the control, so it is drawn at the weight of a button label. */
+.qty button svg,
+.sm button svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+}
+/*
+ * The reveal has no CSS state of its own.
+ *
+ * The reference sets `gsap.set(y:60, opacity:0)` after each render. A server-rendered app cannot ship that state in its HTML
+ * (a visitor without JavaScript would get invisible products), and it must not write an attribute onto nodes React owns
+ * before hydration (that is a hydration mismatch, and it crashed a route swap once). So `useReveal` animates `from`
+ * values — `gsap.fromTo(element, { y: 60, opacity: 0 }, { y: 0, opacity: 1 })` — which exist only for the duration of the
+ * tween and never as a server-rendered or pre-hydration state.
+ *
+ * Nothing to declare here. Kept as a note because the absence of a rule is the design.
+ */
+
+/*
+ * The badge's two states. The reference starts `.badge` at `scale(0)` and animates to `scale(1)` with `back.out(2.4)` when
+ * the cart becomes non-empty (line 692). A data-driven cart can be empty on the first paint, which is a state the demo never
+ * shows, so it is stated here rather than left to a script: the same transform, and the reference's own spring expressed as
+ * the closest cubic-bezier, so it runs on the server's first paint as well as after an add.
+ */
+.badge[data-empty='true'] {
+  transform: scale(0);
+}
+
+.badge[data-empty='false'] {
+  transform: scale(1);
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/*
+ * The design's `.tb` places the price with `grid-row:1` only. A fourth line (a compare-at price, a sold-out note) would
+ * auto-place into the second column, so the tile states both axes explicitly and keeps the design's two-column card.
+ */
 .tb > b {
   grid-column: 1;
   grid-row: 1;
-  font-size: 20px;
-  line-height: 1;
 }
 
 .tb > em {
   grid-column: 2;
   grid-row: 1;
-  font-style: normal;
-  font-family: 'DM Mono', ui-monospace, monospace;
-  font-weight: 500;
   text-align: right;
 }
 
@@ -232,7 +425,6 @@
 
 .tb > .mono {
   grid-column: 1 / -1;
-  opacity: 0.65;
 }
 
 .tb > .sold {
@@ -240,10 +432,13 @@
   opacity: 1;
 }
 
-/* A selected product option. The nav's `.chip.on` is a dark pill for navigation; a product option reuses the class for its
-   selected state, so this states the design's own look — ink fill, cream text — in a column that is otherwise light. */
+/*
+ * A selected product option. The nav's `.chip.on` is a dark pill for navigation; a product option reuses the class for its
+ * selected state, so the same look is stated for the column that is otherwise light (this is what `.sw button.on` and the
+ * reference's own option chips do).
+ */
 .opt .chip.on {
   background: var(--ink);
-  color: var(--cream);
+  color: #fff;
   border-color: var(--ink);
 }

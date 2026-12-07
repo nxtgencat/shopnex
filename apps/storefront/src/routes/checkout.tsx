@@ -6,6 +6,7 @@ import { CheckoutPage } from '@/features/checkout/checkout-page'
 import { useCart } from '@/features/cart/use-cart'
 import { browserClient } from '@/lib/api/shopnex'
 import { shopQuery } from '@/lib/api/queries'
+import { SplitHeading } from '@/motion/split-headings'
 
 /**
  * `/checkout` — client-rendered, because the cart and the customer live in this browser. The server never sees a token.
@@ -38,11 +39,11 @@ function CheckoutRoute() {
         <section className="ph mesh" style={{ '--c': '#d9788a' } as React.CSSProperties}>
           <div className="reveal mesh" />
           <div className="rings" />
-          <h1 className="disp h1">Checkout</h1>
+          <SplitHeading as="h1" className="disp h1" text="Checkout" />
         </section>
         <div className="pg">
           <div className="empty-state">
-            <h2 className="disp big2">Your cart is empty</h2>
+            <SplitHeading className="disp big2" text="Your cart is empty" />
             <p>Add a piece before checking out.</p>
             <Link className="btn pri" to="/shop">
               Browse the shop

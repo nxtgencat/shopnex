@@ -87,11 +87,11 @@ export function OrderPage({
       <section className="hero mesh ohr" style={{ '--c': '#a3203a' } as React.CSSProperties}>
         <div className="rings" />
         <div
-          className="cr"
+          className="crm"
           style={{ position: 'absolute', left: 'clamp(16px,3.5vw,50px)', top: 'var(--top)', zIndex: 60 }}
         >
           <Link className="back" to="/account" aria-label="Back to your account">
-            <Icon name="arrowLeft" size={18} />
+            <Icon name="arrowLeft" />
           </Link>
           <nav aria-label="Breadcrumb">
             <Link to="/">Home</Link>
@@ -184,7 +184,7 @@ export function OrderPage({
               {order.totalDiscounts.amountMinor > 0 ? (
                 <div>
                   <span>Discount</span>
-                  <b>−{formatMoney(order.totalDiscounts, language)}</b>
+                  <b>âˆ’{formatMoney(order.totalDiscounts, language)}</b>
                 </div>
               ) : null}
               <div>

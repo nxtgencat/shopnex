@@ -23,7 +23,17 @@ export function PageCurtain({ colour, word }: { colour: string; word: string }) 
     if (!sheet) return
     sheet.style.setProperty('--c', colour)
 
-    if (prefersReducedMotion()) {
+    // The reference shows its curtain once per session (temp/index.html 3 and 873–875). It records the visit here, before the
+    // first animation, and hides the curtain outright on a return visit.
+    let seen = false
+    try {
+      seen = sessionStorage.getItem('ly_splash') === '1'
+      sessionStorage.setItem('ly_splash', '1')
+    } catch {
+      seen = false
+    }
+
+    if (prefersReducedMotion() || seen) {
       gsap.set(sheet, { clipPath: 'inset(0 0 100% 0)' })
       previous.current = pathname
       return

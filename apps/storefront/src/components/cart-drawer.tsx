@@ -270,11 +270,11 @@ function CartLineRow({
               onClick={() => void onSetQuantity(line.id, Math.max(0, line.quantity - 1))}
               aria-label="Less"
             >
-              −
+              <Icon name="less" />
             </button>
             <span>{line.quantity}</span>
             <button type="button" onClick={() => void onSetQuantity(line.id, Math.min(999, line.quantity + 1))} aria-label="More">
-              +
+              <Icon name="more" />
             </button>
           </div>
           <b className="mono">{formatMoney(line.cost.totalAmount, language)}</b>

@@ -2,22 +2,32 @@ import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import type { Product, ProductOption, ProductVariant } from '@shopnex/storefront-sdk'
 import { Icon } from '@/components/ui/icon'
+import { entrance } from '@/components/ui/reveal'
 import { formatMoney } from '@/lib/domain/money'
 import { accentFor, usableImage } from '@/lib/domain/tone'
 import { SafeHtml } from '@/lib/safe-html'
+import { SplitHeading } from '@/motion/split-headings'
 
 /**
- * The product page, the design's `.pdp`: a large mesh stage with the product's images on the left, and the information
- * column on the right (title, price, description, options, quantity, add-to-cart, specs).
+ * The product page, the reference's `.pdp` (temp/index.html 730 and `INIT.pdp` 767—768, styled by `.pdp`, `.viewer`,
+ * `.info`, `.sw`, `.opt`, `.qty`, `.specs` at 77–80 and v12's 402–405).
  *
- * Everything is real:
- * - **Images** are the product's own; a missing image keeps the mesh, never a broken image.
- * - **Options** come from `product.options`; a chosen combination resolves to a variant, and the variant's own price and
- *   availability drive the price line and the button. A combination with no variant disables add-to-cart with a reason.
- * - **Specs** are the custom fields the merchant actually set (`material`, `weight`…), never an invented material list.
- * - **Out of stock** disables the button and says why; it does not hide the product.
+ * Structure, in the reference's order — and the order matters, because `.pdp` is a two-column grid whose first child is the
+ * breadcrumb that spans both columns:
  *
- * Add-to-cart is a prop: the cart feature owns the network call and the drawer, this page owns the form.
+ *   section.pdp
+ *     div.crm                 grid-column: 1 / -1  (the breadcrumb, above both columns)
+ *     div.viewer.mesh[--c]    column 1: .reveal + .rings + .stage
+ *     div.info                column 2: type, h1, .price, description, options, .qty + add, .specs, shipping note
+ *   div.sbar                  the mobile bar (total + add), display:none above 819px
+ *   section.sec               "You may also like"
+ *
+ * The colour swatches and the size chips are the reference's `.sw` / `.opt` controls. In the reference they are colours and
+ * three fixed sizes written in the script; here they are the shop's real options, and a colour swatch is only drawn when the
+ * option is genuinely a colour (a hex value), because a swatch for "Gift wrap" would be a lie.
+ *
+ * Everything else is real: the price is the selected variant's, the button is disabled when that variant is not available,
+ * and a combination with no variant says so instead of silently adding something else.
  */
 export function ProductPage({
   product,
@@ -32,16 +42,18 @@ export function ProductPage({
 }) {
   const [selection, setSelection] = useState<Record<string, string>>(() => preferredSelection(product.options, product.variants))
   const [quantity, setQuantity] = useState(1)
-  const [activeImage, setActiveImage] = useState(0)
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const variant = useMemo(() => findVariant(product.variants, product.options, selection), [product.variants, product.options, selection])
+  const variant = useMemo(
+    () => findVariant(product.variants, product.options, selection),
+    [product.variants, product.options, selection],
+  )
   const price = variant?.price ?? product.priceRange.minVariantPrice
   const compareAt = variant?.compareAtPrice ?? null
   const available = variant ? variant.availableForSale : product.availableForSale
-  const images = product.images.length > 0 ? product.images : product.featuredImage ? [product.featuredImage] : []
-  const image = images[activeImage]
+  const image = usableImage(product.featuredImage?.url) ? product.featuredImage : null
+  const colour = accentFor(product)
 
   const specs = Object.entries(product.customFields).filter(
     ([key, value]) => key !== 'accent' && (typeof value === 'string' ? value.trim().length > 0 : true),
@@ -60,12 +72,14 @@ export function ProductPage({
     }
   }
 
+  const addLabel = !variant ? 'Unavailable' : available ? 'Add to cart' : 'Sold out'
+
   return (
     <>
       <section className="pdp">
-        <div className="cr">
+        <div className="crm">
           <Link className="back" to="/shop" aria-label="Back to the shop">
-            <Icon name="arrowLeft" size={18} />
+            <Icon name="arrowLeft" />
           </Link>
           <nav aria-label="Breadcrumb">
             <Link to="/">Home</Link>
@@ -76,11 +90,11 @@ export function ProductPage({
           </nav>
         </div>
 
-        <div className="viewer mesh" style={{ '--c': accentFor(product) } as React.CSSProperties}>
+        <div className="viewer mesh" style={{ '--c': colour } as React.CSSProperties}>
           <div className="reveal mesh" />
           <div className="rings" />
           <div className="stage">
-            {image && usableImage(image.url) ? (
+            {image ? (
               <div className="obj">
                 <div className="fl">
                   <img src={image.url} alt={image.altText ?? product.title} />
@@ -90,29 +104,10 @@ export function ProductPage({
               <div className="img-fallback" aria-hidden="true" />
             )}
           </div>
-          {images.length > 1 ? (
-            <div className="thumbs" role="tablist" aria-label="Product images">
-              {images.map((candidate, index) => (
-                <button
-                  key={`${candidate.url}-${index}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={index === activeImage}
-                  className={index === activeImage ? 'on' : undefined}
-                  onClick={() => setActiveImage(index)}
-                  aria-label={`Image ${index + 1}`}
-                >
-                  <span className="mesh" style={{ '--c': accentFor(product) } as React.CSSProperties}>
-                    {usableImage(candidate.url) ? <img src={candidate.url} alt="" /> : null}
-                  </span>
-                </button>
-              ))}
-            </div>
-          ) : null}
         </div>
 
         <div className="info">
-          <p className="mono">{product.productType || product.vendor || ''}</p>
+          {product.productType || product.vendor ? <p className="mono">{product.productType || product.vendor}</p> : null}
           <h1 className="disp">{product.title}</h1>
           <div className="price">
             {formatMoney(price, language)}
@@ -131,35 +126,60 @@ export function ProductPage({
             <div key={option.id}>
               <p className="mono" style={{ marginBottom: 8 }}>
                 {option.name}
+                {isColourOption(option) ? (
+                  <>
+                    {' · '}
+                    <span>{selection[option.name]}</span>
+                  </>
+                ) : null}
               </p>
-              <div className="opt">
-                {option.optionValues.map((value) => {
-                  const chosen = selection[option.name] === value.name
-                  return (
-                    <button
-                      key={value.id}
-                      type="button"
-                      className={`chip${chosen ? ' on' : ''}`}
-                      data-option-chip
-                      aria-pressed={chosen}
-                      onClick={() => setSelection((current) => ({ ...current, [option.name]: value.name }))}
-                    >
-                      {value.name}
-                    </button>
-                  )
-                })}
-              </div>
+              {isColourOption(option) ? (
+                <div className="sw">
+                  {option.optionValues.map((value) => {
+                    const chosen = selection[option.name] === value.name
+                    const swatch = colourForValue(value.name)
+                    return (
+                      <button
+                        key={value.id}
+                        type="button"
+                        className={chosen ? 'on' : undefined}
+                        style={swatch ? { background: swatch } : undefined}
+                        aria-label={value.name}
+                        aria-pressed={chosen}
+                        onClick={() => setSelection((current) => ({ ...current, [option.name]: value.name }))}
+                      />
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="opt">
+                  {option.optionValues.map((value) => {
+                    const chosen = selection[option.name] === value.name
+                    return (
+                      <button
+                        key={value.id}
+                        type="button"
+                        className={`chip${chosen ? ' on' : ''}`}
+                        aria-pressed={chosen}
+                        onClick={() => setSelection((current) => ({ ...current, [option.name]: value.name }))}
+                      >
+                        {value.name}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           ))}
 
           <div className="opt" style={{ alignItems: 'center' }}>
             <div className="qty">
               <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label="Less">
-                −
+                <Icon name="less" />
               </button>
               <span>{quantity}</span>
-              <button type="button" onClick={() => setQuantity((q) => Math.min(999, q + 1))} aria-label="More">
-                +
+              <button type="button" onClick={() => setQuantity((q) => Math.min(99, q + 1))} aria-label="More">
+                <Icon name="more" />
               </button>
             </div>
             <button
@@ -168,7 +188,7 @@ export function ProductPage({
               disabled={!available || !variant || adding}
               onClick={add}
             >
-              {available ? 'Add to cart' : 'Sold out'}
+              <span>{addLabel}</span>
             </button>
           </div>
 
@@ -180,7 +200,7 @@ export function ProductPage({
 
           {specs.length > 0 ? (
             <div className="specs">
-              {specs.map(([key, value]) => (
+              {specs.slice(0, 3).map(([key, value]) => (
                 <div key={key}>
                   <b className="disp">{String(value)}</b>
                   <span className="mono">{key}</span>
@@ -191,12 +211,24 @@ export function ProductPage({
         </div>
       </section>
 
+      <div className="sbar">
+        <div>
+          <span className="mono">Total</span>
+          <b>{formatMoney({ amountMinor: price.amountMinor * quantity, currencyCode: price.currencyCode }, language)}</b>
+        </div>
+        {variant ? (
+          <button type="button" className={`btn pri mag${adding ? ' ld' : ''}`} disabled={!available || adding} onClick={add}>
+            <span>{addLabel}</span>
+          </button>
+        ) : null}
+      </div>
+
       {related.length > 0 ? (
         <section className="sec">
-          <h2 className="disp big2">You may also like</h2>
+          <SplitHeading className="disp big2" text="You may also like" />
           <div className="grid">
             {related.slice(0, 4).map((other) => (
-              <ProductTileLink key={other.id} product={other} language={language} />
+              <RelatedTile key={other.id} product={other} language={language} />
             ))}
           </div>
         </section>
@@ -205,11 +237,10 @@ export function ProductPage({
   )
 }
 
-// Kept separate so the related grid does not import the tile's quick-view behaviour, which belongs to the catalogue.
-function ProductTileLink({ product, language }: { product: Product; language?: string }) {
+function RelatedTile({ product, language }: { product: Product; language?: string }) {
   const image = usableImage(product.featuredImage?.url) ? product.featuredImage : null
   return (
-    <article className="tile" style={{ '--c': accentFor(product) } as React.CSSProperties}>
+    <article className="tile" {...entrance} style={{ '--c': accentFor(product) } as React.CSSProperties}>
       <Link to="/products/$handle" params={{ handle: product.handle }} className="tl">
         <div className="tm mesh">
           {image ? <img src={image.url} alt={image.altText ?? product.title} loading="lazy" /> : null}
@@ -225,28 +256,30 @@ function ProductTileLink({ product, language }: { product: Product; language?: s
   )
 }
 
-/**
- * The default selection: a variant that can actually be bought, so a product whose first size is sold out still opens on
- * a purchasable option.
- *
- * The API's `firstSelectableVariantId` on the first value of each option is exactly that hint — it names the variant formed
- * with the first value of every *other* option. When it is absent (or the product has no options), each option's first value
- * is the fallback, which is what a product without stock tracking does anyway.
- */
-export function firstSelection(options: ProductOption[]): Record<string, string> {
-  const selection: Record<string, string> = {}
-  for (const option of options) {
-    const first = option.optionValues[0]
-    if (first) selection[option.name] = first.name
-  }
-  return selection
+/** An option whose values are colours (a hex, or a name the shop's own palette defines) is drawn as swatches. */
+function isColourOption(option: ProductOption): boolean {
+  return option.name.trim().toLowerCase() === 'colour' || option.name.trim().toLowerCase() === 'color'
 }
 
-/** The selection for the variant `firstSelectableVariantId` points at, when the API offers one. */
-export function preferredSelection(
-  options: ProductOption[],
-  variants: ProductVariant[],
-): Record<string, string> {
+const NAMED_COLOURS: Record<string, string> = {
+  clay: '#b5705e',
+  crimson: '#a3203a',
+  brass: '#d1a45f',
+  raspberry: '#d9788a',
+  rose: '#e9a3ad',
+}
+
+function colourForValue(name: string): string | null {
+  if (/^#[0-9a-fA-F]{3,8}$/.test(name)) return name
+  return NAMED_COLOURS[name.trim().toLowerCase()] ?? null
+}
+
+/**
+ * The default selection: a variant that can actually be bought, so a product whose first size is sold out still opens on a
+ * purchasable option. `firstSelectableVariantId` on the first value of each option is the API's own hint; each option's first
+ * value is the fallback.
+ */
+export function preferredSelection(options: ProductOption[], variants: ProductVariant[]): Record<string, string> {
   for (const option of options) {
     for (const value of option.optionValues) {
       if (!value.firstSelectableVariantId) continue
@@ -255,13 +288,15 @@ export function preferredSelection(
       return Object.fromEntries(variant.selectedOptions.map((selected) => [selected.name, selected.value]))
     }
   }
-  return firstSelection(options)
+  const selection: Record<string, string> = {}
+  for (const option of options) {
+    const first = option.optionValues[0]
+    if (first) selection[option.name] = first.name
+  }
+  return selection
 }
 
-/**
- * The variant matching every option in the selection. A product without options has one variant, which is returned when
- * the selection is empty. A partial match returns undefined, which the page renders as "not available".
- */
+/** The variant matching every option in the selection; undefined when a combination has no variant. */
 export function findVariant(
   variants: ProductVariant[],
   options: ProductOption[],

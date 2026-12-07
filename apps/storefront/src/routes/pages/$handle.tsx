@@ -4,6 +4,7 @@ import { apiClient } from '@/lib/api/shopnex'
 import { pageQuery, shopQuery } from '@/lib/api/queries'
 import { log } from '@/lib/log'
 import { SafeHtml } from '@/lib/safe-html'
+import { SplitHeading } from '@/motion/split-headings'
 import { absoluteUrl, storefrontOrigin } from '@/lib/seo/head'
 import { Icon } from '@/components/ui/icon'
 import { Link } from '@tanstack/react-router'
@@ -55,9 +56,9 @@ function PageRoute() {
       <section className="ph mesh" style={{ '--c': '#b5705e' } as React.CSSProperties}>
         <div className="reveal mesh" />
         <div className="rings" />
-        <div className="cr">
+        <div className="crm">
           <Link className="back" to="/" aria-label="Back home">
-            <Icon name="arrowLeft" size={18} />
+            <Icon name="arrowLeft" />
           </Link>
           <nav aria-label="Breadcrumb">
             <Link to="/">Home</Link>
@@ -65,10 +66,12 @@ function PageRoute() {
             <span>{page.title}</span>
           </nav>
         </div>
-        <h1 className="disp h1">{page.title}</h1>
+        <SplitHeading as="h1" className="disp h1" text={page.title} />
       </section>
+      {/* The reference's editorial pages are `.lead` + `.cats` / `.stats` on the page's own gutter; a merchant page is prose,
+          so it sits on the same gutter in a `.card2` surface rather than inventing a layout the design does not have. */}
       <div className="pg">
-        <article className="card2" style={{ maxWidth: 820, margin: '0 auto' }}>
+        <article className="card2" style={{ maxWidth: 820 }}>
           <SafeHtml className="prose" html={page.body} />
         </article>
       </div>

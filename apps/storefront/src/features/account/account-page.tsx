@@ -10,7 +10,7 @@ import { messageForError } from '@/lib/api/errors'
  * `/account` — the design's account screen, with the platform's real sign-in: an email code, not a password.
  *
  * Two states:
- * - **Signed out**: one email field → "Send me a code" → a code field → sign in. The first sign-in creates the account and
+ * - **Signed out**: one email field — "Send me a code" → a code field → sign in. The first sign-in creates the account and
  *   earlier guest orders with the same email join it, which is the API's behaviour and worth saying.
  * - **Signed in**: the customer's name and phone (editable), and their orders, each linking to its detail page.
  *
@@ -39,9 +39,9 @@ export function AccountPage({
       <section className="ph mesh" style={{ '--c': '#e9a3ad' } as React.CSSProperties}>
         <div className="reveal mesh" />
         <div className="rings" />
-        <div className="cr">
+        <div className="crm">
           <Link className="back" to="/" aria-label="Back home">
-            <Icon name="arrowLeft" size={18} />
+            <Icon name="arrowLeft" />
           </Link>
           <nav aria-label="Breadcrumb">
             <Link to="/">Home</Link>
@@ -118,12 +118,15 @@ function SignedOut({
           else void signIn()
         }}
       >
-        <h2 className="disp" style={{ marginBottom: 18 }}>
-          {step === 'email' ? 'Sign in' : 'Check your email'}
+        <h2 className="disp" style={{ marginBottom: 8 }}>
+          {step === 'email' ? 'Log in or sign up' : 'Enter your code'}
         </h2>
 
         {step === 'email' ? (
           <>
+            <p className="lead" style={{ fontSize: 15, marginBottom: 20 }}>
+              Enter your email. We&rsquo;ll send a 6-digit code, no password needed.
+            </p>
             <label className="fd w">
               <span className="mono">Email</span>
               <input
@@ -134,20 +137,16 @@ function SignedOut({
                 autoComplete="email"
               />
             </label>
-            <p className="mono" style={{ opacity: 0.65, marginTop: 12 }}>
-              We email you a 6-digit code. No password.
-            </p>
             <div className="ar">
               <button className={`btn pri${busy ? ' ld' : ''}`} type="submit" disabled={busy || !email.trim()}>
-                Send me a code
+                <span>Send code</span>
               </button>
             </div>
           </>
         ) : (
           <>
-            <p style={{ marginBottom: 14 }}>
-              We sent a code to <b>{email}</b>. A first sign-in creates your account, and earlier guest orders with this
-              email join it.
+            <p className="lead" style={{ fontSize: 15, marginBottom: 18 }}>
+              Sent to <b>{email}</b>. A first sign-in creates your account, and earlier guest orders with this email join it.
             </p>
             <label className="fd w">
               <span className="mono">6-digit code</span>
@@ -185,9 +184,9 @@ function SignedOut({
           Why sign in
         </h2>
         <ul>
-          <li>See every order you placed</li>
-          <li>Track a shipment</li>
-          <li>Keep your delivery details on hand</li>
+          <li>Track every order</li>
+          <li>Save pieces to your wishlist</li>
+          <li>Faster checkout with saved addresses</li>
         </ul>
       </aside>
     </div>

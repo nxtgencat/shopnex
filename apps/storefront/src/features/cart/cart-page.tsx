@@ -6,6 +6,7 @@ import { formatMoney } from '@/lib/domain/money'
 import { discountState, freeShippingSignal, lineStatus } from '@/lib/domain/cart'
 import { accentFor, usableImage } from '@/lib/domain/tone'
 import { messageForError } from '@/lib/api/errors'
+import { SplitHeading } from '@/motion/split-headings'
 
 /**
  * `/cart` — the full cart page: the same lines as the drawer, with more room for the discount field, the summary, and a
@@ -47,9 +48,9 @@ export function CartPage({
       <section className="ph mesh" style={{ '--c': '#d1a45f' } as React.CSSProperties}>
         <div className="reveal mesh" />
         <div className="rings" />
-        <div className="cr">
+        <div className="crm">
           <Link className="back" to="/shop" aria-label="Back to the shop">
-            <Icon name="arrowLeft" size={18} />
+            <Icon name="arrowLeft" />
           </Link>
           <nav aria-label="Breadcrumb">
             <Link to="/">Home</Link>
@@ -59,13 +60,13 @@ export function CartPage({
             <span>Cart</span>
           </nav>
         </div>
-        <h1 className="disp h1">Your cart</h1>
+        <SplitHeading as="h1" className="disp h1" text="Your cart" />
       </section>
 
       <div className="pg">
         {lines.length === 0 ? (
           <div className="empty-state">
-            <h2 className="disp big2">Your cart is empty</h2>
+            <SplitHeading className="disp big2" text="Your cart is empty" />
             <p>Nothing added yet. The shop is one click away.</p>
             <Link className="btn pri" to="/shop">
               Browse the shop
@@ -148,7 +149,7 @@ export function CartPage({
 
         {suggestions.length > 0 ? (
           <section style={{ paddingTop: 64 }}>
-            <h2 className="disp big2">Add something</h2>
+            <SplitHeading className="disp big2" text="Add something" />
             <div className="grid">
               {suggestions.slice(0, 4).map((product) => (
                 <article className="tile" key={product.id} style={{ '--c': accentFor(product) } as React.CSSProperties}>
@@ -218,7 +219,7 @@ function CartRow({
         <div className="cf">
           <div className="sm">
             <button type="button" onClick={() => void onSetQuantity(line.id, Math.max(0, line.quantity - 1))} aria-label="Less">
-              −
+              <Icon name="less" />
             </button>
             <span>{line.quantity}</span>
             <button
@@ -226,7 +227,7 @@ function CartRow({
               onClick={() => void onSetQuantity(line.id, Math.min(999, line.quantity + 1))}
               aria-label="More"
             >
-              +
+              <Icon name="more" />
             </button>
           </div>
           <b className="mono">{formatMoney(line.cost.totalAmount, language)}</b>

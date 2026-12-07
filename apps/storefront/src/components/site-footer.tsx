@@ -1,42 +1,72 @@
 import { Link } from '@tanstack/react-router'
 import type { Menu } from '@shopnex/storefront-sdk'
 import { navItemsFromMenu } from '@/components/site-header'
+import { Marquee } from '@/components/marquee'
 
 /**
- * The footer is the design's: a huge outlined wordmark, link columns from the `footer` menu, and the shop's own name.
+ * The footer, as the reference draws it (temp/index.html 704, styled at 73, 222-223, 400): an alt marquee above a dark
+ * footer with the wordmark, link columns and a quiet note.
  *
- * Menu columns: a top-level item with children becomes a column titled with its label and listing its children (the
- * design's "Shop / Studio / Print notes" shape). Top-level items without children form one column named after the menu.
- * Nothing is invented, and a shop with no footer menu renders the wordmark alone.
+ * Structure, in the reference's order:
+ *   div.mq.alt > div.mqt (8 × word + dot)          ← the alt marquee is OUTSIDE footer.ft, not inside it
+ *   footer.ft > div.disp.out.big                    â† the shop's own name, as the oversized ghost word
+ *            > div.fc > div × n (b.mono + links)    ← the columns
+ *            > p.mono                                â† the quiet note
+ *
+ * The columns are the `footer` menu's own top-level items and their children (the design's "Shop / Studio / Print notes"
+ * shape). A shop with no footer menu still gets the wordmark and the alt marquee; nothing is invented, and no copy is
+ * hard-coded.
  */
 export function SiteFooter({ menu, shopName }: { menu: Menu | null; shopName: string | null }) {
   const columns = footerColumns(menu)
 
   return (
-    <footer className="ft">
-      <div className="disp out big">{shopName ?? ''}</div>
-      {columns.length > 0 ? (
-        <div className="fc">
-          {columns.map((column) => (
-            <div key={column.title}>
-              <b className="mono">{column.title}</b>
-              {column.links.map((link) =>
-                link.external ? (
-                  <a key={link.id} href={link.to} rel="noreferrer">
-                    {link.label}
-                  </a>
-                ) : (
-                  <Link key={link.id} to={link.to}>
-                    {link.label}
-                  </Link>
-                ),
-              )}
-            </div>
-          ))}
-        </div>
-      ) : null}
-    </footer>
+    <>
+      <FooterMarquee />
+      <footer className="ft">
+        <div className="disp out big">{shopName ?? ''}</div>
+        {columns.length > 0 ? (
+          <div className="fc">
+            {columns.map((column) => (
+              <div key={column.title}>
+                <b className="mono">{column.title}</b>
+                {column.links.map((link) =>
+                  link.external ? (
+                    <a key={link.id} href={link.to} rel="noreferrer">
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link key={link.id} to={link.to}>
+                      {link.label}
+                    </Link>
+                  ),
+                )}
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {shopName ? <p className="mono">© {new Date().getFullYear()} {shopName}</p> : null}
+      </footer>
+    </>
   )
+}
+
+/**
+ * The alt marquee (temp/index.html 704, styled by `.mq.alt` at 221 and 238–239).
+ *
+ * The reference's phrase is three beats: "Free shipping over â‚¹1,999", "Printed layer by layer", "Hand-finished". The middle
+ * and last are the studio's own static words and are carried as-is; the first names a price threshold that belongs to the
+ * shop's shipping rates, not to the design, so it is **not** copied — a hard-coded ₹1,999 would be a lie in any shop whose
+ * free-shipping threshold differs, and this footer renders on every page without that rate loaded.
+ *
+ * It is the same `Marquee` component the home band uses, so it drifts, wraps at half its own track and skews with the scroll
+ * velocity exactly like the reference. An earlier version rendered the `.mqt` markup with no animation at all, which is why the
+ * band sat still.
+ */
+const ALT_WORDS = ['Printed layer by layer', 'Hand-finished']
+
+function FooterMarquee() {
+  return <Marquee words={ALT_WORDS} variant="alt" />
 }
 
 interface FooterColumn {
@@ -45,7 +75,7 @@ interface FooterColumn {
 }
 
 export function footerColumns(menu: Menu | null): FooterColumn[] {
-  if (!menu) return []
+  if (!menu || menu.items.length === 0) return []
   const columns: FooterColumn[] = []
   const loose: FooterColumn = { title: menu.title, links: [] }
 
@@ -54,10 +84,7 @@ export function footerColumns(menu: Menu | null): FooterColumn[] {
       loose.links.push(...navItemsFromMenu({ ...menu, items: [item] }))
       continue
     }
-    columns.push({
-      title: item.title,
-      links: navItemsFromMenu({ ...menu, items: item.items }),
-    })
+    columns.push({ title: item.title, links: navItemsFromMenu({ ...menu, items: item.items }) })
   }
 
   if (loose.links.length > 0) columns.unshift(loose)

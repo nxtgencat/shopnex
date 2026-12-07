@@ -12,6 +12,7 @@ import { createSubmitGuard } from '@/features/checkout/submit-guard'
 import { useDebouncedValue } from '@/lib/useDebouncedValue'
 import { Icon } from '@/components/ui/icon'
 import { log } from '@/lib/log'
+import { SplitHeading } from '@/motion/split-headings'
 
 const EMPTY_ADDRESS: CheckoutAddress = {
   email: '',
@@ -161,42 +162,48 @@ export function CheckoutPage({ cart, shop }: { cart: Cart; shop: Shop | null }) 
   }
 
   return (
-    <div className="pg" style={{ paddingTop: 'var(--top)' }}>
-      <div className="cr">
-        <Link className="back" to="/cart" aria-label="Back to the cart">
-          <Icon name="arrowLeft" size={18} />
-        </Link>
-        <nav aria-label="Breadcrumb">
-          <Link to="/">Home</Link>
-          <i>/</i>
-          <Link to="/cart">Cart</Link>
-          <i>/</i>
-          <span>Checkout</span>
-        </nav>
-      </div>
+    <>
+      <section className="ph mesh" style={{ '--c': '#d9788a' } as React.CSSProperties}>
+        <div className="reveal mesh" />
+        <div className="rings" />
+        <div className="crm">
+          <Link className="back" to="/cart" aria-label="Back to the cart">
+            <Icon name="arrowLeft" />
+          </Link>
+          <nav aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <i>/</i>
+            <Link to="/cart">Cart</Link>
+            <i>/</i>
+            <span>Checkout</span>
+          </nav>
+        </div>
+        <SplitHeading as="h1" className="disp h1" text="Checkout" />
+      </section>
 
-      <div className="two">
-        <div>
-          <div className="stp3">
-            {(['Address', 'Shipping', 'Payment'] as const).map((label, index) => (
-              <button
-                key={label}
-                type="button"
-                className={index === step ? 'sx on' : index < step ? 'sx dn' : 'sx'}
-                onClick={() => {
-                  if (index < step) setStep(index as 0 | 1 | 2)
-                }}
-                aria-current={index === step ? 'step' : undefined}
-              >
-                <i>{index < step ? <Icon name="check" size={14} /> : index + 1}</i>
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
+      <div className="pg">
+        <div className="two">
+          <div>
+            <div className="stp3">
+              {(['Address', 'Shipping', 'Payment'] as const).map((label, index) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={index === step ? 'sx on' : index < step ? 'sx dn' : 'sx'}
+                  onClick={() => {
+                    if (index < step) setStep(index as 0 | 1 | 2)
+                  }}
+                  aria-current={index === step ? 'step' : undefined}
+                >
+                  <i>{index < step ? <Icon name="check" size={14} /> : index + 1}</i>
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
 
-          <div className="card2">
-            {step === 0 ? (
-              <AddressForm
+            <div className="card2">
+              {step === 0 ? (
+                <AddressForm
                 address={address}
                 errors={errors}
                 onChange={(patch) => setAddress((current) => ({ ...current, ...patch }))}
@@ -301,6 +308,7 @@ export function CheckoutPage({ cart, shop }: { cart: Cart; shop: Shop | null }) 
         </aside>
       </div>
     </div>
+    </>
   )
 }
 
@@ -366,17 +374,16 @@ function AddressForm({
         onSubmit()
       }}
     >
-      <h3 className="disp" style={{ marginBottom: 16 }}>
-        Where it goes
-      </h3>
-      <div className="fg">
-        {field('email', 'Email', 'email', true)}
-        {field('firstName', 'First name')}
+      <h3 className="disp">Delivery address</h3>
+      <div className="fg" style={{ marginTop: 20 }}>
+        {field('firstName', 'Full name')}
         {field('lastName', 'Last name')}
-        {field('address1', 'Street address', 'text', true)}
-        {field('address2', 'Apartment, suite (optional)', 'text', true)}
+        {field('phone', 'Phone', 'tel')}
+        {field('email', 'Email', 'email', true)}
+        {field('address1', 'Address line', 'text', true)}
         {field('city', 'City')}
-        {field('province', 'State / province')}
+        {field('province', 'State')}
+        {field('zip', 'PIN code')}
         <label className={`fd${errors.countryCode ? ' bad' : ''}`}>
           <span className="mono">Country</span>
           <select
@@ -392,9 +399,7 @@ function AddressForm({
           </select>
           {errors.countryCode ? <em className="field-error">{errors.countryCode}</em> : null}
         </label>
-        {field('zip', 'PIN / postal code')}
-        {field('phone', 'Phone', 'tel')}
-        {field('company', 'Company (optional)', 'text', true)}
+        {field('address2', 'Apartment, suite (optional)', 'text', true)}
       </div>
       <div className="ar">
         <Link className="btn ol" to="/cart">
