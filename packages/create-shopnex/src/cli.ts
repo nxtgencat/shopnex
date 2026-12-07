@@ -39,7 +39,8 @@ Options
   --port <n>               admin, API and checkout (default 3000)
   --storefront-port <n>    storefront (default 4321)
   --no-open                do not open the browser
-  --with <apps>            start only these apps: stripe, cj, shippo, reviews (comma separated, or repeat the flag)
+  --with <apps>            start only these apps: stripe, cj, kitna, shippo, reviews, paypal (comma separated, or
+                           repeat the flag)
   --no-apps                start the shop alone, without the bundled apps (all four start by default)
   --from <store>           bring a Shopify or WooCommerce store across (products, pages, look): its address, e.g. my-store.myshopify.com
   --app <name>             what to start (default shop; a picker appears once there is more than one)

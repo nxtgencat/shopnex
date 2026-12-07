@@ -113,7 +113,7 @@ writeFileSync(
 )
 
 // Optional apps (create-shopnex --with): each one is a single file, bundled the way its Docker image is
-for (const app of ['stripe', 'cj-dropshipping', 'shippo', 'reviews', 'paypal']) {
+for (const app of ['stripe', 'cashfree', 'cj-dropshipping', 'kitna', 'shippo', 'reviews', 'paypal']) {
   const bundled = spawnSync(process.execPath, [join(root, 'scripts/bundle-app.mjs'), join(root, 'apps', app)], {
     stdio: 'inherit',
   })
