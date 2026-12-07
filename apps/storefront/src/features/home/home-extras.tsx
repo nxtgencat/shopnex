@@ -1,4 +1,5 @@
 import type { Page } from '@shopnex/storefront-sdk'
+import { useState } from 'react'
 import { SplitHeading } from '@/motion/split-headings'
 import { entrance } from '@/components/ui/reveal'
 import { Icon } from '@/components/ui/icon'
@@ -113,17 +114,70 @@ export function KindWords({ page }: { page: Page | null }) {
 }
 
 export function Newsletter({ page }: { page: Page | null }) {
+  const [email, setEmail] = useState('')
+  const [state, setState] = useState<'idle' | 'invalid' | 'sent'>('idle')
   if (!page) return null
+
+  /*
+   * The reference's field, restored.
+   *
+   * The reference has an email input and a Subscribe button; its own handler answers "Placeholder only: nothing was sent."
+   * The Storefront contract has no subscriber endpoint, so this cannot store an address. Rather than pretend, the form does
+   * the one thing that genuinely works without a backend: it opens the shopper's mail app addressed to the shop's own address,
+   * with their email in the body. Nothing is sent from here, and the copy says so.
+   *
+   * The shop's address is the first `mailto:` in the page body — the same page the shop already edits to say where to write.
+   * If there is none, the input and button are not shown at all: a field with nowhere to go is exactly the fake feature this
+   * app refuses.
+   */
+  const mailto = /mailto:([^"'>?\s]+)/i.exec(page.body)?.[1] ?? null
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!mailto) return
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setState('invalid')
+      return
+    }
+    setState('sent')
+    const subject = encodeURIComponent(`Newsletter: ${page.title}`)
+    const body = encodeURIComponent(`Please add ${email} to the list.`)
+    window.location.href = `mailto:${mailto}?subject=${subject}&body=${body}`
+  }
 
   return (
     <section className="nl mesh">
       <p className="mono">Newsletter</p>
       <SplitHeading className="disp big2 out" style={{ '--sk': '#fff', marginBottom: 0 } as React.CSSProperties} text={page.title} />
       {/*
-       * `dangerouslySetInnerHTML` is not used: the link, if any, is rendered as an anchor by the router's own sanitized
-       * content, and only through `SafeHtml`. The body is sanitized by ShopNex on save and again here.
+       * `dangerouslySetInnerHTML` is not used: the body is rendered through `SafeHtml`, which sanitizes it on the way in.
        */}
       <SafeHtml className="lead" html={page.body} />
+      {/* The field is the reference's own. Without a `mailto:` in the page it is not shown, because it has nowhere to go. */}
+      {mailto ? (
+        <>
+          <form onSubmit={submit} noValidate>
+            <input
+              type="email"
+              name="email"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value)
+                if (state !== 'idle') setState('idle')
+              }}
+              placeholder="you@email.com"
+              aria-label="Email"
+              aria-invalid={state === 'invalid'}
+              autoComplete="email"
+            />
+            <button className="btn cr pri mag" type="submit">
+              Subscribe
+            </button>
+          </form>
+          {state === 'invalid' ? <p className="mono">Enter a valid email</p> : null}
+          {state === 'sent' ? <p className="mono">Opening your mail app — nothing has been sent yet.</p> : null}
+        </>
+      ) : null}
     </section>
   )
 }

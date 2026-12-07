@@ -312,11 +312,40 @@ body:has(#qvm[style*='grid']) .wafab {
 }
 
 /*
+ * A selected shipping method (`.opt2.on`) inside the checkout card.
+ *
+ * The design sets the chosen row to the dark ink with white text. Two later rules beat it: `.card2 .rd, .card2 .opt2`
+ * (tokens.css 546) paints the field surface, and it has the same specificity as `.opt2.on` while coming after it, so a
+ * selected row kept the card's own light background and the white label vanished into it. Both are restated here at a
+ * specificity that wins, so the selected row reads as chosen and its text stays legible.
+ */
+.card2 .opt2.on {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+.card2 .opt2.on em {
+  opacity: 0.85;
+}
+
+/* The payment methods share the row shape; a selected one reads the same way. */
+.card2 .rd.on {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+.card2 .rd.on em {
+  opacity: 0.85;
+}
+
+/*
  * The testimonial's stars.
  *
- * The design prints five star characters, which are laid out on one line by the text flow. The pack's glyphs are block-level
- * SVG elements, so without this they stack vertically and stretch the card. A row of 13 px icons with the design's own
- * letter-spacing as the gap reproduces the printed run.
+ * The design prints five star characters, which are laid out on one line by the text flow. The icon pack's glyphs are
+ * block-level SVG elements, so without this they stack vertically and stretch the card. A row of 13 px icons with the
+ * design's own letter-spacing as the gap reproduces the printed run.
  */
 .tst .stars {
   display: inline-flex;

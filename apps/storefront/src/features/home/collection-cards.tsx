@@ -4,6 +4,7 @@ import type { Collection, Product } from '@shopnex/storefront-sdk'
 import { accentFor, photoUrl, usableImage } from '@/lib/domain/tone'
 import { entrance } from '@/components/ui/reveal'
 import { useCategoryParallax } from '@/motion/tile-hover'
+import { SplitHeading } from '@/motion/split-headings'
 
 /** One collection card's facts: the collection itself, its lead product, and how many pieces it holds. */
 export interface CollectionCardData {
@@ -35,17 +36,26 @@ export function CollectionCards({ cards }: { cards: CollectionCardData[] }) {
 
   if (cards.length === 0) return null
 
+  /*
+   * A heading that describes the cards actually shown, rather than a sentence written for the demo.
+   *
+   * The reference prints "Three ways to live in layers" because its own data has exactly three collections. Here the phrase
+   * is built from the count: "One way", "Two ways", "Three ways", "Four ways"… so it stays true whether the shop has one
+   * collection or six. It is a phrase, not data the merchant writes — the count is the only thing that can change it — and
+   * the three card caption words come from the design's own vocabulary ("ways to live in layers").
+   *
+   * Spelled rather than printed as a digit: a heading reads as words, and "3 ways to live in layers" would be the only place
+   * on the page where a number appears in a sentence.
+   */
+  const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine']
+  const count = Math.min(cards.length, 3)
+  const word = WORDS[count] ?? String(count)
+  const heading = count === 1 ? `${word} way to live in layers` : `${word} ways to live in layers`
+
   return (
     <section className="sec">
       <p className="mono">Collections</p>
-      {/*
-       * No headline of its own.
-       *
-       * The reference prints "Three ways to live in layers" because its demo has exactly three collections. A real shop has
-       * however many it has, and that sentence would be a lie at four (and a strange thing for a shop to say when its
-       * collections are not "ways to live in layers"). The section is already named by the "Collections" label above it, so
-       * the heading is left to the shop: when it wants a line there, that line is content, not code.
-       */}
+      <SplitHeading className="disp big2" text={heading} />
       <div className="cats" ref={sectionRef}>
         {cards.slice(0, 3).map(({ collection, lead, count }, index) => {
           const image = lead && usableImage(lead.featuredImage?.url) ? lead.featuredImage : null

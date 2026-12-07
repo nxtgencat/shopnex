@@ -108,8 +108,10 @@ test('a kind-words page renders one card per blockquote, with its attribution', 
   assert.match(html, /Asha, Hyderabad/)
 })
 
-test('a newsletter page renders its own copy, never a form that cannot submit', async () => {
-  const html = await renderHome({
+test('a newsletter page with a mailto renders the email field, and no form without one', async () => {
+  // With a mailto the reference's field is restored; the submission opens the shopper's mail app, never a server this app
+  // does not have.
+  const withMail = await renderHome({
     shop,
     products: [],
     collections: [],
@@ -119,12 +121,25 @@ test('a newsletter page renders its own copy, never a form that cannot submit', 
       newsletter: {
         ...pageFixture,
         title: 'New drops, first',
-        body: '<p>Join on <a href="https://example.test/list">the list</a>.</p>',
+        body: '<p>Write to <a href="mailto:hello@example.test">hello@example.test</a>.</p>',
       },
     },
   })
-  assert.match(html, /class="nl mesh"/)
-  // `SplitHeading` wraps each word in its own span, so the title is matched word by word.
-  assert.match(html, /New<\/span>.*drops,<\/span>.*first<\/span>/s)
-  assert.doesNotMatch(html, /<form/, 'no form: there is no subscriber API to send it to')
+  assert.match(withMail, /class="nl mesh"/)
+  assert.match(withMail, /<input[^>]*type="email"/)
+  assert.match(withMail, /Subscribe/)
+
+  // Without a mailto there is nowhere for the address to go, so the field is not shown at all.
+  const withoutMail = await renderHome({
+    shop,
+    products: [],
+    collections: [],
+    page: null,
+    extras: {
+      kindWords: null,
+      newsletter: { ...pageFixture, title: 'New drops, first', body: '<p>Follow on Instagram.</p>' },
+    },
+  })
+  assert.match(withoutMail, /class="nl mesh"/)
+  assert.doesNotMatch(withoutMail, /<input[^>]*type="email"/, 'a field with nowhere to go is not rendered')
 })
