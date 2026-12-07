@@ -4,7 +4,6 @@ import type { Collection, Product } from '@shopnex/storefront-sdk'
 import { accentFor, photoUrl, usableImage } from '@/lib/domain/tone'
 import { entrance } from '@/components/ui/reveal'
 import { useCategoryParallax } from '@/motion/tile-hover'
-import { SplitHeading } from '@/motion/split-headings'
 
 /** One collection card's facts: the collection itself, its lead product, and how many pieces it holds. */
 export interface CollectionCardData {
@@ -39,7 +38,14 @@ export function CollectionCards({ cards }: { cards: CollectionCardData[] }) {
   return (
     <section className="sec">
       <p className="mono">Collections</p>
-      <SplitHeading className="disp big2" text="Three ways to live in layers" />
+      {/*
+       * No headline of its own.
+       *
+       * The reference prints "Three ways to live in layers" because its demo has exactly three collections. A real shop has
+       * however many it has, and that sentence would be a lie at four (and a strange thing for a shop to say when its
+       * collections are not "ways to live in layers"). The section is already named by the "Collections" label above it, so
+       * the heading is left to the shop: when it wants a line there, that line is content, not code.
+       */}
       <div className="cats" ref={sectionRef}>
         {cards.slice(0, 3).map(({ collection, lead, count }, index) => {
           const image = lead && usableImage(lead.featuredImage?.url) ? lead.featuredImage : null

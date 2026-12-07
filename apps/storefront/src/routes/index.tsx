@@ -31,11 +31,14 @@ export const Route = createFileRoute('/')({
       }
     }
 
-    const [shop, products, collections, page] = await Promise.all([
+    const [shop, products, collections, page, kindWords, newsletter] = await Promise.all([
       quietly(context.queryClient.ensureQueryData(shopQuery(client)) as Promise<Shop>, 'shop'),
       quietly(context.queryClient.ensureQueryData(productsQuery(client, {})) as Promise<Connection<Product>>, 'products'),
       quietly(context.queryClient.ensureQueryData(collectionsQuery(client, 3)) as Promise<Connection<Collection>>, 'collections'),
       quietly(context.queryClient.ensureQueryData(pageQuery(client, 'made-in-layers')) as Promise<Page>, 'process page'),
+      // The reference's testimonials and newsletter, as pages the shop owns. No page, no section — see home-extras.tsx.
+      quietly(context.queryClient.ensureQueryData(pageQuery(client, 'kind-words')) as Promise<Page>, 'kind words page'),
+      quietly(context.queryClient.ensureQueryData(pageQuery(client, 'newsletter')) as Promise<Page>, 'newsletter page'),
     ])
 
     const cards = await Promise.all(
@@ -55,6 +58,7 @@ export const Route = createFileRoute('/')({
       products: products?.nodes ?? [],
       cards,
       page: page ? { title: page.title, body: page.body } : null,
+      extras: { kindWords, newsletter },
     }
   },
   head: ({ loaderData }) => {
@@ -70,7 +74,7 @@ export const Route = createFileRoute('/')({
 })
 
 function HomeRoute() {
-  const { shop, products, cards, page } = Route.useLoaderData()
+  const { shop, products, cards, page, extras } = Route.useLoaderData()
   const brand = shop ?? { name: 'Shop', currencyCode: 'USD', languageCode: 'en' }
-  return <Home shop={brand} products={products} collections={cards} page={page} />
+  return <Home shop={brand} products={products} collections={cards} page={page} extras={extras} />
 }

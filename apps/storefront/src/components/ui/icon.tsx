@@ -6,6 +6,7 @@ import {
   Minus,
   Plus,
   ShoppingBag,
+  Star,
   X,
 } from 'lucide-react'
 import type { CSSProperties } from 'react'
@@ -32,6 +33,7 @@ export type IconName =
   | 'bag'
   | 'less'
   | 'more'
+  | 'star'
 
 const ICONS = {
   arrowLeft: ArrowLeft,
@@ -42,6 +44,7 @@ const ICONS = {
   bag: ShoppingBag,
   less: Minus,
   more: Plus,
+  star: Star,
 } as const
 
 export interface IconProps {

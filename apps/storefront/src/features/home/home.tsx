@@ -3,6 +3,7 @@ import type { Product, Shop } from '@shopnex/storefront-sdk'
 import { CollectionCards, type CollectionCardData } from '@/features/home/collection-cards'
 import { Hero } from '@/features/home/hero'
 import { HowItsMade } from '@/features/home/how-its-made'
+import { KindWords, Newsletter, type HomeExtras } from '@/features/home/home-extras'
 import { Marquee } from '@/components/marquee'
 import { ProductTile } from '@/components/product-tile'
 import { entrance } from '@/components/ui/reveal'
@@ -18,13 +19,15 @@ export interface HomePage {
  *
  *   1. hero            (`.hero#hero`, the rotating product)
  *   2. marquee         (`.mq`, the shop's collections)
- *   3. collections     (`.sec`, "Three ways to live in layers")
+ *   3. collections     (`.sec`, the shop's own collections)
  *   4. featured pieces (`.sec`, the first four products, with the "All pieces" outline button)
  *   5. how it's made   (`.how`, the pinned merchant page)
+ *   6. kind words      (`.sec` + `.tst`, the `kind-words` page — the reference's testimonials)
+ *   7. newsletter      (`.nl`, the `newsletter` page — the reference's signup form)
  *
- * The reference's testimonial row and newsletter are **absent by decision**: the Storefront API has neither, and inventing
- * quotes or an email list a shop cannot read would be the "fake feature" this app refuses. The reference's own comment on
- * that block calls it "Placeholder praise", which is exactly what must not ship.
+ * The reference draws 6 and 7 from invented data: its testimonials are commented "Placeholder praise" in its own source, and
+ * its form answers "Placeholder only: nothing was sent". Neither has a Storefront API, so here both are read from pages the
+ * merchant owns and simply absent when those pages do not exist. See `home-extras.tsx`.
  *
  * Every section is conditional on real data, and each empty state is the design's own `.empty` rather than a blank gap.
  */
@@ -33,11 +36,13 @@ export function Home({
   products,
   collections,
   page,
+  extras,
 }: {
   shop: Pick<Shop, 'name' | 'currencyCode' | 'languageCode'>
   products: Product[]
   collections: CollectionCardData[]
   page: HomePage | null
+  extras: HomeExtras
 }) {
   const language = shop.languageCode || 'en'
   const featured = products.slice(0, 4)
@@ -77,6 +82,8 @@ export function Home({
         </section>
       )}
       <HowItsMade page={page} />
+      <KindWords page={extras.kindWords} />
+      <Newsletter page={extras.newsletter} />
     </>
   )
 }

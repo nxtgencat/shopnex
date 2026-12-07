@@ -312,6 +312,26 @@ body:has(#qvm[style*='grid']) .wafab {
 }
 
 /*
+ * The testimonial's stars.
+ *
+ * The design prints five star characters, which are laid out on one line by the text flow. The pack's glyphs are block-level
+ * SVG elements, so without this they stack vertically and stretch the card. A row of 13 px icons with the design's own
+ * letter-spacing as the gap reproduces the printed run.
+ */
+.tst .stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+}
+
+.tst .stars svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+  fill: currentColor;
+}
+
+/*
  * The brand mark, from the shop's own logo (`public/static/brand/srishti-icon.svg`, drawn inline so it can take `currentColor`).
  *
  * The flame is tall and narrow — 0.648:1 — so a square box would leave it swimming. The box is the flame's own proportion at the
