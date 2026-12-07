@@ -210,6 +210,7 @@ export function CheckoutPage({ cart, shop }: { cart: Cart; shop: Shop | null }) 
                 onChange={(patch) => setAddress((current) => ({ ...current, ...patch }))}
                 onSubmit={goToShipping}
                 shopCountries={shop?.shipToCountries ?? []}
+                language={language}
               />
             ) : null}
 
@@ -319,17 +320,43 @@ function AddressForm({
   onChange,
   onSubmit,
   shopCountries,
+  language,
 }: {
   address: CheckoutAddress
   errors: Partial<Record<keyof CheckoutAddress, string>>
   onChange: (patch: Partial<CheckoutAddress>) => void
   onSubmit: () => void
   shopCountries: readonly string[]
+  language?: string
 }) {
   const countries = shopCountries.length > 0 ? shopCountries : ['IN']
   // Include the current value, so a restored or preselected country is never silently replaced by the first option.
   const countryOptions =
     address.countryCode && !countries.includes(address.countryCode) ? [address.countryCode, ...countries] : countries
+  /*
+   * A shop that sells to one country does not ask which one.
+   *
+   * With a single ship-to country the answer cannot vary, so a `<select>` would be a control with one option — a question the
+   * shopper cannot answer differently, and one that suggests the shop ships elsewhere. It is shown as a read-only field instead,
+   * which is also the honest thing to read out to a screen reader.
+   */
+  const singleCountry = countryOptions.length === 1
+  /*
+   * `Intl.DisplayNames` is in every browser this app supports, so the country's own name comes from the platform rather than a
+   * table in the bundle — and it is localised for free. Falls back to the code if a platform ever lacks it.
+   */
+  const displayNames =
+    typeof Intl !== 'undefined' && 'DisplayNames' in Intl
+      ? new Intl.DisplayNames([language ?? 'en'], { type: 'region' })
+      : null
+  const countryName = (code: string): string => {
+    const upper = code.toUpperCase()
+    try {
+      return displayNames?.of(upper) ?? upper
+    } catch {
+      return upper
+    }
+  }
   const field = (name: keyof CheckoutAddress, label: string, type = 'text', wide = false) => (
     <label className={`fd${wide ? ' w' : ''}${errors[name] ? ' bad' : ''}`}>
       <span className="mono">{label}</span>
@@ -387,18 +414,27 @@ function AddressForm({
         {field('zip', 'PIN code')}
         <label className={`fd${errors.countryCode ? ' bad' : ''}`}>
           <span className="mono">Country</span>
-          <select
-            value={address.countryCode}
-            onChange={(event) => onChange({ countryCode: event.target.value })}
-            aria-label="Country"
-          >
-            {countryOptions.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
-          {errors.countryCode ? <em className="field-error">{errors.countryCode}</em> : null}
+          {singleCountry ? (
+            <>
+              <input value={countryName(countryOptions[0] ?? 'IN')} readOnly aria-label="Country" tabIndex={-1} />
+              {errors.countryCode ? <em className="field-error">{errors.countryCode}</em> : null}
+            </>
+          ) : (
+            <>
+              <select
+                value={address.countryCode}
+                onChange={(event) => onChange({ countryCode: event.target.value })}
+                aria-label="Country"
+              >
+                {countryOptions.map((code) => (
+                  <option key={code} value={code}>
+                    {countryName(code)}
+                  </option>
+                ))}
+              </select>
+              {errors.countryCode ? <em className="field-error">{errors.countryCode}</em> : null}
+            </>
+          )}
         </label>
         {field('address2', 'Apartment, suite (optional)', 'text', true)}
       </div>

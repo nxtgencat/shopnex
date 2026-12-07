@@ -1,7 +1,9 @@
 import { Link } from '@tanstack/react-router'
 import type { Menu } from '@shopnex/storefront-sdk'
+import { FaInstagram, FaWhatsapp } from 'react-icons/fa6'
 import { navItemsFromMenu } from '@/components/site-header'
 import { Marquee } from '@/components/marquee'
+import { SHOP_CONTACT, instagramHref, whatsappHref } from '@/lib/shop-contact'
 
 /**
  * The footer, as the reference draws it (temp/index.html 704, styled at 73, 222-223, 400): an alt marquee above a dark
@@ -43,6 +45,24 @@ export function SiteFooter({ menu, shopName }: { menu: Menu | null; shopName: st
                 )}
               </div>
             ))}
+            {/*
+             * The shop's own contact column, after the menu's. It is the one column that is not menu data: the storefront
+             * contract has no phone or handle field, so these come from `lib/shop-contact.ts`.
+             */}
+            <div>
+              <b className="mono">Contact</b>
+              <a href={whatsappHref()} target="_blank" rel="noreferrer">
+                {SHOP_CONTACT.phoneDisplay}
+              </a>
+              <a href={whatsappHref()} target="_blank" rel="noreferrer" className="soc">
+                <FaWhatsapp />
+                WhatsApp
+              </a>
+              <a href={instagramHref()} target="_blank" rel="noreferrer" className="soc">
+                <FaInstagram />
+                @{SHOP_CONTACT.instagram}
+              </a>
+            </div>
           </div>
         ) : null}
         {shopName ? <p className="mono">© {new Date().getFullYear()} {shopName}</p> : null}

@@ -8,6 +8,7 @@ import { CartShell } from '@/components/cart-shell'
 import { ConsentBanner } from '@/components/consent'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
+import { WhatsAppFab } from '@/components/whatsapp-fab'
 import { PageCurtain } from '@/motion/curtain'
 import { Scrollbar } from '@/motion/scrollbar'
 import { SmoothScroll, useReveal } from '@/motion/smooth-scroll'
@@ -126,6 +127,7 @@ function Shell() {
         <>
           <Atmosphere />
           <PageCurtain colour="#2b0d14" word={currentShop?.name ?? ''} />
+          <WhatsAppFab />
           <SiteHeader
             menu={currentMenu}
             cartCount={count}

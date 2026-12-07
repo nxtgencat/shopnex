@@ -208,7 +208,7 @@ async function seedPages(db: Db, shopId: string): Promise<void> {
     {
       handle: 'contact',
       title: 'Say hello',
-      body: '<p>Write to <a href="mailto:hello@layered.example">hello@layered.example</a> and a person reads it. We answer within one working day.</p><p>For an order, include the order number from your account — it helps us find it faster.</p>',
+      body: '<p>Write to <a href="mailto:hello@srishtiartlier.example">hello@srishtiartlier.example</a> and a person reads it. We answer within one working day.</p><p>For an order, include the order number from your account — it helps us find it faster.</p>',
       seoDescription: 'Write to the studio.',
     },
     {

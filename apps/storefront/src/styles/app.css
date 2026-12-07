@@ -237,6 +237,81 @@
 }
 
 /*
+ * The floating WhatsApp button.
+ *
+ * A circle in the design's ink, with the platform's own green as the mark, so it reads as WhatsApp without becoming a second
+ * accent colour in the page. It sits above the design's mobile add-to-cart bar and steps aside for the right-edge overlays.
+ */
+.wafab {
+  position: fixed;
+  z-index: 70;
+  right: clamp(14px, 2.4vw, 24px);
+  bottom: calc(clamp(14px, 2.4vw, 24px) + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #25d366;
+  box-shadow: 0 14px 30px -12px rgba(43, 13, 20, 0.55);
+  transition:
+    transform 0.4s var(--e),
+    box-shadow 0.4s var(--e),
+    background 0.3s var(--e);
+}
+
+.wafab svg {
+  width: 26px;
+  height: 26px;
+}
+
+.wafab:hover {
+  transform: translateY(-3px);
+  background: var(--dark);
+  box-shadow: 0 20px 38px -14px rgba(43, 13, 20, 0.6);
+}
+
+.wafab:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+
+/*
+ * The cart drawer and the quick view both come in from the right; the button steps aside while either is open. The drawer is
+ * moved by GSAP rather than given a class, but its overlay (`.ov`) does carry `.on` while it is open, so that is the signal.
+ */
+body:has(.ov.on) .wafab,
+body:has(#qvm[style*='grid']) .wafab {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wafab {
+    transition: none;
+  }
+}
+
+/*
+ * The footer's contact column. The links sit in the same column rhythm as the menu's, with the two social ones carrying their
+ * mark before the label.
+ */
+.ft .fc .soc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ft .fc .soc svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  opacity: 0.85;
+}
+
+/*
  * The brand mark, from the shop's own logo (`public/static/brand/srishti-icon.svg`, drawn inline so it can take `currentColor`).
  *
  * The flame is tall and narrow — 0.648:1 — so a square box would leave it swimming. The box is the flame's own proportion at the
