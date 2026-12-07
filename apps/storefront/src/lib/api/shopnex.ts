@@ -26,6 +26,21 @@ interface ImportMetaEnvLike {
   VITE_SHOPNEX_LANGUAGE?: string
 }
 
+/**
+ * The runtime configuration the server writes into the document (`stampRuntimeConfig` in `src/start.ts`).
+ *
+ * The bundle is built in the Docker image, where no `VITE_*` value exists, so the build-time names are empty in every
+ * deployment. This is the value that actually reaches the browser there.
+ */
+interface RuntimeConfig {
+  apiUrl?: string
+}
+
+function runtimeConfig(): RuntimeConfig {
+  if (typeof window === 'undefined') return {}
+  return (window as Window & { __SHOPNEX_CONFIG__?: RuntimeConfig }).__SHOPNEX_CONFIG__ ?? {}
+}
+
 const isBrowser = typeof window !== 'undefined'
 
 function metaEnv(): ImportMetaEnvLike {
@@ -57,14 +72,16 @@ export function publishableKey(): string | undefined {
 
 export function storefrontBaseUrl(runtime: 'server' | 'browser'): string {
   if (runtime === 'browser') {
-    // Vite exposes only VITE_* names to the browser bundle. The plain names are the server's fallback, which matters when
-    // this runs during SSR: a clean build with no VITE_* at build time must still be able to read the API origin from the
-    // process env, or every server-rendered page throws before it can render.
+    // Order matters. The runtime config the server wrote into the document wins: this bundle is built in the Docker image
+    // with no VITE_* set, so in a deployment it is the only value that exists. The VITE_* names are next, for `pnpm dev`
+    // and a build that does have them; the plain names are the SSR fallback, which matters while the same module runs on
+    // the server for the first request.
     const env = metaEnv()
+    const config = runtimeConfig()
     return resolveBaseUrl({
       runtime,
-      SHOPNEX_URL: env.VITE_SHOPNEX_URL ?? processEnv('SHOPNEX_URL'),
-      SHOPNEX_PUBLIC_URL: env.VITE_SHOPNEX_PUBLIC_URL ?? processEnv('SHOPNEX_PUBLIC_URL'),
+      SHOPNEX_URL: config.apiUrl ?? env.VITE_SHOPNEX_URL ?? processEnv('SHOPNEX_URL'),
+      SHOPNEX_PUBLIC_URL: config.apiUrl ?? env.VITE_SHOPNEX_PUBLIC_URL ?? processEnv('SHOPNEX_PUBLIC_URL'),
     })
   }
   return resolveBaseUrl({
