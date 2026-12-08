@@ -27,7 +27,7 @@ async function addToCart(page: import('@playwright/test').Page, path: string, ti
   await page.goto(path)
   await waitForHydration(page)
   await page.getByRole('button', { name: /add to cart/i }).click()
-  await expect(page.getByRole('complementary', { name: 'Cart' })).toContainText(title)
+  await expect(page.getByRole('dialog', { name: 'Cart' })).toContainText(title)
 }
 
 test.beforeEach(async ({ page }) => {
@@ -93,12 +93,12 @@ test('an order page never claims paid for a pending order', async ({ page }) => 
   await expect(page.getByRole('main').getByText('Bud Vase').first()).toBeVisible()
 
   await page.getByLabel('Email').fill('demo.buyer@example.com')
-  await page.getByLabel('First name').fill('Asha')
+  await page.getByLabel('Full name').fill('Asha')
   await page.getByLabel('Last name').fill('Rao')
-  await page.getByLabel('Street address').fill('12 Puja Lane')
+  await page.getByLabel('Address line').fill('12 Puja Lane')
   await page.getByLabel('City').fill('Pune')
-  await page.getByLabel('State / province').fill('Maharashtra')
-  await page.getByLabel('PIN / postal code').fill('411001')
+  await page.getByLabel('State').fill('Maharashtra')
+  await page.getByLabel('PIN code').fill('411001')
   await page.getByLabel('Phone').fill('9876543210')
   await page.getByRole('button', { name: 'Continue to shipping' }).click()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
@@ -126,12 +126,12 @@ test('placing an order twice on a slow network creates one order', async ({ page
   await waitForHydration(page)
 
   await page.getByLabel('Email').fill('demo.buyer@example.com')
-  await page.getByLabel('First name').fill('Asha')
+  await page.getByLabel('Full name').fill('Asha')
   await page.getByLabel('Last name').fill('Rao')
-  await page.getByLabel('Street address').fill('12 Puja Lane')
+  await page.getByLabel('Address line').fill('12 Puja Lane')
   await page.getByLabel('City').fill('Pune')
-  await page.getByLabel('State / province').fill('Maharashtra')
-  await page.getByLabel('PIN / postal code').fill('411001')
+  await page.getByLabel('State').fill('Maharashtra')
+  await page.getByLabel('PIN code').fill('411001')
   await page.getByLabel('Phone').fill('9876543210')
   await page.getByRole('button', { name: 'Continue to shipping' }).click()
   await page.getByRole('button', { name: 'Continue to payment' }).click()

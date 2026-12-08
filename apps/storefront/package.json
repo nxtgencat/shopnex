@@ -7,12 +7,13 @@
     "build": "vite build",
     "start": "node server.mjs",
     "typecheck": "tsc --noEmit",
-    "seed:demo": "tsx --env-file-if-exists=../../.env scripts/seed-demo.ts",
-    "test": "tsx --test \"tests/*.test.ts\"",
+    "seed:demo": "node --import tsx --env-file-if-exists=../../.env scripts/seed-demo.ts",
+    "test": "node --import tsx --test \"tests/*.test.ts\"",
     "test:e2e": "playwright test",
-    "test:integration": "tsx --test \"tests/integration/*.test.ts\""
+    "test:integration": "node --import tsx --test \"tests/integration/*.test.ts\""
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@hono/node-server": "^2.1.6",
     "@shopnex/storefront-sdk": "workspace:*",
     "@tanstack/react-query": "^5.107.1",
@@ -26,17 +27,19 @@
     "react-dom": "^19.3.1",
     "react-icons": "5.7.0",
     "sanitize-html": "^2.18.1",
-    "zod": "catalog:"
+    "three": "0.128.0",
+    "zod": "catalog:",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@playwright/test": "1.65.0",
     "@shopnex/db": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/router-plugin": "^1.170.0",
     "@types/node": "catalog:",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/sanitize-html": "^2.16.2",
+    "@types/three": "0.128.0",
     "@vitejs/plugin-react": "^6.3.0",
     "drizzle-orm": "catalog:",
     "tailwindcss": "catalog:",

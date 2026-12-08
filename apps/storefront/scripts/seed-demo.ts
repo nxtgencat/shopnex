@@ -278,6 +278,16 @@ async function seedMenus(db: Db, shopId: string): Promise<void> {
   `)
 }
 
+/**
+ * Every seeded product image and collection tint is drawn in the brand's burgundy rather than its own palette colour.
+ *
+ * The demo used to give each product one of five accents, which made the catalogue read as five unrelated shops — and, in
+ * the hero, as a colour that changed with every rotation. The artwork stays per-product (each one keeps its own silhouette
+ * and `shape`); only the colour is shared, and it is the design's primary ink (#2b0d14), the same near-black as the selected
+ * nav pill and the primary buttons.
+ */
+const BRAND_ACCENT = '#2b0d14'
+
 interface DemoProduct {
   slug: string
   title: string
@@ -298,19 +308,19 @@ const COLLECTIONS: { slug: string; title: string; description: string; accent: s
     slug: 'home-decor',
     title: 'Home décor',
     description: 'Vases, trays and small objects for the room you actually live in.',
-    accent: '#b5705e',
+    accent: BRAND_ACCENT,
   },
   {
     slug: 'devotional',
     title: 'Devotional',
     description: 'Diyas and kalash for the evening aarti, made to be used rather than kept in a box.',
-    accent: '#d1a45f',
+    accent: BRAND_ACCENT,
   },
   {
     slug: 'anime-figures',
     title: 'Anime figures',
     description: 'Original characters, printed in one piece and finished by hand.',
-    accent: '#e9a3ad',
+    accent: BRAND_ACCENT,
   },
 ]
 
@@ -322,7 +332,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'A spiral-ribbed vase with a silky wall. Holds dried stems or one bold bloom.',
     price: 149900,
     collection: 'home',
-    accent: '#b5705e',
+    accent: BRAND_ACCENT,
     shape: 0,
     sizes: ['S · 12 cm', 'M · 18 cm', 'L · 26 cm'],
   },
@@ -333,7 +343,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'A slim ribbed bud vase for a single stem, sized for a windowsill.',
     price: 74900,
     collection: 'home',
-    accent: '#d9788a',
+    accent: BRAND_ACCENT,
     shape: 0,
   },
   {
@@ -343,7 +353,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'A lotus-petal lamp for evening aarti. Fits a standard tealight or oil wick.',
     price: 89900,
     collection: 'devotional',
-    accent: '#d1a45f',
+    accent: BRAND_ACCENT,
     shape: 1,
   },
   {
@@ -354,7 +364,7 @@ const PRODUCTS: DemoProduct[] = [
     price: 159900,
     compareAt: 189900,
     collection: 'devotional',
-    accent: '#a3203a',
+    accent: BRAND_ACCENT,
     shape: 1,
   },
   {
@@ -364,7 +374,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'A kalash with a smooth belly and crowned coconut top, sized for a puja shelf.',
     price: 119900,
     collection: 'devotional',
-    accent: '#d1a45f',
+    accent: BRAND_ACCENT,
     shape: 2,
   },
   {
@@ -374,7 +384,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'An original wandering-swordsman figure with scarf and blade, printed as one piece.',
     price: 229900,
     collection: 'anime',
-    accent: '#a3203a',
+    accent: BRAND_ACCENT,
     shape: 3,
     sizes: ['12 cm', '18 cm'],
   },
@@ -385,7 +395,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'A sleepy guardian cat with a curled tail, an original character design.',
     price: 179900,
     collection: 'anime',
-    accent: '#e9a3ad',
+    accent: BRAND_ACCENT,
     shape: 4,
   },
   {
@@ -395,7 +405,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'A continuous knot sculpture, printed in one piece. It quietly commands a shelf.',
     price: 129900,
     collection: 'home',
-    accent: '#d9788a',
+    accent: BRAND_ACCENT,
     shape: 4,
   },
   {
@@ -405,7 +415,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'A shallow tray with a lifted rim, for keys, rings and the small things that roam.',
     price: 99900,
     collection: 'home',
-    accent: '#b5705e',
+    accent: BRAND_ACCENT,
     shape: 4,
   },
   {
@@ -415,7 +425,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'A low dish that catches ash, with a hole sized for a standard agarbatti.',
     price: 59900,
     collection: 'devotional',
-    accent: '#d1a45f',
+    accent: BRAND_ACCENT,
     shape: 4,
   },
   {
@@ -425,7 +435,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'A small moon-faced figure that sits on a shelf and looks unimpressed. Sold out for now.',
     price: 139900,
     collection: 'anime',
-    accent: '#e9a3ad',
+    accent: BRAND_ACCENT,
     shape: 3,
     soldOut: true,
   },
@@ -436,7 +446,7 @@ const PRODUCTS: DemoProduct[] = [
     description: 'A bowl with a rolling rim, for fruit or nothing at all.',
     price: 109900,
     collection: 'home',
-    accent: '#b5705e',
+    accent: BRAND_ACCENT,
     shape: 1,
   },
 ]

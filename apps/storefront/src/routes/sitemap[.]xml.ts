@@ -1,7 +1,8 @@
+import { serverEnvironment } from '@/lib/env'
 import { createFileRoute } from '@tanstack/react-router'
 import type { Collection, Page, Product } from '@shopnex/storefront-sdk'
-import { apiClient } from '@/lib/api/shopnex'
-import type { Connection } from '@/lib/api/queries'
+import { apiClient } from '@/data/api/client'
+import type { Connection } from '@/data/api/queries'
 import { buildSitemap, type SitemapEntry } from '@/lib/seo/sitemap'
 import { log } from '@/lib/log'
 
@@ -19,7 +20,7 @@ export const Route = createFileRoute('/sitemap.xml')({
     handlers: {
       GET: async ({ request }) => {
         const client = apiClient()
-        const origin = (typeof process !== 'undefined' && process.env.APP_URL) || new URL(request.url).origin
+        const origin = serverEnvironment().APP_URL || new URL(request.url).origin
         const empty = { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
         const quietly = async <T,>(promise: Promise<T>, what: string): Promise<T> => {
           try {

@@ -22,7 +22,6 @@ test('the component vocabulary is carried over', () => {
     '.pill',
     '.hero',
     '.reveal',
-    '.rings',
     '.mq',
     '.cats',
     '.grid',

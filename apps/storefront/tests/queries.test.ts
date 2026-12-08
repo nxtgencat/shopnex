@@ -2,8 +2,8 @@
 // request — a cart query with a null token must never reach the network.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cartQuery, checkoutOptionsQuery, productQuery, productsQuery } from '../src/lib/api/queries'
-import type { StorefrontClient } from '../src/lib/api/shopnex'
+import { cartQuery, checkoutOptionsQuery, productQuery, productsQuery } from '../src/data/api/queries'
+import type { StorefrontClient } from '../src/data/api/client'
 
 const calls: unknown[] = []
 const fakeClient = {

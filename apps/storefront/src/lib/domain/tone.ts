@@ -1,29 +1,42 @@
-/**
- * Colour is the design's one expressive dimension and it must come from the product, not from a list in the bundle.
- *
- * The merchant can set an `accent` custom field on a product or a collection (the admin exposes custom fields); when it is
- * a hex colour, the mesh uses exactly that. When it is absent, the tone is derived from the handle with a stable hash, so
- * the same product keeps the same colour across renders, sessions and the server — and no two neighbouring cards in a grid
- * are likely to collide.
- *
- * The palette is the reference's own five mesh colours, so a derived tone still belongs to the design.
- */
-export const ACCENTS = ['#a3203a', '#b5705e', '#d1a45f', '#d9788a', '#e9a3ad'] as const
+import { palette } from '@/styles/palette'
 
+/**
+ * The colour the storefront uses wherever it does not take a merchant's own accent.
+ *
+ * It is the design's primary ink — the near-black the selected nav pill, the primary buttons and the "on" controls are drawn
+ * in (`--ink`, #2b0d14 in `tokens.css`). The mesh builds a light and a dark stop from it with `color-mix`, so it renders as a
+ * deep warm charcoal rather than a flat black.
+ */
+export const BRAND = palette.ink
+
+/**
+ * The tone for a product or collection: the mesh behind it, its card's accent, the swatch on a variant.
+ *
+ * A merchant who sets an `accent` custom field gets exactly that colour — that is real customisation and it wins. With no
+ * field set, the tone is the shop's primary ink, the same near-black the selected nav pill and the primary buttons use.
+ *
+ * Two earlier fallbacks were tried and dropped: one of five palette colours chosen by hashing the handle (which made a
+ * catalogue read as five unrelated shops and the hero change hue every rotation), and a burgundy mesh (which put a dark red
+ * behind every photograph and read as a wash). The ink is what the design already uses for its selected states, so a mesh in
+ * it looks intentional next to the nav rather than like a colour someone forgot to set.
+ */
 export function accentFor(resource: { handle?: string | null; customFields?: Record<string, string | number | boolean> }): string {
   const explicit = resource.customFields?.accent
   if (typeof explicit === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(explicit)) return explicit
-  return ACCENTS[stableIndex(resource.handle ?? '', ACCENTS.length)] ?? ACCENTS[0]
+  return BRAND
 }
 
-/** FNV-1a over the handle: small, stable, and identical on the server and in the browser. */
-export function stableIndex(value: string, length: number): number {
-  let hash = 0x811c9dc5
-  for (let i = 0; i < value.length; i += 1) {
-    hash ^= value.charCodeAt(i)
-    hash = Math.imul(hash, 0x01000193)
-  }
-  return Math.abs(hash) % length
+/**
+ * A rotating tone for content that has no merchant colour of its own — the testimonial cards.
+ *
+ * These are decoration, not data: the cards sit side by side, and three identical panels read as one broken block rather than
+ * as three voices. The order is fixed rather than hashed, so the first card is always the same colour on every render and on
+ * the server. It starts one step past the brand so the first card is not a near-black slab next to a cream page.
+ */
+const TONES = [palette.burgundy, palette.terracotta, palette.gold, palette.rose, palette.blush] as const
+
+export function toneAt(index: number): string {
+  return TONES[index % TONES.length] ?? TONES[0]
 }
 
 /** Whether a product image can be shown; the design's mesh is the fallback, never a broken-image icon. */

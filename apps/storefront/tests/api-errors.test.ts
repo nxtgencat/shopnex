@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { messageForError } from '../src/lib/api/errors'
-import { resolveBaseUrl } from '../src/lib/api/client'
+import { messageForError } from '../src/data/api/errors'
+import { resolveBaseUrl } from '../src/data/api/base-url'
 
 const orpc = (code: string, data: unknown = {}) => ({ code, data, message: 'x', status: 400 })
 

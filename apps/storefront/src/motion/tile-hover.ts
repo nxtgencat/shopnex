@@ -8,8 +8,8 @@ import { prefersReducedMotion } from '@/motion/smooth-scroll'
  *
  * - the hovered `.tile`/`.cat` rises 10 px and scales 1.025 on `elastic.out(1,.5)`; leaving settles it on
  *   `elastic.out(1,.6)` over 1.1s;
- * - its image slides up to 16 px against the pointer on `power3.out`, and `--gx`/`--gy` are written so `.glr`'s radial
- *   sheen follows the pointer;
+ * - its image slides up to 16 px against the pointer on `power3.out`, which is what makes the card read as a solid object
+ *   tilting under the pointer rather than a flat picture;
  * - a pointerdown scales a tile to .97, and a pointerup that is not still hovering settles it.
  *
  * Two deliberate differences, both about not being wrong on a device without a pointer:
@@ -48,8 +48,6 @@ export function useTileHover(): void {
         if (image) {
           gsap.to(image, { x: (0.5 - x) * 16, y: (0.5 - y) * 16, duration: 0.7, ease: 'power3.out', overwrite: 'auto' })
         }
-        target.style.setProperty('--gx', `${x * 100}%`)
-        target.style.setProperty('--gy', `${y * 100}%`)
       }
 
       // The design's magnetic buttons (`.mag`): a control leans toward the pointer by up to 32% / 40% of its half-size. The

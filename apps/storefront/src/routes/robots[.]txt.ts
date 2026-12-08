@@ -1,3 +1,4 @@
+import { serverEnvironment } from '@/lib/env'
 import { createFileRoute } from '@tanstack/react-router'
 
 /**
@@ -8,7 +9,7 @@ export const Route = createFileRoute('/robots.txt')({
   server: {
     handlers: {
       GET: ({ request }) => {
-        const origin = (typeof process !== 'undefined' && process.env.APP_URL) || new URL(request.url).origin
+        const origin = serverEnvironment().APP_URL || new URL(request.url).origin
         const body = [
           'User-agent: *',
           'Allow: /',

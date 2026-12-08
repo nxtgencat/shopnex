@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import './theme.css';
 
 /*
  * `tokens.css` is the design's own stylesheet, carried verbatim: the four faces, the reset, every component rule and every
@@ -92,14 +93,23 @@
   color: #b3261e;
 }
 
+/*
+ * The stand-in when a product has no image at all: the design's mesh in the brand colour, so a missing photograph reads as
+ * the shop's own surface rather than as a grey box or a broken-image icon. `--c` is inherited from the card's own accent,
+ * which is now the brand colour too — the gradient is only there to give the mesh a little light.
+ */
 .img-fallback {
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: var(--g), linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(43, 13, 20, 0.08));
-  color: rgba(43, 13, 20, 0.45);
+  background:
+    var(--g),
+    radial-gradient(70% 60% at 30% 20%, color-mix(in srgb, var(--c, #a3203a) 62%, #fff), transparent 68%),
+    radial-gradient(80% 70% at 75% 90%, color-mix(in srgb, var(--c, #a3203a) 74%, #000), transparent 70%),
+    var(--c, #a3203a);
+  color: color-mix(in srgb, var(--c, #a3203a) 30%, #fff);
 }
 
 .img-fallback svg {
@@ -361,74 +371,205 @@ body:has(#qvm[style*='grid']) .wafab {
 }
 
 /*
- * The brand mark, from the shop's own logo (`public/static/brand/srishti-icon.svg`, drawn inline so it can take `currentColor`).
+ * The footer's surface: the design's noise texture, at a low enough strength that it reads as paper rather than as grain.
  *
- * The flame is tall and narrow — 0.648:1 — so a square box would leave it swimming. The box is the flame's own proportion at the
- * nav's 34 px height, which is what keeps it optically the same weight as the 34 px icons the design uses beside it.
+ * The footer is a large flat dark area — the biggest uninterrupted colour on the page — and flat ink at this size bands on
+ * 8-bit displays and looks like untextured plastic next to the mesh cards above it.
+ *
+ * `--g` is the same `feTurbulence` tile every `.mesh` surface uses, but it cannot go on `background` here the way the mesh
+ * uses it: that tile is 30% alpha and is designed to sit under bright gradients, so over near-black ink it disappears. It
+ * goes on a pseudo-element instead, tiled, at a strength that survives the dark and still does not read as static. `overlay`
+ * keeps the ink's hue and only modulates luminance.
  */
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 34px;
+.ft {
+  position: relative;
+  overflow: hidden;
+}
+
+.ft::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--g);
+  background-repeat: repeat;
+  opacity: 0.55;
+  mix-blend-mode: overlay;
+}
+
+/* Everything the footer renders sits above the grain. */
+.ft > * {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * The footer brand: the same artwork as the nav, at the scale the reference gives its ghost word.
+ *
+ * `.ft .big` put the shop name at 260 px. The wordmark is a lockup already, so it takes a width-led size instead of a
+ * height-led one: 44% of the footer's own width, capped so it does not run edge to edge on a wide screen. Opacity matches
+ * the ghost word's .92 so it sits back the way the reference's did.
+ */
+.ft-brand {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+
+.ft .ft-wordmark {
+  display: block;
+  width: min(44%, 520px);
+  height: auto;
+  color: var(--cream);
+  opacity: 0.92;
+}
+
+@media (max-width: 819px) {
+  .ft .ft-wordmark {
+    width: min(62%, 340px);
+  }
+}
+
+/*
+ * Both marquee bands — the one under the hero and the one above the footer.
+ *
+ * The design draws the footer band as an inset pill (99px radius, 50px side margins) at roughly half the type size of the
+ * hero band. On this storefront the two read as the same object at different sizes, so they are made identical: full-bleed,
+ * square-edged, and one type scale shared between them.
+ *
+ * Two things to keep in mind when editing this:
+ *
+ * 1. The `.mq.alt` selectors are written at the same specificity as the reference's own (`.mq.alt .mqt`, 0,3,0). A plain
+ *    `.mq .mqt` loses to it, which is how the footer kept the reference's smaller size after the width had already changed.
+ * 2. The footer band keeps a top margin. Dropping it along with the side margins put the band flush against the newsletter
+ *    card above it, so the two read as one broken block; the band needs its own air, the same as any other section.
+ */
+.mq,
+.mq.alt {
+  padding: 10px 0;
+  border-radius: 0;
+}
+
+.mq.alt {
+  margin: clamp(28px, 3.4vw, 44px) 0 0;
+}
+
+.mq .mqt,
+.mq.alt .mqt {
+  font-size: clamp(20px, 2.6vw, 36px);
+  gap: 22px;
+}
+
+.mq .mqt i,
+.mq.alt .mqt i {
+  border-width: 1px;
+}
+
+@media (max-width: 819px) {
+  .mq,
+  .mq.alt {
+    padding: 8px 0;
+  }
+
+  .mq.alt {
+    margin-top: 22px;
+  }
+
+  .mq .mqt,
+  .mq.alt .mqt {
+    font-size: clamp(16px, 4.2vw, 24px);
+    gap: 16px;
+  }
+}
+
+/*
+ * The splash mark.
+ *
+ * The design printed the shop name as a text node at `clamp(50px,12vw,160px)` with `.out` (an outlined fill). The lockup is
+ * already a drawing, so it takes a width-led size instead: a script wordmark at a 160 px font-size would run off a phone
+ * long before it ran out of height.
+ *
+ * This lives here rather than in tokens.css because tokens.css is the reference design carried verbatim (and restored as
+ * such); a rule for a component the reference never had belongs in the app's own sheet.
+ */
+#cur .cur-wordmark {
+  display: block;
+  width: min(58vw, 420px);
+  height: auto;
+  color: var(--cream);
+  opacity: 0.94;
+}
+
+@media (max-width: 819px) {
+  #cur .cur-wordmark {
+    width: min(74vw, 300px);
+  }
+}
+
+/*
+ * Visible to a screen reader, not to the eye. Used where the artwork carries the visual name and the text would repeat it.
+ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * The brand: the Srishti Artlier wordmark, inlined from the logo (`components/shared/brand-wordmark.tsx`).
+ *
+ * The artwork is 1.87:1, so its height is what fixes its width. At the nav's 26 px the letters are ~14 px tall, which is the
+ * largest the script stays legible at inside a 56–64 px pill; the design's own `.brand svg` box is overridden here because it
+ * was sized for a square flame, not a lockup.
+ *
+ * Colour is `currentColor`, so `.nav.dark` inverting the nav to cream carries the mark with it — no second rule needed.
+ */
+.brand .brand-wordmark {
+  display: block;
+  width: auto;
+  height: 26px;
   flex: none;
-  color: var(--ink);
+  color: inherit;
   transition: color 0.4s;
 }
 
-.brand-mark svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+/* The flame alone is the fallback at widths where the lockup would close up; the nav shows one or the other. */
+.brand .brand-flame {
+  display: none;
+  width: 20px;
+  height: 30px;
+  flex: none;
+  color: inherit;
 }
 
-.nav.dark .brand-mark {
-  color: var(--cream);
-}
-
-/*
- * The name beside the mark.
- *
- * The design sets `.brand` at letter-spacing .06em (v12 raises it to .1em) because its own wordmark was a short uppercase word.
- * "Srishti Artlier" is two words and 50% longer, so the tracking comes down to the display face's own tight setting and the
- * name is set in its natural case — the logo's script wordmark is mixed case, and upper-casing it would neither fit nor match.
- */
-.brand .bn {
-  font-family: var(--fd);
-  font-weight: 800;
-  font-size: 19px;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  text-transform: none;
-  white-space: nowrap;
-}
-
-/*
- * The name at phone widths.
- *
- * "Srishti Artlier" is 152 px at 19 px, which does not fit beside the actions on a 320–390 px phone. It steps down twice rather
- * than wrapping or truncating: a two-word shop name broken across lines in a 52 px bar is worse than a smaller lockup.
- */
 @media (max-width: 819px) {
-  .brand .bn {
-    font-size: 16px;
+  .brand .brand-wordmark {
+    height: 22px;
   }
 
-  .brand-mark {
-    height: 30px;
-    width: 19px;
+  .brand .brand-flame {
+    width: 17px;
+    height: 26px;
   }
 }
 
+/*
+ * Under 390 px the wordmark's own letters would sit at ~11 px and the script's counters fill in, so the flame stands alone.
+ * The link keeps its `aria-label`, so nothing is lost to a screen reader.
+ */
 @media (max-width: 389px) {
-  .brand .bn {
-    font-size: 14px;
-    letter-spacing: -0.03em;
+  .brand .brand-wordmark {
+    display: none;
   }
 
-  .brand-mark {
-    height: 26px;
-    width: 17px;
+  .brand .brand-flame {
+    display: block;
   }
 }
 
@@ -540,43 +681,7 @@ body:has(#qvm[style*='grid']) .wafab {
   }
 }
 
-/*
- * The account link's two homes.
- *
- * The bar has one row and three things that want it: the brand, the actions, and "Shop all". The account link cannot sit in that
- * row beside a 113 px brand, a cart chip, a menu button and the catalogue button on a phone, so it follows the medium it is
- * presented in: wherever the menu button exists (below 820 px) the account is a row *inside* the menu panel; at 820 px and up,
- * where the panel does not exist, it is a chip in the bar.
- *
- * That is one home at every width and never both, so the link is never duplicated and never unreachable. Both are text — "Account"
- * — because the account is a word here, not a symbol, so the chip is a normal `.chip` (not `.ic`) and has no icon and no
- * `aria-label`: its own text is its label.
- *
- * `site-header.tsx` renders both; these rules decide which one is on screen.
- */
-.m-account {
-  /* Outranks the reference's `.pill a { display: grid }` (0,1,1), which would otherwise show the row at every width. */
-  display: none;
-}
-
-.nav .pill .m-account {
-  display: none;
-}
-
-@media (max-width: 819px) {
-  /*
-   * The panel's account row is one of the section links, so it carries no styling of its own: it inherits the panel's height,
-   * radius, padding and font from `.nav .pill a` (tokens.css 223), exactly like Home, Shop and Contact. All this rule states is
-   * that the row exists here.
-   */
-  .nav .pill .m-account {
-    display: grid;
-  }
-
-  .acct {
-    display: none;
-  }
-}
+.nav .pill .m-account { display: none; }
 
 /*
  * The back control's arrow.
@@ -763,4 +868,522 @@ body:has(#qvm[style*='grid']) .wafab {
   background: var(--ink);
   color: #fff;
   border-color: var(--ink);
+}
+
+/* Keep the reference rail and sheet positioning. Base UI supplies the option and focus state. */
+.filter-select-positioner {
+  position: static !important;
+  transform: none !important;
+}
+
+.filter-select-positioner[hidden] {
+  display: none;
+}
+
+.dd-o[data-highlighted] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+/* Preserve the shadow cast by the closed sheet without eagerly loading its controls. */
+.closed-cart-shadow {
+  position: fixed;
+  z-index: 85;
+  inset: 0 0 0 auto;
+  width: min(400px, 100vw);
+  transform: translateX(102%);
+  box-shadow: -24px 0 60px -30px rgba(43,13,20,.5);
+  pointer-events: none;
+}
+
+.mqt { will-change: auto; gap: 0; }
+.mqt[data-active] { will-change: transform; }
+
+.marquee-group, .marquee-cycle {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.marquee-cycle {
+  --marquee-gap: 36px;
+  gap: var(--marquee-gap);
+  padding-inline-end: var(--marquee-gap);
+}
+.mq.alt .mqt { gap: 0; }
+/* The footer band takes the hero band's word spacing too; both are matched by size, not by the reference's smaller pair. */
+.mq.alt .marquee-cycle { --marquee-gap: 22px; }
+
+@media (max-width: 819px) {
+  .mq.alt .marquee-cycle { --marquee-gap: 16px; }
+}
+
+.ph.catalog-heading {
+  min-height: 0;
+  padding-top: calc(var(--top) + 8px);
+  padding-bottom: clamp(20px, 3vw, 36px);
+}
+.catalog-heading .crm { margin-bottom: 14px; }
+.catalog-heading .back { width: 36px; height: 36px; }
+.catalog-heading .h1 { font-size: clamp(38px, 5.8vw, 76px); }
+.catalog-heading .pbg img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+
+.nav .pill[aria-label="Sections"] a {
+  flex: none;
+  white-space: nowrap;
+  background: transparent;
+  color: var(--ink) !important;
+}
+.nav .pill[aria-label="Sections"] a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.nav .pill[aria-label="Sections"] a.on { background: var(--ink); color: var(--cream) !important; }
+.nav .pill a.on::after { content: none; }
+.nav .mbtn[hidden] { display: none; }
+
+@media (min-width: 820px) {
+  .nav .pill[aria-label="Sections"] {
+    position: static;
+    max-width: 100%;
+    min-width: 0;
+    transform: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--s2) !important;
+  }
+  .nav { gap: clamp(8px, 1.5vw, 24px); }
+  .nav .acts { flex: none; }
+}
+
+@media (max-width: 819px) {
+  .nav .pill[aria-label="Sections"] {
+    align-items: stretch;
+    max-height: calc(100dvh - 86px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+    gap: 2px;
+    border: 1px solid var(--bd) !important;
+    border-radius: 20px;
+    background: var(--s1) !important;
+  }
+  .nav .pill[aria-label="Sections"] a {
+    height: 42px;
+    justify-content: flex-start;
+    border-radius: 10px;
+    padding-inline: 14px;
+  }
+  .nav .pill[aria-label="Sections"] a.on {
+    color: var(--ink) !important;
+    background: var(--s2);
+    font-weight: 700;
+    box-shadow: inset 3px 0 var(--color-rose);
+  }
+  .nav .acts .acct { display: none; }
+  .nav .pill[aria-label="Sections"] .m-account { display: flex; }
+  #fl .ftool.flw.open { overflow: hidden; }
+  .filter-sheet-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    padding: 4px;
+  }
+  .filter-sheet-scroll > * { flex-shrink: 0; }
+}
+
+/* ===== The About page ===== */
+
+/*
+ * The About header sits on an ink mesh, so it takes the design's light-on-dark treatment the way `.how` does: cream text and
+ * a light stroke for the outline variant. Without this the heading and lead inherit ink on ink and disappear.
+ */
+.ph.about-head {
+  color: var(--cream);
+  --sk: var(--cream);
+  padding-bottom: clamp(56px, 7vw, 96px);
+}
+
+.ph.about-head .lead {
+  color: color-mix(in srgb, var(--cream) 82%, transparent);
+  max-width: 68ch;
+}
+
+.ph.about-head .crm,
+.ph.about-head .crm a,
+.ph.about-head .crm span {
+  color: color-mix(in srgb, var(--cream) 78%, transparent);
+}
+
+.ph.about-head .back {
+  border-color: color-mix(in srgb, var(--cream) 45%, transparent);
+  color: var(--cream);
+}
+
+/*
+ * Each section is a two-column row — the label and heading on the left, the prose on the right — which is the shape the
+ * reference uses for `.hw` and for the process band.
+ */
+.about-sections {
+  display: grid;
+  gap: clamp(48px, 6vw, 88px);
+}
+
+.about-section {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) 1.1fr;
+  gap: clamp(24px, 5vw, 72px);
+  align-items: start;
+  padding-block-end: clamp(40px, 5vw, 72px);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.about-section:last-child {
+  border-bottom: 0;
+  padding-block-end: 0;
+}
+
+.about-heading .mono {
+  display: block;
+  margin-bottom: 10px;
+  opacity: 0.6;
+}
+
+.about-heading :where(h1, h2, h3) {
+  max-width: 22ch;
+}
+
+.about-body {
+  display: grid;
+  gap: 16px;
+}
+
+.about-body .lead {
+  max-width: 62ch;
+}
+
+@media (max-width: 819px) {
+  .about-section {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .about-heading :where(h1, h2, h3) {
+    max-width: none;
+  }
+}
+
+/*
+ * The PLA material card.
+ *
+ * The same block appears on the product page and on About, so it is one component shape: a mark (leaf over cube), the
+ * material's name and note, three short claims, and the studio's tagline. It sits on the mesh like a `.tst` card rather than
+ * as a plain panel, because it is a statement about what the object is made of, not a form field.
+ */
+.pla-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 18px clamp(20px, 3vw, 40px);
+  align-items: start;
+  padding: clamp(22px, 3vw, 36px);
+  border-radius: var(--radius-card, 22px);
+  color: #fdf6f1;
+}
+
+.pla-mark {
+  display: grid;
+  gap: 4px;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, #fdf6f1 45%, transparent);
+}
+
+.pla-card .mono {
+  opacity: 0.75;
+}
+
+.pla-points {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.pla-points li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.9;
+}
+
+.pla-tagline {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-block-start: 14px;
+  border-top: 1px solid color-mix(in srgb, #fdf6f1 22%, transparent);
+  opacity: 0.75;
+}
+
+/*
+ * The eco badge on the product page: a single quiet line under the price, not a second price block.
+ *
+ * It is the short form of the same claim (plant-derived, plant-based plastic, lightweight) so a shopper meets the material
+ * where the decision is made, without leaving the product.
+ */
+.eco-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 7px 14px 7px 11px;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: var(--radius-pill, 99px);
+  font-size: 12px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.eco-badge svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.eco-badge:hover {
+  border-color: color-mix(in srgb, var(--ink) 38%, transparent);
+  color: var(--ink);
+}
+
+@media (max-width: 819px) {
+  .pla-card {
+    grid-template-columns: 1fr;
+  }
+
+  .pla-points,
+  .pla-tagline {
+    grid-column: 1;
+  }
+}
+
+/* The closing contact row on About: the same buttons the design uses, wrapped. */
+.about-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+@media (max-width: 819px) {
+  .about-contact-links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/*
+ * The section heading in the About grid: larger than body, smaller than a section banner, so it sits beside its prose.
+ *
+ * `.disp` is declared four times in the reference (a face, then three size steps), the last of which is `clamp(22px,2.2vw,28px)`.
+ * A bare `.about-title` ties with those on specificity and loses on source order, which is how the heading rendered at 15px
+ * (the body size, from no rule matching at all). Qualifying with `.disp` puts this one step above them.
+ */
+.disp.about-title {
+  font-size: clamp(26px, 2.9vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+/* ===== The 3D printer in "How it's made" ===== */
+
+/*
+ * The canvas sits where the flat layer stack used to: the right column of `.hw`, square, with a drop shadow so it reads as an
+ * object on the band rather than as a video panel. `aspect-ratio` keeps the square as the column narrows, and the canvas
+ * itself is sized by JS to that square so its backing store is never larger than it needs to be.
+ */
+.pr {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 64vh, 620px);
+  aspect-ratio: 1;
+}
+
+.pr canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 30px 36px rgba(0, 0, 0, 0.35));
+}
+
+/* The readout ("Layer 812 / 1500 · 215 °C"), under the canvas, in the design's mono voice. */
+.pr-caption {
+  justify-self: center;
+  margin: 4px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--cream) 72%, transparent);
+  text-align: center;
+}
+
+@media (max-width: 819px) {
+  .pr {
+    order: -1;
+    width: min(88vw, 36vh);
+  }
+
+  .pr-caption {
+    margin-bottom: 12px;
+  }
+}
+
+/* ===== The 3D printer in "How it's made" ===== */
+
+/*
+ * The canvas sits where the flat layer stack used to: the right column of `.hw`, square, with a drop shadow so it reads as an
+ * object on the band rather than as a video panel. `aspect-ratio` keeps the square as the column narrows, and the canvas
+ * itself is sized by JS to that square so its backing store is never larger than it needs to be.
+ */
+.pr {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 64vh, 620px);
+  aspect-ratio: 1;
+}
+
+.pr canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 30px 36px rgba(0, 0, 0, 0.35));
+}
+
+/* The readout ("Layer 812 / 1500 · 215 °C"), under the canvas, in the design's mono voice. */
+.pr-caption {
+  justify-self: center;
+  margin: 4px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--cream) 72%, transparent);
+  text-align: center;
+}
+
+@media (max-width: 819px) {
+  .pr {
+    order: -1;
+    width: min(88vw, 36vh);
+  }
+
+  .pr-caption {
+    margin-bottom: 12px;
+  }
+}
+
+/*
+ * The order page's header.
+ *
+ * `.ohr` is the design's 64vh confirmation hero, and `.title` inside it is absolutely positioned at `bottom: 44px`. Two things
+ * went wrong when the title was left to that rule:
+ *
+ * 1. At up to 150px, a two-word title's block is taller than the gap between the hero's bottom and the fixed nav, so its top
+ *    edge rose under the nav and the wordmark drew on top of "Order placed".
+ * 2. `.chk` — the design's 84px tick pinned at `top: 96px; right: …` — had no relationship to the breadcrumb on the left, so
+ *    on this page it sat in the same band as the back arrow and the two collided.
+ *
+ * The header is now a normal flow column: breadcrumb, then a tick-and-title row, then the card summary. `.ohr` keeps its mesh
+ * and becomes `height: auto` so it is as tall as its content rather than a fixed fraction of the viewport.
+ *
+ * `--top` is the design's own header clearance (the value `.ph`, `.pdp` and `.chk` already offset by). The selectors are
+ * qualified with `.hero` because the reference's `.title` and `.chk` are single-class rules that would otherwise tie on
+ * specificity and win on source order.
+ */
+.hero.ohr {
+  display: block;
+  height: auto;
+  min-height: 0;
+  padding: calc(var(--top) + clamp(8px, 1.6vw, 18px)) clamp(16px, 3.5vw, 50px) clamp(28px, 4vw, 48px);
+}
+
+.hero.ohr .crm {
+  margin: 0 0 clamp(18px, 3vw, 32px);
+}
+
+/* The tick and the title, side by side and aligned to the first baseline. */
+.ohr-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 20px);
+}
+
+.hero.ohr .ohr-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: clamp(38px, 4vw, 48px);
+  height: clamp(38px, 4vw, 48px);
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--cream) 55%, transparent);
+  color: var(--cream);
+}
+
+.hero.ohr .title {
+  position: static;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  pointer-events: auto;
+  font-size: clamp(34px, 6vw, 84px);
+  line-height: 1;
+  /* The hero is an ink mesh, so the title takes the design's light-on-dark treatment — the same swap `.how` and `.ph.dk`
+     make. Without it `.disp` inherits `--ink` and the heading is near-black on near-black. */
+  color: var(--cream);
+  --sk: var(--cream);
+}
+
+/* The breadcrumb sits on the same dark mesh. */
+.hero.ohr .crm,
+.hero.ohr .crm a,
+.hero.ohr .crm span,
+.hero.ohr .crm i {
+  color: color-mix(in srgb, var(--cream) 76%, transparent);
+}
+
+/*
+ * The back control, in the reference's own dark-header treatment (`.ph.dk .back`). It is written out rather than reused
+ * because `.ph.dk` is a different element; the values are the reference's: a 20% white fill, a white border, white ink.
+ */
+.hero.ohr .crm .back {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: #fff;
+  color: #fff;
+}
+
+.hero.ohr .crm .back:hover {
+  background: #fff;
+  color: var(--ink);
+}
+
+/* The reference's absolute tick is not used on this page; the inline `.ohr-mark` replaces it. */
+.hero.ohr .chk {
+  display: none;
+}
+
+@media (max-width: 819px) {
+  .hero.ohr .title {
+    font-size: clamp(30px, 8.4vw, 48px);
+  }
 }

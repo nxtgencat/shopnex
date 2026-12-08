@@ -12,7 +12,9 @@
  * still gets correct minor units; only the labels are Indian-rupee amounts. That is the one place this app states a number,
  * and it is a filter preset, not a price.
  */
-import type { CatalogFilterKey } from '@/lib/api/query-keys'
+import { catalogSearchSchema, type CatalogSearch } from '@/data/schemas/catalog-search'
+export type { CatalogSearch } from '@/data/schemas/catalog-search'
+import type { CatalogFilterKey } from '@/data/api/query-keys'
 
 export const PRICE_BANDS = [
   { value: 'all', label: 'Any price' },
@@ -31,35 +33,9 @@ export const SORTS = [
 export type PriceBand = (typeof PRICE_BANDS)[number]['value']
 export type SortValue = (typeof SORTS)[number]['value']
 
-export interface CatalogSearch {
-  q?: string
-  sort?: SortValue
-  price?: PriceBand
-  after?: string
-}
-
-const SORT_VALUES = new Set<string>(SORTS.map((sort) => sort.value))
-const PRICE_VALUES = new Set<string>(PRICE_BANDS.map((band) => band.value))
-
-/**
- * Reads the router's raw search object. TanStack Router hands back `unknown` per key (and arrays for a repeated key), so
- * every field is narrowed here and nothing invalid reaches a query.
- */
 export function parseCatalogSearch(search: Record<string, unknown>): CatalogSearch {
-  const result: CatalogSearch = {}
-
-  const q = typeof search.q === 'string' ? search.q.trim() : ''
-  if (q.length > 0) result.q = q
-
-  const sort = typeof search.sort === 'string' && SORT_VALUES.has(search.sort) ? search.sort : undefined
-  if (sort) result.sort = sort as SortValue
-
-  const price = typeof search.price === 'string' && PRICE_VALUES.has(search.price) ? search.price : undefined
-  if (price) result.price = price as PriceBand
-
-  if (typeof search.after === 'string' && search.after.trim().length > 0) result.after = search.after
-
-  return result
+  const { q, sort, price, after } = catalogSearchSchema.parse(search)
+  return { ...(q ? { q } : {}), ...(sort ? { sort } : {}), ...(price ? { price } : {}), ...(after ? { after } : {}) }
 }
 
 /** The request the API receives. Only the keys that mean something are sent, so the URL and the cache key agree. */

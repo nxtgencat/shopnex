@@ -3,7 +3,7 @@
 // shopper who has just placed an order can never start another.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isGoneCart } from '../src/features/cart/use-add-to-cart'
+import { isGoneCart } from '../src/features/cart/hooks/use-add-to-cart'
 
 // What @orpc/client actually throws: `{ defined: true, code, status, data }`
 const orpcError = (code: string, status: number, data?: unknown) => ({ defined: true, code, status, data })

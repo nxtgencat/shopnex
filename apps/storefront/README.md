@@ -36,26 +36,38 @@ pnpm --filter @shopnex/storefront-app start             # node server.mjs, PORT 
 
 `server.mjs` reads `.env` itself (Vite reads it for dev/build only); a real environment variable always wins.
 
-## How it is put together
+## Source structure
 
-- **Routes** (`src/routes`): `/`, `/shop`, `/search`, `/products/$handle`, `/collections/$handle`, `/pages/$handle` are
-  server-rendered with real `<title>`, meta, canonical, Open Graph and JSON-LD; `/cart`, `/checkout`, `/account`,
-  `/orders/$id` and `/payment/status` are client-rendered because their credential is a browser-held token.
-- **Data** (`src/lib/api`): one TanStack Query layer over `@shopnex/storefront-sdk`. SSR calls the API origin directly;
-  the browser calls the public origin. There is no proxy, no cookie and no server session.
-- **Identity**: the customer token and the cart token live in `localStorage` (`layered.customer-token`,
-  `layered.cart-id`), exactly as the SDK expects. A 401 clears the customer token once and keeps the cart.
-- **Design**: the tokens and component rules in `src/styles/tokens.css` are the design's own; `app.css` adds the states
-  the design does not draw (skeletons, empty states, field errors, the image fallback, prose).
-- **Security**: a per-request nonce CSP (`src/server/csp.ts`, attached in `src/start.ts`), no third-party scripts until
-  the shopper consents, and all API HTML passes through `src/lib/safe-html.tsx`.
+```text
+src/
+├── app/            # Document shell, navigation, provider wiring and query client
+├── components/
+│   ├── shared/     # Product tiles, brand, fallback and contact elements
+│   └── ui/         # Base UI select wrappers and shared visual primitives
+├── data/
+│   ├── api/        # HTTP client, resource repositories, query options, keys and error messages
+│   └── schemas/    # API response parsing and catalog URL validation
+├── features/       # Route views, components, hooks and the cart drawer store
+├── lib/            # Env, browser token store, domain rules, formatting and SEO
+├── motion/         # Scroll engine, locks, reveal observers and interaction effects
+├── routes/         # TanStack Start URLs, loaders, metadata and HTTP handlers
+├── server/         # CSP and local test infrastructure
+└── styles/         # Reference cascade and Tailwind v4 theme variables
+```
+
+- TanStack Start keeps the existing server-rendered catalog and public URLs. Cart, checkout, account and order credentials are available to browser queries only.
+- ShopNex repositories use the existing SDK transport and validate each successful response with the matching contract schema. A private API origin serves SSR and the public API origin serves browser requests.
+- TanStack Query owns catalog and shopper data. Zustand owns the cart drawer and browser-token subscriptions. Tokens use the existing raw localStorage keys and stay independent on sign-out.
+- Base UI supplies dialog and listbox focus handling. The existing layout cascade, brand assets and Lenis/GSAP behavior provide the visual reference. Drawer, quick view and filter popups load on demand.
+- Per-request CSP, consent, API HTML sanitization, robots, sitemap and product structured data stay part of the storefront.
+- The [migration map](docs/migration-map.md) records compatibility and observed differences. [Performance findings](docs/perf-findings.md) contain the original and comparison measurements.
 
 ## Things it deliberately does not do
 
 - **No theme document.** The admin's _Online store → Themes_ editor has no target for this shop: content is edited as
   products, collections, pages and menus. Merchant copy comes from **pages**, never from theme settings.
-- **No fake features.** Wishlist, newsletter, contact form, invoice download, returns, reorder and back-in-stock are not
-  in the Storefront API, so they are absent rather than mocked.
+- **Home content.** Publish merchant pages with the handles `made-in-layers`, `kind-words` and `newsletter` to populate the process, testimonials and newsletter sections. The storefront displays labeled examples or availability copy when content is missing. The newsletter supports a published signup link or a `mailto:` address. The Storefront API has no subscriber endpoint.
+- **Storefront API scope.** Wishlist, contact form, invoice download, returns, reorder and back-in-stock have no storefront integration.
 - **No "₹X away from free shipping".** `ShippingRate` exposes only the price already priced for the cart, so the cart says
   "Free shipping unlocked" or names the cheapest rate — it never invents a distance.
 - **No payment status of its own.** A provider-paid order says "waiting for payment confirmation" and links to the hosted
@@ -84,9 +96,9 @@ retry a failed payment, and what the return page reads.
 | `pnpm --filter @shopnex/storefront-app test`      | `node:test` unit tests and the built-server smoke tests           |
 | `pnpm --filter @shopnex/storefront-app typecheck` | `tsc --noEmit`                                                    |
 | `pnpm --filter @shopnex/storefront-app seed:demo` | idempotent INR demo catalogue, settings, pages and menus          |
-| `tsx server/smtp-sink.ts`                         | local SMTP sink on :1025 (+ `GET :1026/last-code?to=…` for tests) |
+| `node --import tsx server/smtp-sink.ts`                         | local SMTP sink on :1025 (+ `GET :1026/last-code?to=…` for tests) |
 
 ## Local sign-in
 
-Email is off by default. The demo seed points the shop's SMTP at `127.0.0.1:1025`; run `tsx server/smtp-sink.ts` and the
+Email is off by default. The demo seed points the shop's SMTP at `127.0.0.1:1025`; run `node --import tsx server/smtp-sink.ts` and the
 next sign-in code is in the sink. The code is never written to a log.

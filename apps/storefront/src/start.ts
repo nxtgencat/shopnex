@@ -1,5 +1,7 @@
 import { createStart, createMiddleware } from '@tanstack/react-start'
 import { buildCsp } from '@/server/csp'
+import { serverClient } from '@/data/api/client'
+import { serverEnvironment } from '@/lib/env'
 /**
  * Per-request security headers for the whole storefront.
  *
@@ -75,12 +77,7 @@ async function merchantScripts(): Promise<string[]> {
   const now = Date.now()
   if (scriptsCache && now - scriptsCache.at < 60_000) return scriptsCache.urls
   try {
-    const { createStorefrontClient } = await import('@shopnex/storefront-sdk')
-    const client = createStorefrontClient({
-      baseUrl: resolveServerBaseUrl(),
-      publishableKey: process.env.SHOPNEX_PUBLISHABLE_KEY || undefined,
-    })
-    const shop = (await client.shop.get({})) as { scripts?: string[] }
+    const shop = await serverClient().shop.get({})
     scriptsCache = { at: now, urls: shop.scripts ?? [] }
     return scriptsCache.urls
   } catch {
@@ -96,7 +93,8 @@ async function merchantScripts(): Promise<string[]> {
  * does not vary. `SHOPNEX_PUBLIC_URL` wins, then `SHOPNEX_URL`, then `APP_URL` — the same precedence `resolveBaseUrl` uses.
  */
 function publicUrl(): string | undefined {
-  const value = process.env.SHOPNEX_PUBLIC_URL ?? process.env.SHOPNEX_URL ?? process.env.APP_URL
+  const env = serverEnvironment()
+  const value = env.SHOPNEX_PUBLIC_URL ?? env.SHOPNEX_URL ?? env.APP_URL
   return value && value.trim().length > 0 ? value.replace(/\/$/, '') : undefined
 }
 
@@ -130,12 +128,6 @@ export function stampRuntimeConfig(html: string, config: { apiUrl?: string }, no
   return html.includes('</head>') ? html.replace('</head>', `${script}</head>`) : `${script}${html}`
 }
 
-function resolveServerBaseUrl(): string {
-  const url = process.env.SHOPNEX_URL
-  if (!url) throw new Error('SHOPNEX_URL is not set')
-  return url.replace(/\/$/, '')
-}
-
 /**
  * The origin product media is served from, for `img-src` and `connect-src`.
  *
@@ -153,7 +145,8 @@ function resolveServerBaseUrl(): string {
  * deployment where they genuinely differ still loads its images.
  */
 function browserApiOrigins(): string[] {
-  const candidates = [process.env.SHOPNEX_PUBLIC_URL, process.env.APP_URL, process.env.SHOPNEX_URL]
+  const env = serverEnvironment()
+  const candidates = [env.SHOPNEX_PUBLIC_URL, env.APP_URL, env.SHOPNEX_URL]
   const origins: string[] = []
   for (const value of candidates) {
     if (!value || value.trim().length === 0) continue

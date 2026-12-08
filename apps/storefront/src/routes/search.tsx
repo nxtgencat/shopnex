@@ -1,16 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
 import type { Product, Shop } from '@shopnex/storefront-sdk'
-import { CatalogPage } from '@/features/catalog/catalog-page'
 import { parseCatalogSearch, toCatalogQuery } from '@/features/catalog/search-params'
-import { apiClient } from '@/lib/api/shopnex'
-import { productsQuery, shopQuery } from '@/lib/api/queries'
-import type { Connection } from '@/lib/api/queries'
+import { apiClient } from '@/data/api/client'
+import { productsQuery, shopQuery } from '@/data/api/queries'
+import type { Connection } from '@/data/api/queries'
 import { log } from '@/lib/log'
+import { SearchRoute } from '@/features/catalog/components/search-route'
+import { brandName } from '@/lib/brand'
 
-/**
- * `/search` — the same catalogue grid, with the query as its title. An empty or unmatched search is `noindex`: a result
- * page for a typo has no business in a search engine.
- */
 export const Route = createFileRoute('/search')({
   validateSearch: (search: Record<string, unknown>) => parseCatalogSearch(search),
   loaderDeps: ({ search }) => search,
@@ -41,7 +38,7 @@ export const Route = createFileRoute('/search')({
   },
   head: ({ loaderData }) => {
     const shop = loaderData?.shop
-    const name = shop?.name ?? 'Shop'
+    const name = brandName(shop?.name)
     return {
       meta: [
         { title: `Search — ${name}` },
@@ -51,18 +48,3 @@ export const Route = createFileRoute('/search')({
   },
   component: SearchRoute,
 })
-
-function SearchRoute() {
-  const { shop, products, nextCursor } = Route.useLoaderData()
-  const search = Route.useSearch()
-  return (
-    <CatalogPage
-      title={search.q ? `Search: ${search.q}` : 'Search'}
-      language={shop?.languageCode || 'en'}
-      products={products}
-      nextCursor={nextCursor}
-      search={search}
-      basePath="/search"
-    />
-  )
-}

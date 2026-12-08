@@ -1,0 +1,21 @@
+@theme static {
+  --color-ink: #2b0d14;
+  --color-cream: #f5e6df;
+  --color-ink-dark: #2b0a12;
+  --color-paper: #faf1ec;
+  --color-surface: #fffaf7;
+  --color-surface-muted: #f6e9e2;
+  --color-rose: #d9788a;
+  --color-burgundy: #a3203a;
+  --color-terracotta: #b5705e;
+  --color-gold: #d1a45f;
+  --color-blush: #e9a3ad;
+  --color-highlight: #e0707f;
+  --font-display: "Bricolage Grotesque", "Archivo Black", Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-mono: "DM Mono", monospace;
+  --radius-card: 18px;
+  --radius-pill: 99px;
+  --breakpoint-navigation: 820px;
+  --ease-storefront: cubic-bezier(.22,.8,.24,1);
+}

@@ -1,0 +1,657 @@
+Storefront source ledger for interaction, motion, storage, accessibility and media
+
+src/components/app-scripts.tsx:1: import { useEffect, useState } from 'react'
+src/components/app-scripts.tsx:18: const [choice, setChoice] = useState(() => (typeof window === 'undefined' ? null : readConsent()))
+src/components/app-scripts.tsx:20: useEffect(() => {
+src/components/app-scripts.tsx:22: window.addEventListener('shopnex:consent', sync)
+src/components/app-scripts.tsx:23: window.addEventListener('storage', sync)
+src/components/app-scripts.tsx:30: useEffect(() => {
+src/components/atmosphere.tsx:11: <div className="atm" aria-hidden="true">
+src/components/brand-icon.tsx:5: * icon-pack glyph. It is inline rather than an `<img>` for one reason: it has to take `currentColor`, because the nav inverts to
+src/components/brand-icon.tsx:6: * cream over a dark section and an `<img>` cannot follow. The two rose tones of the original become the current colour at two
+src/components/brand-icon.tsx:16: role="presentation"
+src/components/brand-icon.tsx:18: aria-hidden="true"
+src/components/brand-mark.tsx:22: <Link className="brand" to="/" aria-label={label ? `${label} — home` : 'Home'}>
+src/components/brand-mark.tsx:23: <span className="brand-mark" aria-hidden="true">
+src/components/cart-drawer.tsx:1: import { useEffect, useRef, useState } from 'react'
+src/components/cart-drawer.tsx:44: const [code, setCode] = useState('')
+src/components/cart-drawer.tsx:45: const [applyingCode, setApplyingCode] = useState(false)
+src/components/cart-drawer.tsx:46: const [codeError, setCodeError] = useState<string | null>(null)
+src/components/cart-drawer.tsx:47: const sheetRef = useRef<HTMLElement>(null)
+src/components/cart-drawer.tsx:48: const overlayRef = useRef<HTMLDivElement>(null)
+src/components/cart-drawer.tsx:49: const closeRef = useRef<HTMLButtonElement>(null)
+src/components/cart-drawer.tsx:50: const returnFocus = useRef<HTMLElement | null>(null)
+src/components/cart-drawer.tsx:58: useEffect(() => {
+src/components/cart-drawer.tsx:68: gsap.set(sheet, { x: 0 })
+src/components/cart-drawer.tsx:69: gsap.set(overlay, { opacity: 1 })
+src/components/cart-drawer.tsx:71: gsap.to(overlay, { opacity: 1, duration: 0.5, ease: 'power3.out' })
+src/components/cart-drawer.tsx:72: gsap.to(sheet, { x: 0, duration: 0.8, ease: 'expo.out' })
+src/components/cart-drawer.tsx:78: gsap.set(overlay, { opacity: 0 })
+src/components/cart-drawer.tsx:79: gsap.set(sheet, { x: '102%' })
+src/components/cart-drawer.tsx:85: useEffect(() => {
+src/components/cart-drawer.tsx:110: window.addEventListener('keydown', onKey)
+src/components/cart-drawer.tsx:119: <div className="ov" ref={overlayRef} onClick={onClose} aria-hidden="true" />
+src/components/cart-drawer.tsx:123: aria-label="Cart"
+src/components/cart-drawer.tsx:124: aria-hidden={!open}
+src/components/cart-drawer.tsx:132: <button ref={closeRef} type="button" className="cx" onClick={onClose} aria-label="Close cart">
+src/components/cart-drawer.tsx:179: style={{ marginBottom: 8 }}
+src/components/cart-drawer.tsx:194: aria-label="Discount code"
+src/components/cart-drawer.tsx:249: <div className="ci" style={status.problem ? { opacity: 0.7 } : undefined}>
+src/components/cart-drawer.tsx:250: <div className="ct mesh" style={{ '--c': accentFor({ handle: line.merchandise.product.handle }) } as React.CSSProperties}>
+src/components/cart-drawer.tsx:251: {image ? <img src={photoUrl(image.url)} alt="" /> : null}
+src/components/cart-drawer.tsx:256: <button type="button" className="rm" onClick={() => void onRemove(line.id)} aria-label={`Remove ${product.title}`}>
+src/components/cart-drawer.tsx:262: <span className="mono" style={{ color: '#b3261e' }}>
+src/components/cart-drawer.tsx:271: aria-label="Less"
+src/components/cart-drawer.tsx:276: <button type="button" onClick={() => void onSetQuantity(line.id, Math.min(999, line.quantity + 1))} aria-label="More">
+src/components/cart-shell.tsx:1: import { useCallback, useEffect, useState } from 'react'
+src/components/cart-shell.tsx:15: const [open, setOpen] = useState(false)
+src/components/cart-shell.tsx:16: const openCart = useCallback(() => setOpen(true), [])
+src/components/cart-shell.tsx:17: const closeCart = useCallback(() => setOpen(false), [])
+src/components/cart-shell.tsx:19: useEffect(() => {
+src/components/cart-shell.tsx:21: window.addEventListener('shopnex:open-cart', onOpen)
+src/components/consent.tsx:1: import { useEffect, useState } from 'react'
+src/components/consent.tsx:17: const value = localStorage.getItem(CONSENT_KEY)
+src/components/consent.tsx:26: localStorage.setItem(CONSENT_KEY, choice)
+src/components/consent.tsx:34: const [choice, setChoice] = useState<ConsentChoice>(() => (typeof window === 'undefined' ? null : readConsent()))
+src/components/consent.tsx:35: const [mounted, setMounted] = useState(false)
+src/components/consent.tsx:37: useEffect(() => {
+src/components/consent.tsx:46: <div className="consent" role="dialog" aria-label="Privacy choices" aria-live="polite">
+src/components/marquee.tsx:1: import { useEffect, useRef } from 'react'
+src/components/marquee.tsx:20: const trackRef = useRef<HTMLDivElement>(null)
+src/components/marquee.tsx:23: useEffect(() => {
+src/components/marquee.tsx:39: frame = requestAnimationFrame(step)
+src/components/marquee.tsx:41: frame = requestAnimationFrame(step)
+src/components/marquee.tsx:51: <div className={variant === 'alt' ? 'mq alt' : 'mq'} aria-hidden="true">
+src/components/marquee.tsx:55: <span key={`${copy}-${word}-${index}`} style={{ display: 'contents' }}>
+src/components/not-found.tsx:14: <section className="hero mesh" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+src/components/not-found.tsx:16: <h1 className="title disp out" style={{ bottom: '42%', fontSize: 'clamp(100px,26vw,380px)' }}>
+src/components/not-found.tsx:19: <div className="hm" style={{ bottom: '28%' }}>
+src/components/product-tile.tsx:13: *   article.tile[--c] > a.tl > .tm.mesh > img + i.glr
+src/components/product-tile.tsx:40: <article className="tile" {...entrance} style={{ '--c': accentFor(product) } as React.CSSProperties}>
+src/components/product-tile.tsx:44: <img src={photoUrl(image.url)} alt={image.altText ?? product.title} loading="lazy" width={640} height={800} />
+src/components/product-tile.tsx:59: <button type="button" className="qv chip" onClick={() => onQuickView(product)} aria-label={`Quick view: ${product.title}`}>
+src/components/quick-view.tsx:1: import { useEffect, useRef, useState } from 'react'
+src/components/quick-view.tsx:16: *   #qvm[role=dialog] > .tm.mesh[--c] > img
+src/components/quick-view.tsx:41: const modalRef = useRef<HTMLDivElement>(null)
+src/components/quick-view.tsx:42: const closeRef = useRef<HTMLButtonElement>(null)
+src/components/quick-view.tsx:44: const [adding, setAdding] = useState(false)
+src/components/quick-view.tsx:45: const [error, setError] = useState<string | null>(null)
+src/components/quick-view.tsx:50: useEffect(() => {
+src/components/quick-view.tsx:62: gsap.set(modal, { clipPath: 'inset(0% 0% 0% 0% round 24px)' })
+src/components/quick-view.tsx:65: gsap.fromTo(
+src/components/quick-view.tsx:68: { clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: 0.9, ease: 'expo.out' },
+src/components/quick-view.tsx:70: if (overlay) gsap.to(overlay, { opacity: 1, duration: 0.5 })
+src/components/quick-view.tsx:80: useEffect(() => {
+src/components/quick-view.tsx:87: window.addEventListener('keydown', onKey)
+src/components/quick-view.tsx:104: gsap.to(modal, { clipPath: 'inset(50% 50% 50% 50% round 24px)', duration: 0.5, ease: 'expo.in', onComplete: finish })
+src/components/quick-view.tsx:105: if (overlay) gsap.to(overlay, { opacity: 0, duration: 0.4 })
+src/components/quick-view.tsx:113: <div id="qvm-overlay" className="ov" onClick={close} aria-hidden="true" />
+src/components/quick-view.tsx:114: <div id="qvm" role="dialog" aria-modal="true" aria-label="Quick view" ref={modalRef} style={{ display: 'none' }}>
+src/components/quick-view.tsx:117: <div className="tm mesh" style={{ '--c': accentFor(product) } as React.CSSProperties}>
+src/components/quick-view.tsx:118: {image ? <img src={photoUrl(image.url)} alt={image.altText ?? product.title} /> : null}
+src/components/quick-view.tsx:124: {product.description ? <p style={{ lineHeight: 1.5 }}>{product.description}</p> : null}
+src/components/quick-view.tsx:157: aria-label="Close"
+src/components/quick-view.tsx:159: style={{ position: 'absolute', right: 14, top: 14, zIndex: 2 }}
+src/components/site-header.tsx:2: import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+src/components/site-header.tsx:129: const [scrolled, setScrolled] = useState(false)
+src/components/site-header.tsx:130: const [hidden, setHidden] = useState(false)
+src/components/site-header.tsx:131: const [menuOpen, setMenuOpen] = useState(false)
+src/components/site-header.tsx:132: const pillRef = useRef<HTMLElement>(null)
+src/components/site-header.tsx:133: const highlightRef = useRef<HTMLSpanElement>(null)
+src/components/site-header.tsx:134: const menuButtonRef = useRef<HTMLButtonElement>(null)
+src/components/site-header.tsx:139: useEffect(() => {
+src/components/site-header.tsx:147: window.addEventListener('scroll', onScroll, { passive: true })
+src/components/site-header.tsx:154: useLayoutEffect(() => {
+src/components/site-header.tsx:169: window.addEventListener('resize', measure)
+src/components/site-header.tsx:174: useEffect(() => setMenuOpen(false), [pathname])
+src/components/site-header.tsx:177: useEffect(() => {
+src/components/site-header.tsx:184: const onPointer = (event: PointerEvent) => {
+src/components/site-header.tsx:188: window.addEventListener('keydown', onKey)
+src/components/site-header.tsx:189: document.addEventListener('pointerdown', onPointer)
+src/components/site-header.tsx:192: document.removeEventListener('pointerdown', onPointer)
+src/components/site-header.tsx:198: useEffect(() => {
+src/components/site-header.tsx:214: <nav className="pill" aria-label="Sections" ref={pillRef}>
+src/components/site-header.tsx:215: <span className="hl" ref={highlightRef} aria-hidden="true" />
+src/components/site-header.tsx:251: <button ref={cartRef} type="button" className="chip ic mag" onClick={onCartClick} aria-label={cartLabel(cartCount)}>
+src/components/site-header.tsx:253: <span className="badge" aria-hidden="true" data-empty={cartCount === 0 ? 'true' : 'false'}>
+src/components/site-header.tsx:264: aria-label="Menu"
+src/components/site-header.tsx:265: aria-expanded={menuOpen}
+src/components/ui/dropdown.tsx:1: import { useEffect, useRef, useState } from 'react'
+src/components/ui/dropdown.tsx:16: * - `.up` flips the panel above the trigger when there is not enough room below (the reference's own `MutationObserver`, folded
+src/components/ui/dropdown.tsx:23: const rootRef = useRef<HTMLDivElement>(null)
+src/components/ui/dropdown.tsx:24: const buttonRef = useRef<HTMLButtonElement>(null)
+src/components/ui/dropdown.tsx:25: const [open, setOpen] = useState(false)
+src/components/ui/dropdown.tsx:26: const [up, setUp] = useState(false)
+src/components/ui/dropdown.tsx:28: useEffect(() => {
+src/components/ui/dropdown.tsx:43: const onPointerDown = (event: PointerEvent) => {
+src/components/ui/dropdown.tsx:51: document.addEventListener('pointerdown', onPointerDown)
+src/components/ui/dropdown.tsx:52: window.addEventListener('keydown', onKeyDown)
+src/components/ui/dropdown.tsx:54: document.removeEventListener('pointerdown', onPointerDown)
+src/components/ui/icon.tsx:65: aria-hidden="true"
+src/components/ui/icon.tsx:68: style={style}
+src/components/ui/reveal.ts:4: * The reference sets its reveal on `.tile,.cat,.tst,.stats div,.card2,.perks,.specs div,.empty` with `gsap.set(y:60, opacity:0)`
+src/components/whatsapp-fab.tsx:26: aria-label="Chat with the shop on WhatsApp"
+src/components/whatsapp-fab.tsx:29: <FaWhatsapp aria-hidden="true" />
+src/features/account/account-page.tsx:1: import { useState } from 'react'
+src/features/account/account-page.tsx:40: <section className="ph mesh" style={{ '--c': '#e9a3ad' } as React.CSSProperties}>
+src/features/account/account-page.tsx:44: <Link className="back" to="/" aria-label="Back home">
+src/features/account/account-page.tsx:47: <nav aria-label="Breadcrumb">
+src/features/account/account-page.tsx:80: const [step, setStep] = useState<'email' | 'code'>('email')
+src/features/account/account-page.tsx:81: const [email, setEmail] = useState('')
+src/features/account/account-page.tsx:82: const [code, setCode] = useState('')
+src/features/account/account-page.tsx:83: const [busy, setBusy] = useState(false)
+src/features/account/account-page.tsx:84: const [error, setError] = useState<string | null>(null)
+src/features/account/account-page.tsx:122: <h2 className="disp" style={{ marginBottom: 8 }}>
+src/features/account/account-page.tsx:128: <p className="lead" style={{ fontSize: 15, marginBottom: 20 }}>
+src/features/account/account-page.tsx:137: aria-label="Email"
+src/features/account/account-page.tsx:149: <p className="lead" style={{ fontSize: 15, marginBottom: 18 }}>
+src/features/account/account-page.tsx:157: aria-label="Code"
+src/features/account/account-page.tsx:183: <aside className="perks mesh" style={{ '--c': '#e9a3ad' } as React.CSSProperties}>
+src/features/account/account-page.tsx:184: <h2 className="disp out" style={{ fontSize: 'clamp(32px,4vw,54px)' }}>
+src/features/account/account-page.tsx:210: const [name, setName] = useState(customer.name ?? '')
+src/features/account/account-page.tsx:211: const [phone, setPhone] = useState(customer.phone ?? '')
+src/features/account/account-page.tsx:212: const [busy, setBusy] = useState(false)
+src/features/account/account-page.tsx:213: const [message, setMessage] = useState<string | null>(null)
+src/features/account/account-page.tsx:214: const [error, setError] = useState<string | null>(null)
+src/features/account/account-page.tsx:232: <nav className="side" aria-label="Account">
+src/features/account/account-page.tsx:233: <Link to="/account" className="on" style={{ display: 'flex', justifyContent: 'space-between', minHeight: 52, padding: '0 20px', borderRadius: 99 }}>
+src/features/account/account-page.tsx:241: <h3 className="disp" style={{ marginBottom: 18 }}>
+src/features/account/account-page.tsx:259: <span key={`${line.title}-${index}`} className="mesh" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+src/features/account/account-page.tsx:260: {line.image?.url ? <img src={photoUrl(line.image.url)} alt="" /> : null}
+src/features/account/account-page.tsx:267: <span className="mono" style={{ opacity: 0.6 }}>
+src/features/account/account-page.tsx:271: <div style={{ textAlign: 'right' }}>
+src/features/account/account-page.tsx:282: <h3 className="disp" style={{ margin: '36px 0 18px' }}>
+src/features/account/account-page.tsx:288: <input value={name} onChange={(event) => setName(event.target.value)} aria-label="Name" autoComplete="name" />
+src/features/account/account-page.tsx:292: <input value={phone} onChange={(event) => setPhone(event.target.value)} aria-label="Phone" autoComplete="tel" />
+src/features/account/account-page.tsx:296: <input value={customer.email} readOnly aria-label="Email" />
+src/features/account/account-page.tsx:301: <div className="ar" style={{ justifyContent: 'flex-start' }}>
+src/features/account/use-account.ts:1: import { useCallback, useMemo } from 'react'
+src/features/account/use-account.ts:2: import { useQueryClient } from '@tanstack/react-query'
+src/features/account/use-account.ts:15: const queryClient = useQueryClient()
+src/features/account/use-account.ts:16: const client = useMemo(() => browserClient(), [])
+src/features/account/use-account.ts:18: const requestCode = useCallback(
+src/features/account/use-account.ts:29: const signIn = useCallback(
+src/features/account/use-account.ts:42: const update = useCallback(
+src/features/account/use-account.ts:54: const signOut = useCallback(async () => {
+src/features/cart/cart-page.tsx:1: import { useState } from 'react'
+src/features/cart/cart-page.tsx:48: <section className="ph mesh" style={{ '--c': '#d1a45f' } as React.CSSProperties}>
+src/features/cart/cart-page.tsx:52: <Link className="back" to="/shop" aria-label="Back to the shop">
+src/features/cart/cart-page.tsx:55: <nav aria-label="Breadcrumb">
+src/features/cart/cart-page.tsx:78: <div className="lst" style={{ margin: 0, gap: 0 }}>
+src/features/cart/cart-page.tsx:92: <h3 className="disp" style={{ marginBottom: 14 }}>
+src/features/cart/cart-page.tsx:96: <p className="mono" style={{ marginBottom: 10 }}>
+src/features/cart/cart-page.tsx:138: <div className="dskt" style={{ marginTop: 18 }}>
+src/features/cart/cart-page.tsx:151: <section style={{ paddingTop: 64 }}>
+src/features/cart/cart-page.tsx:155: <article className="tile" key={product.id} style={{ '--c': accentFor(product) } as React.CSSProperties}>
+src/features/cart/cart-page.tsx:159: <img
+src/features/cart/cart-page.tsx:162: loading="lazy"
+src/features/cart/cart-page.tsx:199: <div className="ci" style={status.problem ? { opacity: 0.7 } : undefined}>
+src/features/cart/cart-page.tsx:200: <div className="ct mesh" style={{ '--c': accentFor({ handle: line.merchandise.product.handle }) } as React.CSSProperties}>
+src/features/cart/cart-page.tsx:201: {image ? <img src={photoUrl(image.url)} alt="" /> : null}
+src/features/cart/cart-page.tsx:212: aria-label={`Remove ${line.merchandise.product.title}`}
+src/features/cart/cart-page.tsx:219: <span className="mono" style={{ color: '#b3261e' }}>
+src/features/cart/cart-page.tsx:225: <button type="button" onClick={() => void onSetQuantity(line.id, Math.max(0, line.quantity - 1))} aria-label="Less">
+src/features/cart/cart-page.tsx:232: aria-label="More"
+src/features/cart/cart-page.tsx:255: const [value, setValue] = useState('')
+src/features/cart/cart-page.tsx:256: const [busy, setBusy] = useState(false)
+src/features/cart/cart-page.tsx:257: const [message, setMessage] = useState<string | null>(null)
+src/features/cart/cart-page.tsx:261: <div className="mono" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+src/features/cart/cart-page.tsx:286: style={{ marginBottom: 12 }}
+src/features/cart/cart-page.tsx:298: <label className="fd w" style={{ flex: 1 }}>
+src/features/cart/cart-page.tsx:300: <input value={value} onChange={(event) => setValue(event.target.value)} aria-label="Discount code" autoComplete="off" />
+src/features/cart/use-add-to-cart.ts:1: import { useCallback, useMemo } from 'react'
+src/features/cart/use-add-to-cart.ts:2: import { useQueryClient } from '@tanstack/react-query'
+src/features/cart/use-add-to-cart.ts:23: const queryClient = useQueryClient()
+src/features/cart/use-add-to-cart.ts:24: const client = useMemo(() => browserClient(), [])
+src/features/cart/use-add-to-cart.ts:26: return useCallback(
+src/features/cart/use-cart.ts:1: import { useCallback, useEffect, useMemo, useState } from 'react'
+src/features/cart/use-cart.ts:2: import { useQuery, useQueryClient } from '@tanstack/react-query'
+src/features/cart/use-cart.ts:16: * The token is the cart's identity and lives in `localStorage` (never a URL). The cache key includes it, so signing out or
+src/features/cart/use-cart.ts:38: const queryClient = useQueryClient()
+src/features/cart/use-cart.ts:39: const client = useMemo(() => browserClient(), [])
+src/features/cart/use-cart.ts:42: const [token, setToken] = useState<string | null>(() => (typeof window === 'undefined' ? null : cartToken.get()))
+src/features/cart/use-cart.ts:43: useEffect(() => subscribeToTokens(() => setToken(cartToken.get())), [])
+src/features/cart/use-cart.ts:44: const cartQueryResult = useQuery({ ...cartQuery(client, token), retry: false })
+src/features/cart/use-cart.ts:45: const optionsQuery = useQuery({
+src/features/cart/use-cart.ts:61: const store = useCallback(
+src/features/cart/use-cart.ts:70: const run = useCallback(
+src/features/cart/use-cart.ts:82: const setQuantity = useCallback(
+src/features/cart/use-cart.ts:91: const removeLine = useCallback(
+src/features/cart/use-cart.ts:100: const applyDiscount = useCallback(
+src/features/cart/use-cart.ts:109: const removeDiscount = useCallback(
+src/features/cart/use-cart.ts:118: const refresh = useCallback(async () => {
+src/features/catalog/catalog-page.tsx:1: import { useEffect, useMemo, useState } from 'react'
+src/features/catalog/catalog-page.tsx:54: aria-haspopup="listbox"
+src/features/catalog/catalog-page.tsx:55: aria-expanded={dropdown.open}
+src/features/catalog/catalog-page.tsx:63: <div className="dd-l" role="listbox">
+src/features/catalog/catalog-page.tsx:69: role="option"
+src/features/catalog/catalog-page.tsx:70: aria-selected={selected === option.value}
+src/features/catalog/catalog-page.tsx:92: *   section.ph.mesh[--c]        the mesh header, breadcrumb and oversized title
+src/features/catalog/catalog-page.tsx:118: const [loadingMore, setLoadingMore] = useState(false)
+src/features/catalog/catalog-page.tsx:119: const [sheetOpen, setSheetOpen] = useState(false)
+src/features/catalog/catalog-page.tsx:120: const [quickView, setQuickView] = useState<Product | null>(null)
+src/features/catalog/catalog-page.tsx:140: useEffect(() => {
+src/features/catalog/catalog-page.tsx:147: media.addEventListener('change', onChange)
+src/features/catalog/catalog-page.tsx:154: useEffect(() => {
+src/features/catalog/catalog-page.tsx:159: window.addEventListener('keydown', onKey)
+src/features/catalog/catalog-page.tsx:165: const resultLabel = useMemo(() => `${count} of ${total} pieces`, [count, total])
+src/features/catalog/catalog-page.tsx:172: <section className={`ph mesh${headerPhoto ? ' pf dk' : ''}`} style={{ '--c': accent } as React.CSSProperties}>
+src/features/catalog/catalog-page.tsx:177: * `--k` oversize, offset by `--cx`, with a left-to-right black gradient over it so the breadcrumb and title stay
+src/features/catalog/catalog-page.tsx:181: <div className="pbg" aria-hidden="true">
+src/features/catalog/catalog-page.tsx:182: <img src={headerPhoto} alt="" />
+src/features/catalog/catalog-page.tsx:186: <Link className="back" to="/" aria-label="Go back">
+src/features/catalog/catalog-page.tsx:189: <nav aria-label="Breadcrumb">
+src/features/catalog/catalog-page.tsx:199: <aside className="fwrap" id="fl" aria-label="Filters">
+src/features/catalog/catalog-page.tsx:217: {description ? <p className="lead" style={{ fontSize: 15, marginBottom: 18 }}>{description}</p> : null}
+src/features/catalog/catalog-page.tsx:220: <div className="fcats" role="group" aria-label="Category">
+src/features/catalog/catalog-page.tsx:223: role="checkbox"
+src/features/catalog/catalog-page.tsx:224: aria-checked={!search.q}
+src/features/catalog/catalog-page.tsx:238: role="checkbox"
+src/features/catalog/catalog-page.tsx:239: aria-checked={false}
+src/features/catalog/catalog-page.tsx:255: <button type="button" className="cx" onClick={() => setSheetOpen(false)} aria-label="Close filters">
+src/features/catalog/catalog-page.tsx:304: <div className="empty" style={{ gridColumn: '1 / -1' }}>
+src/features/catalog/catalog-page.tsx:315: <div className="pg" style={{ paddingTop: 0 }}>
+src/features/catalog/catalog-page.tsx:316: <div className="ar" style={{ justifyContent: 'center' }}>
+src/features/checkout/checkout-page.tsx:1: import { useEffect, useMemo, useRef, useState } from 'react'
+src/features/checkout/checkout-page.tsx:3: import { useQuery, useQueryClient } from '@tanstack/react-query'
+src/features/checkout/checkout-page.tsx:49: const client = useMemo(() => browserClient(), [])
+src/features/checkout/checkout-page.tsx:50: const queryClient = useQueryClient()
+src/features/checkout/checkout-page.tsx:52: const [step, setStep] = useState<0 | 1 | 2>(0)
+src/features/checkout/checkout-page.tsx:53: const [address, setAddress] = useState<CheckoutAddress>(() => ({ ...EMPTY_ADDRESS, email: '' }))
+src/features/checkout/checkout-page.tsx:54: const [rateId, setRateId] = useState<string | null>(null)
+src/features/checkout/checkout-page.tsx:55: const [methodId, setMethodId] = useState<string | null>(null)
+src/features/checkout/checkout-page.tsx:56: const [errors, setErrors] = useState<Partial<Record<keyof CheckoutAddress, string>>>({})
+src/features/checkout/checkout-page.tsx:57: const [orderError, setOrderError] = useState<string | null>(null)
+src/features/checkout/checkout-page.tsx:58: const [discountError, setDiscountError] = useState<string | null>(null)
+src/features/checkout/checkout-page.tsx:59: const guard = useRef(
+src/features/checkout/checkout-page.tsx:64: const [placing, setPlacing] = useState(false)
+src/features/checkout/checkout-page.tsx:70: useEffect(() => {
+src/features/checkout/checkout-page.tsx:79: const quote = useQuery({
+src/features/checkout/checkout-page.tsx:85: useEffect(() => {
+src/features/checkout/checkout-page.tsx:167: <section className="ph mesh" style={{ '--c': '#d9788a' } as React.CSSProperties}>
+src/features/checkout/checkout-page.tsx:171: <Link className="back" to="/cart" aria-label="Back to the cart">
+src/features/checkout/checkout-page.tsx:174: <nav aria-label="Breadcrumb">
+src/features/checkout/checkout-page.tsx:197: aria-current={index === step ? 'step' : undefined}
+src/features/checkout/checkout-page.tsx:222: loading={quote.isFetching}
+src/features/checkout/checkout-page.tsx:250: <h3 className="disp" style={{ marginBottom: 14 }}>
+src/features/checkout/checkout-page.tsx:253: <div className="lst" style={{ margin: 0 }}>
+src/features/checkout/checkout-page.tsx:256: <div className="ct mesh" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+src/features/checkout/checkout-page.tsx:257: {line.merchandise.image?.url ? <img src={photoUrl(line.merchandise.image.url)} alt="" /> : null}
+src/features/checkout/checkout-page.tsx:264: <span className="mono" style={{ opacity: 0.6, fontSize: 10.5 }}>
+src/features/checkout/checkout-page.tsx:307: <p className="mono" style={{ opacity: 0.55, marginTop: 12, lineHeight: 1.6 }}>
+src/features/checkout/checkout-page.tsx:368: aria-label={label}
+src/features/checkout/checkout-page.tsx:369: aria-invalid={Boolean(errors[name])}
+src/features/checkout/checkout-page.tsx:406: <div className="fg" style={{ marginTop: 20 }}>
+src/features/checkout/checkout-page.tsx:419: <input value={countryName(countryOptions[0] ?? 'IN')} readOnly aria-label="Country" tabIndex={-1} />
+src/features/checkout/checkout-page.tsx:427: aria-label="Country"
+src/features/checkout/checkout-page.tsx:472: <h3 className="disp" style={{ marginBottom: 16 }}>
+src/features/checkout/checkout-page.tsx:481: <div style={{ display: 'grid', gap: 10 }}>
+src/features/checkout/checkout-page.tsx:488: aria-pressed={rate.id === rateId}
+src/features/checkout/checkout-page.tsx:492: {rate.description ? <em style={{ display: 'block', opacity: 0.7 }}>{rate.description}</em> : null}
+src/features/checkout/checkout-page.tsx:502: <p className="mono" style={{ marginTop: 12 }}>
+src/features/checkout/checkout-page.tsx:550: <h3 className="disp" style={{ marginBottom: 16 }}>
+src/features/checkout/checkout-page.tsx:558: <div style={{ display: 'grid', gap: 10 }}>
+src/features/checkout/checkout-page.tsx:565: aria-pressed={method.id === methodId}
+src/features/checkout/checkout-page.tsx:570: <em style={{ display: 'block', opacity: 0.7 }}>{method.additionalDetails}</em>
+src/features/checkout/checkout-page.tsx:618: <p className="mono" style={{ opacity: 0.55, marginTop: 10 }}>
+src/features/checkout/submit-guard.ts:5: * It is a tiny object rather than a `useState` flag so the rule can be tested without React: `run` does nothing while a
+src/features/checkout/use-checkout-status.ts:1: import { useMemo } from 'react'
+src/features/checkout/use-checkout-status.ts:2: import { useQuery } from '@tanstack/react-query'
+src/features/checkout/use-checkout-status.ts:15: const client = useMemo(() => browserClient(), [])
+src/features/checkout/use-checkout-status.ts:16: const query = useQuery(checkoutStatusQuery(client, token))
+src/features/home/collection-cards.tsx:1: import { useRef } from 'react'
+src/features/home/collection-cards.tsx:20: *   section.sec > p.mono > h2.disp.big2 > div.cats > a.cat.mesh[--c] — 3
+src/features/home/collection-cards.tsx:34: const sectionRef = useRef<HTMLDivElement>(null)
+src/features/home/collection-cards.tsx:67: style={{ '--c': accentFor(collection) } as React.CSSProperties}
+src/features/home/collection-cards.tsx:73: {image ? <img src={photoUrl(image.url)} alt={image.altText ?? lead?.title ?? collection.title} loading="lazy" /> : null}
+src/features/home/hero.tsx:1: import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+src/features/home/hero.tsx:32: const [index, setIndex] = useState(0)
+src/features/home/hero.tsx:33: const titleRef = useRef<HTMLHeadingElement>(null)
+src/features/home/hero.tsx:34: const stageRef = useRef<HTMLDivElement>(null)
+src/features/home/hero.tsx:35: const heroRef = useRef<HTMLElement>(null)
+src/features/home/hero.tsx:36: const photoRef = useRef<HTMLDivElement>(null)
+src/features/home/hero.tsx:37: const captionRef = useRef<HTMLDivElement>(null)
+src/features/home/hero.tsx:38: const timer = useRef<ReturnType<typeof setInterval> | null>(null)
+src/features/home/hero.tsx:42: const show = useCallback(
+src/features/home/hero.tsx:51: const restart = useCallback(() => {
+src/features/home/hero.tsx:55: timer.current = setInterval(() => setIndex((i) => (i + 1) % total), ROTATE_MS)
+src/features/home/hero.tsx:58: useEffect(() => {
+src/features/home/hero.tsx:66: useEffect(() => {
+src/features/home/hero.tsx:75: hero.style.setProperty('--c', colour)
+src/features/home/hero.tsx:76: gsap.set(title.querySelectorAll('.ch'), { yPercent: 0 })
+src/features/home/hero.tsx:82: reveal.style.setProperty('--c', colour)
+src/features/home/hero.tsx:83: gsap.fromTo(
+src/features/home/hero.tsx:88: duration: 1.15,
+src/features/home/hero.tsx:89: ease: 'expo.inOut',
+src/features/home/hero.tsx:92: hero.style.setProperty('--c', colour)
+src/features/home/hero.tsx:93: gsap.set(reveal, { clipPath: 'circle(0% at 50% 62%)' })
+src/features/home/hero.tsx:99: hero.style.setProperty('--c', colour)
+src/features/home/hero.tsx:102: gsap.fromTo(
+src/features/home/hero.tsx:105: { yPercent: 0, stagger: 0.025, duration: 1.1, ease: 'expo.out', overwrite: true },
+src/features/home/hero.tsx:115: gsap.set(photo, { autoAlpha: 1 })
+src/features/home/hero.tsx:116: gsap.fromTo(
+src/features/home/hero.tsx:119: { clipPath: 'circle(150% at 50% 58%)', duration: 1.15, ease: 'expo.inOut', overwrite: true },
+src/features/home/hero.tsx:123: gsap.fromTo(frame, { scale: 1.14 }, { scale: 1.02, duration: 3.4, ease: 'expo.out', overwrite: true })
+src/features/home/hero.tsx:126: gsap.fromTo(
+src/features/home/hero.tsx:129: { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', delay: 0.35, overwrite: true },
+src/features/home/hero.tsx:136: useEffect(() => {
+src/features/home/hero.tsx:142: gsap.set(object, { scale: 1, rotation: 0 })
+src/features/home/hero.tsx:145: gsap.fromTo(object, { scale: 0.001 }, { scale: 1, duration: 1.4, ease: 'elastic.out(1,.6)', delay: 0.3 })
+src/features/home/hero.tsx:146: gsap.fromTo(object, { rotation: -26 }, { rotation: 0, duration: 1.8, ease: 'expo.out', delay: 0.3 })
+src/features/home/hero.tsx:150: useEffect(() => {
+src/features/home/hero.tsx:177: frame = requestAnimationFrame(tick)
+src/features/home/hero.tsx:179: window.addEventListener('pointermove', onMove)
+src/features/home/hero.tsx:180: frame = requestAnimationFrame(tick)
+src/features/home/hero.tsx:187: const priceLabel = useMemo(() => {
+src/features/home/hero.tsx:193: const swipeStart = useRef<number | null>(null)
+src/features/home/hero.tsx:194: const onPointerDown = (event: React.PointerEvent) => {
+src/features/home/hero.tsx:197: const onPointerUp = (event: React.PointerEvent) => {
+src/features/home/hero.tsx:209: <section className="hero mesh" id="hero" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+src/features/home/hero.tsx:211: <div className="empty" style={{ position: 'relative', zIndex: 2, margin: 'auto' }}>
+src/features/home/hero.tsx:231: style={{ '--c': colour } as React.CSSProperties}
+src/features/home/hero.tsx:232: onPointerDown={onPointerDown}
+src/features/home/hero.tsx:233: onPointerUp={onPointerUp}
+src/features/home/hero.tsx:242: <div className="photo" aria-hidden="true">
+src/features/home/hero.tsx:245: <img src={photo} alt="" />
+src/features/home/hero.tsx:262: <img src={image.url} alt={image.altText ?? current.title} fetchPriority="high" />
+src/features/home/hero.tsx:264: <div className="img-fallback" aria-hidden="true" />
+src/features/home/hero.tsx:293: View piece <span className="mono" style={{ letterSpacing: '.05em' }}>{priceLabel}</span>
+src/features/home/hero.tsx:302: aria-label="Show next piece"
+src/features/home/home-extras.tsx:2: import { useState } from 'react'
+src/features/home/home-extras.tsx:70: style={{ '--c': accentFor({ handle: `kind-words-${index}` }) } as React.CSSProperties}
+src/features/home/home-extras.tsx:72: <span className="qm disp" aria-hidden="true">
+src/features/home/home-extras.tsx:79: <span className="av mesh" style={{ '--c': accentFor({ handle: `kind-words-by-${index}` }) } as React.CSSProperties}>
+src/features/home/home-extras.tsx:89: <span className="stars" role="img" aria-label="Rated five out of five">
+src/features/home/home-extras.tsx:108: <p className="lead" style={{ maxWidth: '60ch', marginTop: 18 }}>
+src/features/home/home-extras.tsx:117: const [email, setEmail] = useState('')
+src/features/home/home-extras.tsx:118: const [state, setState] = useState<'idle' | 'invalid' | 'sent'>('idle')
+src/features/home/home-extras.tsx:151: <SplitHeading className="disp big2 out" style={{ '--sk': '#fff', marginBottom: 0 } as React.CSSProperties} text={page.title} />
+src/features/home/home-extras.tsx:169: aria-label="Email"
+src/features/home/home-extras.tsx:170: aria-invalid={state === 'invalid'}
+src/features/home/home.tsx:60: <section className="sec" style={{ paddingTop: 0 }}>
+src/features/home/home.tsx:62: <SplitHeading className="disp big2" style={{ marginBottom: 0 }} text="Featured pieces" />
+src/features/home/home.tsx:67: <div className="grid" style={{ marginTop: 30 }}>
+src/features/home/how-its-made.tsx:1: import { useEffect, useRef } from 'react'
+src/features/home/how-its-made.tsx:30: const trackRef = useRef<HTMLDivElement>(null)
+src/features/home/how-its-made.tsx:34: useEffect(() => {
+src/features/home/how-its-made.tsx:44: const timeline = gsap.timeline({
+src/features/home/how-its-made.tsx:45: defaults: { ease: 'power3.out' },
+src/features/home/how-its-made.tsx:48: scrollTrigger: { trigger: track, start: 'top top', end: 'bottom bottom', scrub: true },
+src/features/home/how-its-made.tsx:63: .fromTo(step, from, { autoAlpha: 1, y: 0, duration: 0.6 }, at)
+src/features/home/how-its-made.tsx:67: { opacity: 1, scaleX: 1, stagger: 0.12, duration: 0.6 },
+src/features/home/how-its-made.tsx:71: timeline.to(step, { autoAlpha: 0, y: -50, duration: 0.4, ease: 'power3.in' }, at + fadeOutAt)
+src/features/home/how-its-made.tsx:78: { scaleX: 1, duration: count - 1 + fadeOutAt + 0.4, ease: 'power1.inOut' },
+src/features/home/how-its-made.tsx:82: const rings = gsap.to(section.querySelector('.rings'), {
+src/features/home/how-its-made.tsx:85: ease: 'power1.inOut',
+src/features/home/how-its-made.tsx:86: scrollTrigger: { trigger: track, start: 'top top', end: 'bottom bottom', scrub: true },
+src/features/home/how-its-made.tsx:111: <div className="lead" style={{ marginBottom: 20 }}>
+src/features/home/how-its-made.tsx:125: <div className="stack" aria-hidden="true">
+src/features/home/how-its-made.tsx:130: style={{ '--w': `${Math.round(110 + 120 * Math.sin((Math.PI * (index + 1)) / (LAYERS + 1)))}px` } as React.CSSProperties}
+src/features/home/how-its-made.tsx:135: <div className="pbar" aria-hidden="true">
+src/features/orders/order-page.tsx:2: import { useState } from 'react'
+src/features/orders/order-page.tsx:13: const [starting, setStarting] = useState(false)
+src/features/orders/order-page.tsx:14: const [error, setError] = useState<string | null>(null)
+src/features/orders/order-page.tsx:36: <button className="btn pri" style={{ marginTop: 10 }} type="button" onClick={start} disabled={starting}>
+src/features/orders/order-page.tsx:40: <p className="field-error" style={{ marginTop: 8 }}>
+src/features/orders/order-page.tsx:88: <section className="hero mesh ohr" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+src/features/orders/order-page.tsx:92: style={{ position: 'absolute', left: 'clamp(16px,3.5vw,50px)', top: 'var(--top)', zIndex: 60 }}
+src/features/orders/order-page.tsx:94: <Link className="back" to="/account" aria-label="Back to your account">
+src/features/orders/order-page.tsx:97: <nav aria-label="Breadcrumb">
+src/features/orders/order-page.tsx:105: <span className="chk" aria-hidden="true">
+src/features/orders/order-page.tsx:114: <p className="mono" style={{ marginBottom: 14 }}>
+src/features/orders/order-page.tsx:135: <div className="ct mesh" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+src/features/orders/order-page.tsx:136: {line.image?.url ? <img src={photoUrl(line.image.url)} alt="" /> : null}
+src/features/orders/order-page.tsx:143: <span className="mono" style={{ opacity: 0.6 }}>
+src/features/orders/order-page.tsx:154: <div style={{ marginTop: 20 }}>
+src/features/orders/order-page.tsx:155: <p className="mono" style={{ marginBottom: 8 }}>
+src/features/orders/order-page.tsx:177: <h3 className="disp" style={{ marginBottom: 14 }}>
+src/features/orders/order-page.tsx:180: <div className="tot" style={{ border: 0, padding: 0, margin: 0 }}>
+src/features/orders/order-page.tsx:231: {!paid && paymentInstructions ? <span style={{ marginTop: 6 }}>{paymentInstructions}</span> : null}
+src/features/orders/order-page.tsx:233: <a className="lnk mono" href={hostedConfirmationUrl} style={{ marginTop: 8 }}>
+src/features/orders/order-page.tsx:238: <p className="mono" style={{ marginTop: 12 }}>
+src/features/orders/order-page.tsx:241: <span className={`bdg2 ${status.tone === 'warning' ? 'p' : ''}`} style={{ justifySelf: 'start' }}>
+src/features/orders/order-page.tsx:248: <div className="ar" style={{ justifyContent: 'flex-start' }}>
+src/features/product/product-page.tsx:1: import { useEffect, useMemo, useRef, useState } from 'react'
+src/features/product/product-page.tsx:22: *     div.viewer.mesh[--c]    column 1: .reveal + .rings + .stage
+src/features/product/product-page.tsx:45: const [selection, setSelection] = useState<Record<string, string>>(() => preferredSelection(product.options, product.variants))
+src/features/product/product-page.tsx:46: const [quantity, setQuantity] = useState(1)
+src/features/product/product-page.tsx:47: const [adding, setAdding] = useState(false)
+src/features/product/product-page.tsx:48: const [error, setError] = useState<string | null>(null)
+src/features/product/product-page.tsx:50: const variant = useMemo(
+src/features/product/product-page.tsx:83: <Link className="back" to="/shop" aria-label="Back to the shop">
+src/features/product/product-page.tsx:86: <nav aria-label="Breadcrumb">
+src/features/product/product-page.tsx:95: <div className="viewer mesh" style={{ '--c': colour } as React.CSSProperties}>
+src/features/product/product-page.tsx:114: <p style={{ lineHeight: 1.55, maxWidth: 460 }}>{product.description}</p>
+src/features/product/product-page.tsx:119: <p className="mono" style={{ marginBottom: 8 }}>
+src/features/product/product-page.tsx:138: style={swatch ? { background: swatch } : undefined}
+src/features/product/product-page.tsx:139: aria-label={value.name}
+src/features/product/product-page.tsx:140: aria-pressed={chosen}
+src/features/product/product-page.tsx:155: aria-pressed={chosen}
+src/features/product/product-page.tsx:167: <div className="opt" style={{ alignItems: 'center' }}>
+src/features/product/product-page.tsx:169: <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} aria-label="Less">
+src/features/product/product-page.tsx:173: <button type="button" onClick={() => setQuantity((q) => Math.min(99, q + 1))} aria-label="More">
+src/features/product/product-page.tsx:246: const frameRef = useRef<HTMLDivElement>(null)
+src/features/product/product-page.tsx:247: const stageRef = useRef<HTMLDivElement>(null)
+src/features/product/product-page.tsx:248: const swipeStart = useRef<number | null>(null)
+src/features/product/product-page.tsx:249: const [view, setView] = useState(0)
+src/features/product/product-page.tsx:254: useEffect(() => {
+src/features/product/product-page.tsx:258: gsap.fromTo(
+src/features/product/product-page.tsx:261: { clipPath: 'circle(150% at 50% 55%)', duration: 1.3, ease: 'expo.inOut' },
+src/features/product/product-page.tsx:263: gsap.fromTo(frame, { scale: 1.14 }, { scale: 1, duration: 2.4, ease: 'expo.out', delay: 0.3 })
+src/features/product/product-page.tsx:277: raf = requestAnimationFrame(tick)
+src/features/product/product-page.tsx:279: window.addEventListener('pointermove', onMove)
+src/features/product/product-page.tsx:280: raf = requestAnimationFrame(tick)
+src/features/product/product-page.tsx:284: gsap.killTweensOf([frame, stage.querySelector('.vimgs')])
+src/features/product/product-page.tsx:289: const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+src/features/product/product-page.tsx:303: role="group"
+src/features/product/product-page.tsx:304: aria-label={`${product.title} photos`}
+src/features/product/product-page.tsx:305: onPointerMove={onPointerMove}
+src/features/product/product-page.tsx:306: onPointerLeave={() => stageRef.current?.classList.remove('zm')}
+src/features/product/product-page.tsx:307: onPointerDown={(event) => {
+src/features/product/product-page.tsx:310: onPointerUp={(event) => {
+src/features/product/product-page.tsx:324: <img key={entry.src} className={index === view ? 'on' : undefined} src={entry.src} alt={entry.alt} />
+src/features/product/product-page.tsx:335: aria-label={`View ${index + 1}`}
+src/features/product/product-page.tsx:336: aria-pressed={index === view}
+src/features/product/product-page.tsx:339: <img src={entry.src} alt="" />
+src/features/product/product-page.tsx:346: <div className="img-fallback" aria-hidden="true" />
+src/features/product/product-page.tsx:355: <article className="tile" {...entrance} style={{ '--c': accentFor(product) } as React.CSSProperties}>
+src/features/product/product-page.tsx:358: {image ? <img src={photoUrl(image.url)} alt={image.altText ?? product.title} loading="lazy" /> : null}
+src/lib/api/shopnex.ts:7: * 3. **Which customer.** The token lives in `localStorage` through the auth module, which registers its reader here at
+src/lib/auth.ts:44: const stored = globalThis.localStorage?.getItem(key)
+src/lib/auth.ts:59: globalThis.localStorage?.setItem(key, token)
+src/lib/auth.ts:68: globalThis.localStorage?.removeItem(key)
+src/lib/useCartCount.ts:1: import { useEffect, useMemo, useState } from 'react'
+src/lib/useCartCount.ts:2: import { useQuery } from '@tanstack/react-query'
+src/lib/useCartCount.ts:16: const client = useMemo(() => browserClient(), [])
+src/lib/useCartCount.ts:17: const [token, setToken] = useState<string | null>(() => (typeof window === 'undefined' ? null : cartToken.get()))
+src/lib/useCartCount.ts:19: useEffect(() => subscribeToTokens(() => setToken(cartToken.get())), [])
+src/lib/useCartCount.ts:21: const query = useQuery({ ...cartQuery(client, token), retry: false })
+src/lib/useDebouncedValue.ts:1: import { useEffect, useState } from 'react'
+src/lib/useDebouncedValue.ts:9: export function useDebouncedValue<T>(value: T, delay: number): T {
+src/lib/useDebouncedValue.ts:10: const [debounced, setDebounced] = useState(value)
+src/lib/useDebouncedValue.ts:12: useEffect(() => {
+src/lib/useDebouncedValue.ts:13: const timer = setTimeout(() => setDebounced(value), delay)
+src/lib/useMainMenu.ts:1: import { useQuery } from '@tanstack/react-query'
+src/lib/useMainMenu.ts:2: import { useMemo } from 'react'
+src/lib/useMainMenu.ts:12: const client = useMemo(() => browserClient(), [])
+src/lib/useMainMenu.ts:13: const query = useQuery({ ...menuQuery(client, 'main-menu'), retry: false })
+src/lib/useSession.ts:1: import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+src/lib/useSession.ts:2: import { useQuery, useQueryClient } from '@tanstack/react-query'
+src/lib/useSession.ts:29: const queryClient = useQueryClient()
+src/lib/useSession.ts:30: const client = useMemo(() => browserClient(), [])
+src/lib/useSession.ts:31: const [hasToken, setHasToken] = useState(() => customerToken.get() !== null)
+src/lib/useSession.ts:32: const clearedOnce = useRef(false)
+src/lib/useSession.ts:36: useEffect(() => {
+src/lib/useSession.ts:39: window.addEventListener('storage', sync)
+src/lib/useSession.ts:40: window.addEventListener('focus', sync)
+src/lib/useSession.ts:48: const query = useQuery({ ...customerQuery(client, hasToken), retry: false })
+src/lib/useSession.ts:50: useEffect(() => {
+src/lib/useSession.ts:61: const signOut = useCallback(async () => {
+src/motion/curtain.tsx:1: import { useEffect, useRef } from 'react'
+src/motion/curtain.tsx:18: const sheetRef = useRef<HTMLDivElement>(null)
+src/motion/curtain.tsx:19: const previous = useRef<string | null>(null)
+src/motion/curtain.tsx:21: useEffect(() => {
+src/motion/curtain.tsx:24: sheet.style.setProperty('--c', colour)
+src/motion/curtain.tsx:30: seen = sessionStorage.getItem('ly_splash') === '1'
+src/motion/curtain.tsx:31: sessionStorage.setItem('ly_splash', '1')
+src/motion/curtain.tsx:37: gsap.set(sheet, { clipPath: 'inset(0 0 100% 0)' })
+src/motion/curtain.tsx:45: const timeline = gsap.timeline()
+src/motion/curtain.tsx:52: { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut', delay: 0.5 },
+src/motion/curtain.tsx:57: .to(sheet, { clipPath: 'inset(0% 0 0 0)', duration: 0.8, ease: 'expo.inOut' })
+src/motion/curtain.tsx:58: .to(sheet, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut', delay: 0.15 })
+src/motion/curtain.tsx:67: <div id="cur" className="mesh" ref={sheetRef} style={{ '--c': colour } as React.CSSProperties} aria-hidden="true">
+src/motion/magnetic.ts:1: import { useEffect, useRef } from 'react'
+src/motion/magnetic.ts:11: const ref = useRef<T>(null)
+src/motion/magnetic.ts:13: useEffect(() => {
+src/motion/magnetic.ts:23: gsap.to(element, {
+src/motion/magnetic.ts:24: x: gsap.utils.clamp(-cap, cap, dx * strength),
+src/motion/magnetic.ts:25: y: gsap.utils.clamp(-cap, cap, dy * strength),
+src/motion/magnetic.ts:26: duration: 0.6,
+src/motion/magnetic.ts:27: ease: 'expo.out',
+src/motion/magnetic.ts:32: gsap.to(element, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.5)', overwrite: 'auto' })
+src/motion/magnetic.ts:35: element.addEventListener('pointermove', move)
+src/motion/magnetic.ts:36: element.addEventListener('pointerleave', leave)
+src/motion/magnetic.ts:37: element.addEventListener('blur', leave)
+src/motion/magnetic.ts:42: gsap.killTweensOf(element)
+src/motion/scrollbar.tsx:1: import { useEffect, useRef } from 'react'
+src/motion/scrollbar.tsx:9: const thumbRef = useRef<HTMLDivElement>(null)
+src/motion/scrollbar.tsx:11: useEffect(() => {
+src/motion/scrollbar.tsx:18: let fadeTimer: ReturnType<typeof setTimeout> | undefined
+src/motion/scrollbar.tsx:47: fadeTimer = setTimeout(() => thumb!.classList.remove('show'), 1000)
+src/motion/scrollbar.tsx:56: window.addEventListener('scroll', onScroll, { passive: true })
+src/motion/scrollbar.tsx:57: window.addEventListener('resize', onResize)
+src/motion/scrollbar.tsx:58: const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
+src/motion/scrollbar.tsx:76: thumb.addEventListener('pointerdown', onDown)
+src/motion/scrollbar.tsx:77: thumb.addEventListener('pointermove', onMove)
+src/motion/scrollbar.tsx:78: thumb.addEventListener('pointerup', onUp)
+src/motion/scrollbar.tsx:79: thumb.addEventListener('pointercancel', onUp)
+src/motion/scrollbar.tsx:83: const interval = setInterval(update, 1500)
+src/motion/scrollbar.tsx:98: return <div id="sbt" ref={thumbRef} aria-hidden="true" />
+src/motion/smooth-scroll.tsx:1: import { createContext, useContext, useEffect, useMemo, useRef } from 'react'
+src/motion/smooth-scroll.tsx:7: gsap.registerPlugin(ScrollTrigger)
+src/motion/smooth-scroll.tsx:34: const lenisRef = useRef<Lenis | null>(null)
+src/motion/smooth-scroll.tsx:36: useEffect(() => {
+src/motion/smooth-scroll.tsx:39: gsap.globalTimeline.timeScale(60)
+src/motion/smooth-scroll.tsx:50: gsap.ticker.add(tick)
+src/motion/smooth-scroll.tsx:51: gsap.ticker.lagSmoothing(0)
+src/motion/smooth-scroll.tsx:54: gsap.ticker.remove(tick)
+src/motion/smooth-scroll.tsx:62: const api = useMemo<SmoothScrollApi>(
+src/motion/smooth-scroll.tsx:103: frame = requestAnimationFrame(() => {
+src/motion/smooth-scroll.tsx:104: frame = requestAnimationFrame(() => {
+src/motion/smooth-scroll.tsx:107: interval = window.setInterval(() => {
+src/motion/smooth-scroll.tsx:117: const observer = new MutationObserver(() => {
+src/motion/smooth-scroll.tsx:123: const fallback = window.setTimeout(() => {
+src/motion/smooth-scroll.tsx:146: * The reference sets `gsap.set(y:60, opacity:0)` and rises elements into place on its first render and on every route change
+src/motion/smooth-scroll.tsx:161: const ticks = useRef(0)
+src/motion/smooth-scroll.tsx:162: const navigations = useRef(0)
+src/motion/smooth-scroll.tsx:163: const firstPath = useRef<string | null>(null)
+src/motion/smooth-scroll.tsx:164: useEffect(() => {
+src/motion/smooth-scroll.tsx:191: gsap.fromTo(
+src/motion/smooth-scroll.tsx:194: { y: 0, opacity: 1, stagger: 0.09, duration: 1.1, ease: 'expo.out', overwrite: 'auto' },
+src/motion/split-headings.tsx:1: import { useEffect, useRef } from 'react'
+src/motion/split-headings.tsx:31: <Tag className={className} data-split style={style}>
+src/motion/split-headings.tsx:45: const firstPath = useRef<string | null>(null)
+src/motion/split-headings.tsx:46: useEffect(() => {
+src/motion/split-headings.tsx:68: gsap.fromTo(
+src/motion/split-headings.tsx:71: { yPercent: 0, stagger: 0.06, duration: 1.2, ease: 'expo.out', overwrite: 'auto' },
+src/motion/tile-hover.ts:1: import { useEffect, useRef } from 'react'
+src/motion/tile-hover.ts:21: useEffect(() => {
+src/motion/tile-hover.ts:30: gsap.to(target, { y: 0, scale: 1, duration: 1.1, ease: 'elastic.out(1,.6)', overwrite: 'auto' })
+src/motion/tile-hover.ts:32: if (image) gsap.to(image, { x: 0, y: 0, duration: 1.1, ease: 'elastic.out(1,.6)', overwrite: 'auto' })
+src/motion/tile-hover.ts:41: if (target) gsap.to(target, { y: -10, scale: 1.025, duration: 1, ease: 'elastic.out(1,.5)', overwrite: 'auto' })
+src/motion/tile-hover.ts:49: gsap.to(image, { x: (0.5 - x) * 16, y: (0.5 - y) * 16, duration: 0.7, ease: 'power3.out', overwrite: 'auto' })
+src/motion/tile-hover.ts:62: gsap.to(magnetic, {
+src/motion/tile-hover.ts:65: duration: 0.5,
+src/motion/tile-hover.ts:66: ease: 'power3.out',
+src/motion/tile-hover.ts:70: gsap.to(previousMagnetic, { x: 0, y: 0, duration: 1, ease: 'elastic.out(1,.4)', overwrite: 'auto' })
+src/motion/tile-hover.ts:74: gsap.to(previousMagnetic, { x: 0, y: 0, duration: 1, ease: 'elastic.out(1,.4)', overwrite: 'auto' })
+src/motion/tile-hover.ts:83: if (target?.isConnected) gsap.to(target, { scale: 0.97, duration: 0.3, ease: 'power3.out' })
+src/motion/tile-hover.ts:89: gsap.to(tile, { scale: 1, duration: 0.9, ease: 'elastic.out(1,.6)' })
+src/motion/tile-hover.ts:97: window.addEventListener('pointermove', onMove)
+src/motion/tile-hover.ts:98: window.addEventListener('pointerdown', onDown)
+src/motion/tile-hover.ts:99: window.addEventListener('pointerup', onUp)
+src/motion/tile-hover.ts:100: window.addEventListener('dragstart', onDrag)
+src/motion/tile-hover.ts:107: if (hot) gsap.killTweensOf(hot)
+src/motion/tile-hover.ts:108: if (previousMagnetic) gsap.killTweensOf(previousMagnetic)
+src/motion/tile-hover.ts:120: const ref = useRef(root)
+src/motion/tile-hover.ts:122: useEffect(() => {
+src/motion/tile-hover.ts:129: gsap.fromTo(
+src/motion/tile-hover.ts:134: ease: 'sine.inOut',
+src/motion/tile-hover.ts:135: scrollTrigger: { trigger: image.closest('.cat'), start: 'top bottom', end: 'bottom top', scrub: true },
+src/routes/__root.tsx:1: import { QueryClientProvider, useQuery } from '@tanstack/react-query'
+src/routes/__root.tsx:3: import { useEffect, useMemo, type ReactNode } from 'react'
+src/routes/__root.tsx:106: const client = useMemo(() => browserClient(), [])
+src/routes/__root.tsx:107: const shopLive = useQuery({ ...shopQuery(client), initialData: shop ?? undefined, retry: false })
+src/routes/__root.tsx:108: const menuLive = useQuery({ ...menuQuery(client, 'main-menu'), initialData: menu ?? undefined, retry: false })
+src/routes/__root.tsx:109: const footerLive = useQuery({ ...menuQuery(client, 'footer'), initialData: footer ?? undefined, retry: false })
+src/routes/__root.tsx:116: // DOM is React's, so a tween can no longer race hydration. `setTimeout` puts it after every effect of the commit has run.
+src/routes/__root.tsx:117: useEffect(() => {
+src/routes/__root.tsx:118: const timer = window.setTimeout(() => {
+src/routes/__root.tsx:152: // the batch observes. It runs after paint (`requestAnimationFrame`) because TanStack Start hydrates asynchronously: on the
+src/routes/__root.tsx:166: // `sessionStorage`, but `Curtain` removes the element after its first run, so the class only has to exist on the first
+src/routes/account.tsx:2: import { useQuery } from '@tanstack/react-query'
+src/routes/account.tsx:3: import { useMemo } from 'react'
+src/routes/account.tsx:23: const client = useMemo(() => browserClient(), [])
+src/routes/account.tsx:24: const shopResult = useQuery({ ...shopQuery(client), retry: false })
+src/routes/account.tsx:25: const ordersResult = useQuery({ ...ordersQuery(client, session.signedIn), retry: false })
+src/routes/cart.tsx:2: import { useEffect, useMemo, useState } from 'react'
+src/routes/cart.tsx:3: import { useQuery } from '@tanstack/react-query'
+src/routes/cart.tsx:23: const client = useMemo(() => browserClient(), [])
+src/routes/cart.tsx:24: const shopResult = useQuery({ ...shopQuery(client), retry: false })
+src/routes/cart.tsx:25: const productsResult = useQuery({ ...productsQuery(client, {}), retry: false })
+src/routes/cart.tsx:26: const [suggestions, setSuggestions] = useState<Product[]>([])
+src/routes/cart.tsx:28: useEffect(() => {
+src/routes/cart.tsx:41: loading={cart.loading}
+src/routes/checkout.tsx:2: import { useQuery } from '@tanstack/react-query'
+src/routes/checkout.tsx:3: import { useMemo } from 'react'
+src/routes/checkout.tsx:23: const client = useMemo(() => browserClient(), [])
+src/routes/checkout.tsx:24: const shopResult = useQuery({ ...shopQuery(client), retry: false })
+src/routes/checkout.tsx:29: <div className="pg" style={{ paddingTop: 'var(--top)' }}>
+src/routes/checkout.tsx:30: <div className="skeleton" style={{ height: 420, maxWidth: 760 }} />
+src/routes/checkout.tsx:39: <section className="ph mesh" style={{ '--c': '#d9788a' } as React.CSSProperties}>
+src/routes/orders/$id.tsx:2: import { useQuery } from '@tanstack/react-query'
+src/routes/orders/$id.tsx:3: import { useEffect, useMemo } from 'react'
+src/routes/orders/$id.tsx:32: const client = useMemo(() => browserClient(), [])
+src/routes/orders/$id.tsx:33: const shopResult = useQuery({ ...shopQuery(client), retry: false })
+src/routes/orders/$id.tsx:35: const orderResult = useQuery({ ...orderQuery(client, id, session.signedIn), retry: false })
+src/routes/orders/$id.tsx:36: const cartResult = useQuery({ ...cartQuery(client, cartToken.get()), retry: false })
+src/routes/orders/$id.tsx:47: useEffect(() => {
+src/routes/orders/$id.tsx:54: <section className="hero mesh ohr" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+src/routes/orders/$id.tsx:68: <div className="ar" style={{ justifyContent: 'center' }}>
+src/routes/orders/$id.tsx:84: <div className="pg" style={{ paddingTop: 'var(--top)' }}>
+src/routes/orders/$id.tsx:85: <div className="skeleton" style={{ height: 420, maxWidth: 760 }} />
+src/routes/orders/$id.tsx:92: <div className="pg" style={{ paddingTop: 'var(--top)' }}>
+src/routes/pages/$handle.tsx:56: <section className="ph mesh" style={{ '--c': '#b5705e' } as React.CSSProperties}>
+src/routes/pages/$handle.tsx:60: <Link className="back" to="/" aria-label="Back home">
+src/routes/pages/$handle.tsx:63: <nav aria-label="Breadcrumb">
+src/routes/pages/$handle.tsx:74: <article className="card2" style={{ maxWidth: 820 }}>
+src/routes/payment.status.tsx:2: import { useEffect, useState } from 'react'
+src/routes/payment.status.tsx:26: // The token lives in localStorage, which the server does not have: read it after mount so the served HTML and the
+src/routes/payment.status.tsx:28: const [token, setToken] = useState<string | null>(null)
+src/routes/payment.status.tsx:29: useEffect(() => setToken(cartToken.get()), [])
+src/routes/payment.status.tsx:31: const [starting, setStarting] = useState(false)
+src/routes/payment.status.tsx:32: const [error, setError] = useState<string | null>(null)
+src/routes/payment.status.tsx:35: useEffect(() => {
+src/routes/payment.status.tsx:65: <div className="pg" style={{ paddingTop: 'var(--top)' }}>
+src/routes/payment.status.tsx:74: <section className="ph mesh" style={{ '--c': '#d1a45f' } as React.CSSProperties}>
+src/routes/payment.status.tsx:86: <div className="ar" style={{ justifyContent: 'center' }}>
+src/routes/payment.status.tsx:102: <div className="pg" style={{ paddingTop: 'var(--top)' }}>
+src/routes/payment.status.tsx:107: <div className="skeleton" style={{ height: 220, maxWidth: 640, margin: '0 auto' }} />
+src/routes/payment.status.tsx:114: <div className="pg" style={{ paddingTop: 'var(--top)' }}>
+src/routes/payment.status.tsx:118: <div className="ar" style={{ justifyContent: 'center' }}>
+src/routes/payment.status.tsx:132: <section className="hero mesh ohr" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+src/routes/payment.status.tsx:140: <div className="card2" style={{ maxWidth: 760, margin: '0 auto' }}>
+src/routes/payment.status.tsx:141: <p className="mono" style={{ marginBottom: 14 }}>
+src/routes/payment.status.tsx:146: <p style={{ marginBottom: 14 }}>
+src/routes/payment.status.tsx:153: <p className="field-error" style={{ marginBottom: 14 }}>
+src/routes/payment.status.tsx:159: <p style={{ marginBottom: 14 }}>
+src/routes/payment.status.tsx:168: <div className="ct mesh" style={{ '--c': '#a3203a' } as React.CSSProperties}>
+src/routes/payment.status.tsx:169: {line.image?.url ? <img src={photoUrl(line.image.url)} alt="" /> : null}
+src/routes/payment.status.tsx:176: <span className="mono" style={{ opacity: 0.6 }}>
+src/routes/payment.status.tsx:194: <p style={{ marginTop: 14 }}>
+src/routes/payment.status.tsx:200: <p className="field-error" style={{ marginTop: 12 }}>
+src/routes/payment.status.tsx:205: <div className="ar" style={{ justifyContent: 'flex-start', marginTop: 20 }}>
+src/routes/products/$handle.tsx:2: import { useEffect, useMemo } from 'react'
+src/routes/products/$handle.tsx:70: useEffect(() => {
+src/routes/products/$handle.tsx:74: const onAddToCart = useMemo(
+src/server/csp.ts:6: * that slipped past sanitizing. `style-src` is different: the design sets inline `--c` custom properties on dozens of

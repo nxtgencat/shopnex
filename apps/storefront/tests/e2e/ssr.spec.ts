@@ -9,7 +9,7 @@ test('the home page is server-rendered with the shop name', async ({ request }) 
   expect(response.status()).toBe(200)
   const html = await response.text()
   expect(html).toContain('<main id="main">')
-  expect(html).toContain('Layered')
+  expect(html).toContain('<meta property="og:site_name" content="Srishti Artlier"')
 })
 
 test('the shop page lists real product titles before JS', async ({ request }) => {

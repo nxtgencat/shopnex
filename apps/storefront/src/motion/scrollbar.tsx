@@ -15,6 +15,7 @@ export function Scrollbar() {
     const PAD = 4
     let span = 1
     let max = 0
+    let frame = 0
     let fadeTimer: ReturnType<typeof setTimeout> | undefined
     let drag: { startY: number; startScroll: number } | null = null
 
@@ -25,7 +26,7 @@ export function Scrollbar() {
       else window.scrollTo(0, value)
     }
 
-    function update() {
+    function measure() {
       const viewport = window.innerHeight
       const height = root.scrollHeight
       max = height - viewport
@@ -37,6 +38,12 @@ export function Scrollbar() {
       const size = Math.max(48, Math.round((viewport * viewport) / height))
       span = viewport - size - PAD * 2
       thumb!.style.height = `${size}px`
+      position()
+    }
+
+    function position() {
+      frame = 0
+      if (max <= 2) return
       const progress = Math.min(1, Math.max(0, y() / max))
       thumb!.style.transform = `translateY(${PAD + span * progress}px)`
     }
@@ -48,14 +55,15 @@ export function Scrollbar() {
     }
 
     const onScroll = () => {
-      update()
+      if (frame) return
+      frame = requestAnimationFrame(position)
       flash()
     }
-    const onResize = () => update()
+    const onResize = () => measure()
 
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
     observer?.observe(document.body)
 
     const onDown = (event: PointerEvent) => {
@@ -78,15 +86,13 @@ export function Scrollbar() {
     thumb.addEventListener('pointerup', onUp)
     thumb.addEventListener('pointercancel', onUp)
 
-    update()
-    // The reference re-measures on a timer as well, because images and fonts change the page height without a resize.
-    const interval = setInterval(update, 1500)
+    measure()
 
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
       observer?.disconnect()
-      clearInterval(interval)
+      cancelAnimationFrame(frame)
       clearTimeout(fadeTimer)
       thumb.removeEventListener('pointerdown', onDown)
       thumb.removeEventListener('pointermove', onMove)

@@ -1,0 +1,33 @@
+import { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import type { Product, Shop } from '@shopnex/storefront-sdk'
+import { CartPage } from '@/features/cart/components/cart-page'
+import { useCart } from '@/features/cart/hooks/use-cart'
+import { browserClient } from '@/data/api/client'
+import { productsQuery, shopQuery } from '@/data/api/queries'
+import type { Connection } from '@/data/api/queries'
+
+export function CartRoute() {
+  const cart = useCart()
+  const client = useMemo(() => browserClient(), [])
+  const shopResult = useQuery({ ...shopQuery(client), retry: false })
+  const productsResult = useQuery({ ...productsQuery(client, {}), retry: false })
+  const suggestions = ((productsResult.data as Connection<Product> | undefined)?.nodes ?? [])
+    .filter((product) => !cart.cart?.lines.some((line) => line.merchandise.product.id === product.id))
+    .slice(0, 4)
+
+  return (
+    <CartPage
+      cart={cart.cart}
+      options={cart.options}
+      shop={(shopResult.data as Shop | undefined) ?? null}
+      suggestions={suggestions}
+      loading={cart.loading}
+      error={cart.error}
+      onSetQuantity={cart.setQuantity}
+      onRemove={cart.removeLine}
+      onApplyDiscount={cart.applyDiscount}
+      onRemoveDiscount={cart.removeDiscount}
+    />
+  )
+}

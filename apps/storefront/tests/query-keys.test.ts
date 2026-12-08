@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { queryKeys } from '../src/lib/api/query-keys'
+import { queryKeys } from '../src/data/api/query-keys'
 
 test('product keys are stable and include the handle', () => assert.deepEqual(queryKeys.product('vase'), ['product', 'vase']))
 

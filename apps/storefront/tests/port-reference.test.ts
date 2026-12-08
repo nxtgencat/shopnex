@@ -53,7 +53,17 @@ test('the complete stylesheet is carried, not a prefix of it', () => {
 })
 
 test('every class the reference styles is available to a component', () => {
-  const missing = inventory.classes.filter((name: string) => !stylesheet.includes(`.${name}`))
+  /*
+   * Three classes are deliberately not carried, and the list is explicit so a *new* omission still fails:
+   * - `count` and `n` were the oversized ordinals on the hero and the collection cards. They were removed from the markup,
+   *   so the rules would be dead weight.
+   * - `glr` was the pointer-following white radial sheen on product tiles. It washed the photograph out under the cursor,
+   *   so it is gone; the card's 3D lift and image parallax are what remain.
+   * - `rings` was the concentric ripple behind every mesh header. It read as a moiré artifact rather than as depth, so it is
+   *   gone everywhere.
+   */
+  const removed = new Set(['count', 'n', 'glr', 'rings'])
+  const missing = inventory.classes.filter((name: string) => !removed.has(name) && !stylesheet.includes(`.${name}`))
   assert.deepEqual(missing, [], `classes absent from tokens.css: ${missing.join(', ')}`)
 })
 

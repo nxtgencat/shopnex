@@ -1,3 +1,4 @@
+import { isDevelopment } from '@/lib/env'
 /**
  * The one place this app logs.
  *
@@ -12,7 +13,7 @@
  */
 const isDev = (() => {
   try {
-    return Boolean(import.meta.env.DEV)
+    return isDevelopment()
   } catch {
     return false
   }

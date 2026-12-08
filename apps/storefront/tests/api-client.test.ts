@@ -2,7 +2,7 @@
 // the real SDK builds the request.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { configureCustomerToken, createApiClient } from '../src/lib/api/shopnex'
+import { configureCustomerToken, createApiClient } from '../src/data/api/client'
 import { CUSTOMER_TOKEN_HEADER, LANGUAGE_HEADER, PUBLISHABLE_KEY_HEADER } from '@shopnex/storefront-sdk'
 
 process.env.SHOPNEX_URL = 'http://localhost:3000'
@@ -17,7 +17,10 @@ function recorder() {
   const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)
     calls.push({ url: request.url, headers: request.headers })
-    return new Response(JSON.stringify({ json: [] }), {
+    return new Response(JSON.stringify({
+      id: 'default', name: 'Test shop', handle: 'default', currencyCode: 'INR', languageCode: 'en',
+      languages: [], seo: { title: null, description: null }, cookieBanner: false, customerAccounts: true, shipToCountries: [], scripts: [],
+    }), {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })

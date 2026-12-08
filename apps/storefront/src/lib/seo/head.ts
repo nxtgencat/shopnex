@@ -1,3 +1,4 @@
+import { serverEnvironment } from '@/lib/env'
 import type { Product, Shop } from '@shopnex/storefront-sdk'
 
 /**
@@ -99,5 +100,5 @@ export function absoluteUrl(origin: string, path: string): string {
  */
 export function storefrontOrigin(): string {
   if (typeof window !== 'undefined') return window.location.origin
-  return (typeof process !== 'undefined' && process.env.APP_URL) || ''
+  return serverEnvironment().APP_URL || ''
 }

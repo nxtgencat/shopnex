@@ -12,7 +12,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router'
-import { Home } from '../src/features/home/home'
+import { Home } from '../src/features/home/components/home'
 
 const Page = () => null
 const rootRoute = createRootRoute({ component: () => null })
@@ -32,7 +32,6 @@ async function renderHome(props: Parameters<typeof Home>[0]): Promise<string> {
 }
 
 const shop = { name: 'Srishti Artlier', currencyCode: 'INR', languageCode: 'en' }
-// The two reference sections that read merchant pages; absent unless a test provides them.
 const noExtras = { kindWords: null, newsletter: null }
 
 test('a shop with no products renders an authored empty state, not a crash', async () => {
@@ -44,12 +43,14 @@ test('a shop with no products renders an authored empty state, not a crash', asy
   assert.doesNotMatch(html, /undefined/)
 })
 
-test('a missing page omits the how-it-is-made section instead of inventing copy', async () => {
+test('a missing process page renders a labeled example and a collections placeholder', async () => {
   const html = await renderHome({
     shop, products: [], collections: [], page: null,
     extras: noExtras,
   })
-  assert.doesNotMatch(html, /class="how mesh"/)
+  assert.match(html, /class="how mesh"/)
+  assert.match(html, /Example process/)
+  assert.match(html, /Collections will appear here/)
 })
 
 test('a page with steps drives the pinned section, including its own headings', async () => {
@@ -66,10 +67,9 @@ test('a page with steps drives the pinned section, including its own headings', 
   assert.match(html, /class="how mesh"/)
   assert.match(html, /Design/)
   assert.match(html, /Layer by layer/)
+  assert.doesNotMatch(html, /Example process/)
 })
 
-// The reference's testimonial row and newsletter are read from merchant pages rather than invented; absent pages mean
-// absent sections, and a page that exists renders its own words.
 const pageFixture = {
   id: '00000000-0000-0000-0000-000000000000',
   handle: 'x',
@@ -81,10 +81,12 @@ const pageFixture = {
   updatedAt: new Date().toISOString(),
 }
 
-test('without a kind-words or newsletter page, neither section is rendered', async () => {
+test('missing testimonials and newsletter pages render honest placeholders', async () => {
   const html = await renderHome({ shop, products: [], collections: [], page: null, extras: noExtras })
-  assert.doesNotMatch(html, /Kind words/)
-  assert.doesNotMatch(html, /class="nl mesh"/)
+  assert.match(html, /Testimonial placeholder/)
+  assert.match(html, /class="nl mesh"/)
+  assert.match(html, /Newsletter signup will appear here/)
+  assert.doesNotMatch(html, /<input[^>]*type="email"/)
 })
 
 test('a kind-words page renders one card per blockquote, with its attribution', async () => {

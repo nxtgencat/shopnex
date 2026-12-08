@@ -28,9 +28,10 @@ export function plainText(html: string): string {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/&(?:#(\d+)|#x([0-9a-f]+));/gi, (_, dec: string, hex: string) =>
-      String.fromCodePoint(dec ? Number.parseInt(dec, 10) : Number.parseInt(hex, 16)),
-    )
+    .replace(/&(?:#(\d+)|#x([0-9a-f]+));/gi, (_, dec: string, hex: string) => {
+      const codePoint = dec ? Number.parseInt(dec, 10) : Number.parseInt(hex, 16)
+      return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '\uFFFD'
+    })
     .replace(/&(rsquo|lsquo);/g, "'")
     .replace(/&(rdquo|ldquo);/g, '"')
     .replace(/&mdash;/g, '—')
@@ -40,10 +41,6 @@ export function plainText(html: string): string {
     .trim()
 }
 
-/**
- * Split a page body into its intro and its `##` steps. A body with no headings yields no steps, and the caller omits the
- * section rather than inventing a sequence.
- */
 export function parseSteps(html: string): ParsedSteps {
   const matches = [...html.matchAll(H2)]
   if (matches.length === 0) return { introHtml: html.trim(), steps: [] }

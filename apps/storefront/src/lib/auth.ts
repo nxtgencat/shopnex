@@ -1,3 +1,4 @@
+import { createStore } from 'zustand/vanilla'
 /**
  * The shopper's two secrets, both held in this browser and nowhere else. This mirrors how the SDK and the rest of ShopNex
  * treat them: the customer token authenticates a person, the cart token *is* the cart. There is no cookie and no server
@@ -11,7 +12,7 @@
  *
  * The React hook lives in `useSession.ts`; this file stays plain so it can be imported from loaders and tests.
  */
-import { configureCustomerToken } from '@/lib/api/shopnex'
+import { configureCustomerToken } from '@/data/api/client'
 
 export const CUSTOMER_TOKEN_KEY = 'layered.customer-token'
 export const CART_TOKEN_KEY = 'layered.cart-id'
@@ -20,22 +21,14 @@ interface TokenStore {
   get(): string | null
   set(token: string): void
   clear(): void
-  /** Called after every change from this tab, so a hook can re-read the token without polling storage. */
-  subscribe(listener: () => void): () => void
 }
 
-const subscribers = new Set<() => void>()
+export const shopperTokens = createStore<{ cart: string | null; customer: string | null }>(() => ({
+  cart: null,
+  customer: null,
+}))
 
-function notify(): void {
-  for (const listener of subscribers) listener()
-}
-
-export function subscribeToTokens(listener: () => void): () => void {
-  subscribers.add(listener)
-  return () => subscribers.delete(listener)
-}
-
-function createTokenStore(key: string): TokenStore {
+function createTokenStore(kind: 'cart' | 'customer', key: string): TokenStore {
   let mirror: string | null = null
 
   return {
@@ -60,7 +53,7 @@ function createTokenStore(key: string): TokenStore {
       } catch {
         // The mirror still carries the tab; nothing else to do.
       }
-      notify()
+      shopperTokens.setState({ [kind]: mirror })
     },
     clear() {
       mirror = null
@@ -69,17 +62,13 @@ function createTokenStore(key: string): TokenStore {
       } catch {
         // Already gone as far as this tab is concerned.
       }
-      notify()
-    },
-    subscribe(listener: () => void) {
-      subscribers.add(listener)
-      return () => subscribers.delete(listener)
+      shopperTokens.setState({ [kind]: mirror })
     },
   }
 }
 
-export const customerToken = createTokenStore(CUSTOMER_TOKEN_KEY)
-export const cartToken = createTokenStore(CART_TOKEN_KEY)
+export const customerToken = createTokenStore('customer', CUSTOMER_TOKEN_KEY)
+export const cartToken = createTokenStore('cart', CART_TOKEN_KEY)
 
 // Every API call made from the browser asks this reader, so signing in or out changes the very next request.
 configureCustomerToken(() => customerToken.get())

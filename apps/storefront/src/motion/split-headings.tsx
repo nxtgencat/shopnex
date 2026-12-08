@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
-import { prefersReducedMotion, scheduleReveal } from '@/motion/smooth-scroll'
+import { prefersReducedMotion } from '@/motion/smooth-scroll'
+import { observeEntrance } from '@/motion/observe-entrance'
 
 
 /**
@@ -41,38 +42,24 @@ export function SplitHeading({
   )
 }
 
-export function useSplitHeadings(deps: readonly unknown[] = []): void {
-  const firstPath = useRef<string | null>(null)
+export function useSplitHeadings(pathname: string): void {
+  const first = useRef(true)
   useEffect(() => {
     if (prefersReducedMotion()) return
-
-    // Same rule as the reveal: the document's own route is skipped (its headings are already rendered as `.w > .ws`, so server
-    // and client agree and there is nothing to animate), and a client navigation gets the entrance.
-    const path = deps[0]
-    if (firstPath.current === null) {
-      firstPath.current = typeof path === 'string' ? path : '/'
+    if (first.current) {
+      first.current = false
       return
     }
-
-    return scheduleReveal(() => {
-      let pending = 0
-      for (const heading of document.querySelectorAll<HTMLElement>('[data-split]')) {
+    return observeEntrance('[data-split]', 0.9, (headings) => {
+      for (const heading of headings) {
         if (!heading.isConnected || heading.dataset.splitShown === 'true') continue
-        const rect = heading.getBoundingClientRect()
-        if (rect.top >= window.innerHeight * 0.9 || rect.bottom <= 0) {
-          pending += 1
-          continue
-        }
         heading.dataset.splitShown = 'true'
-        const spans = heading.querySelectorAll<HTMLElement>('.ws')
         gsap.fromTo(
-          spans,
+          heading.querySelectorAll<HTMLElement>('.ws'),
           { yPercent: 115 },
           { yPercent: 0, stagger: 0.06, duration: 1.2, ease: 'expo.out', overwrite: 'auto' },
         )
       }
-      return pending === 0
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
+  }, [pathname])
 }

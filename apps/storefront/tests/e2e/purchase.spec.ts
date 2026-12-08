@@ -23,7 +23,7 @@ async function waitForHydration(page: import('@playwright/test').Page): Promise<
 
 async function addToCart(page: import('@playwright/test').Page, title: string): Promise<void> {
   await waitForHydration(page)
-  const drawer = page.getByRole('complementary', { name: 'Cart' })
+  const drawer = page.getByRole('dialog', { name: 'Cart' })
   await page.getByRole('button', { name: /add to cart/i }).click()
   await expect(drawer).toContainText(title)
 }
@@ -41,7 +41,7 @@ test('a guest can buy a piece with cash on delivery', async ({ page }) => {
   // `networkidle` is not enough: the page is interactive only after hydration. The helper retries until the badge changes.
   await addToCart(page, 'Ripple Vase')
 
-  const drawer = page.getByRole('complementary', { name: 'Cart' })
+  const drawer = page.getByRole('dialog', { name: 'Cart' })
   await expect(drawer).toContainText('Ripple Vase')
   await drawer.getByRole('link', { name: 'View full cart' }).click()
 
@@ -50,13 +50,14 @@ test('a guest can buy a piece with cash on delivery', async ({ page }) => {
   await waitForHydration(page)
 
   await page.getByLabel('Email').fill('demo.buyer@example.com')
-  await page.getByLabel('First name').fill('Asha')
+  await page.getByLabel('Full name').fill('Asha')
   await page.getByLabel('Last name').fill('Rao')
-  await page.getByLabel('Street address').fill('12 Puja Lane')
+  await page.getByLabel('Address line').fill('12 Puja Lane')
   await page.getByLabel('City').fill('Pune')
-  await page.getByLabel('State / province').fill('Maharashtra')
-  await page.getByLabel('PIN / postal code').fill('411001')
+  await page.getByLabel('State').fill('Maharashtra')
+  await page.getByLabel('PIN code').fill('411001')
   await page.getByLabel('Phone').fill('9876543210')
+  await expect(page.getByLabel('Country')).toHaveValue('India')
   await page.getByRole('button', { name: 'Continue to shipping' }).click()
 
   await expect(page.getByText(/Standard delivery|Express delivery/).first()).toBeVisible()
@@ -109,7 +110,7 @@ test('the account signs in with an emailed code', async ({ page, request }) => {
   await page.goto('/account')
   await waitForHydration(page)
   await page.getByLabel('Email').fill(email)
-  await page.getByRole('button', { name: 'Send me a code' }).click()
+  await page.getByRole('button', { name: 'Send code' }).click()
 
   // The code step appearing is the proof the request went out; the sink's newest message is then this request's code.
   await expect(page.getByLabel('Code')).toBeVisible({ timeout: 15_000 })
@@ -125,6 +126,13 @@ test('the account signs in with an emailed code', async ({ page, request }) => {
   await page.getByLabel('Code').fill(code as string)
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Hi,', { timeout: 20_000 })
+  await page.getByLabel('Name', { exact: true }).fill('Asha Rao')
+  await page.getByLabel('Phone', { exact: true }).fill('9876543210')
+  await page.getByRole('button', { name: 'Save details' }).click()
+  await expect(page.getByText('Saved.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Hi, Asha')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Account')
 })
 
 test('the 404 page keeps the design', async ({ page }) => {

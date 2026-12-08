@@ -28,6 +28,10 @@ export type AddressErrors = Partial<Record<keyof CheckoutAddress, string>>
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DIGITS = /\d/g
 
+export function checkoutCountries(shipToCountries: readonly string[]): readonly string[] {
+  return shipToCountries.length > 0 ? shipToCountries : ['IN']
+}
+
 export function validateCheckout(address: CheckoutAddress, options: { requirePhone?: boolean } = {}): AddressErrors {
   const errors: AddressErrors = {}
 

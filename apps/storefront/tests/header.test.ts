@@ -1,10 +1,8 @@
-// The nav's real behaviour: which link is current, which routes map to which, and the accessible count. Rendered markup
-// is checked in Task 19 against a real browser, where the sliding highlight has geometry to measure.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Menu } from '@shopnex/storefront-sdk'
-import { cartLabel, isActiveSection, navItemsFromMenu } from '../src/components/site-header'
-import { footerColumns } from '../src/components/site-footer'
+import { cartLabel, currentNavItem, navItemsFromMenu } from '../src/app/site-header'
+import { footerColumns } from '../src/app/site-footer'
 
 const menu = Menu.parse({
   id: '6f0f4e5e-8f43-4f0e-9d6a-0f2a7d2f0d11',
@@ -33,16 +31,15 @@ test('an empty menu invents nothing', () => {
   assert.deepEqual(footerColumns(null), [])
 })
 
-test('the current route is the one highlighted', () => {
-  // The reference's NAVK map: the home and shop links own whole sections, a page owns its own handle.
-  assert.equal(isActiveSection('/', '/'), true)
-  assert.equal(isActiveSection('/shop', '/'), false)
-  assert.equal(isActiveSection('/shop', '/shop'), true)
-  assert.equal(isActiveSection('/products/vase', '/shop'), true)
-  assert.equal(isActiveSection('/collections/decor', '/shop'), true)
-  assert.equal(isActiveSection('/pages/about', '/pages/about'), true)
-  assert.equal(isActiveSection('/pages/about', '/'), false)
-  assert.equal(isActiveSection('/shop', 'https://example.com'), false)
+test('the current route selects one exact item before falling back to Shop', () => {
+  const items = navItemsFromMenu(menu)
+  assert.equal(currentNavItem('/', items), 'a')
+  assert.equal(currentNavItem('/shop', items), 'b')
+  assert.equal(currentNavItem('/products/vase', items), 'b')
+  assert.equal(currentNavItem('/collections/decor/', items), 'c')
+  assert.equal(currentNavItem('/collections/other', items), 'b')
+  assert.equal(currentNavItem('/pages/about', items), 'd')
+  assert.equal(currentNavItem('/account', items), undefined)
 })
 
 test('the cart button names its count', () => {
