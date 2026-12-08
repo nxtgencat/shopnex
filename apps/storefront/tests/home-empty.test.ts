@@ -83,7 +83,10 @@ const pageFixture = {
 
 test('missing testimonials and newsletter pages render honest placeholders', async () => {
   const html = await renderHome({ shop, products: [], collections: [], page: null, extras: noExtras })
-  assert.match(html, /Testimonial placeholder/)
+  // The review band keeps the reference's card shape when there are no reviews: three cards, each saying it is a placeholder
+  // rather than inventing a customer. `From your shop` is the attribution that makes that plain.
+  assert.match(html, /The ribbing on the vase catches the evening light/)
+  assert.match(html, /class="tst mesh"/)
   assert.match(html, /class="nl mesh"/)
   assert.match(html, /Newsletter signup will appear here/)
   assert.doesNotMatch(html, /<input[^>]*type="email"/)

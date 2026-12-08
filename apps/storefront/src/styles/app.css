@@ -1387,3 +1387,19 @@ body:has(#qvm[style*='grid']) .wafab {
     font-size: clamp(30px, 8.4vw, 48px);
   }
 }
+
+/*
+ * The product stage on a phone, when there is only one photo.
+ *
+ * The reference reserves 78px at the bottom of `.vimgs` below 820px for its thumbnail rail (`.vth` sits there, turned
+ * horizontal). This shop has one image per product, so the rail is never rendered — but the reserved space was, which left a
+ * 78px band of the mesh showing under the photograph on every product page on a phone.
+ *
+ * The reserve is kept only when there is actually a rail to sit in: `:has()` is the cheapest way to express "the sibling this
+ * gap was for exists", and it degrades to the old behaviour on a browser without it.
+ */
+@media (max-width: 819px) {
+  .pv:not(:has(.vth)) .vimgs {
+    bottom: 0;
+  }
+}
