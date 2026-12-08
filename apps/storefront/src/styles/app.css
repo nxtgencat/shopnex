@@ -1403,3 +1403,31 @@ body:has(#qvm[style*='grid']) .wafab {
     bottom: 0;
   }
 }
+
+/*
+ * The process band on a short screen.
+ *
+ * `.how` is `height: 100svh; overflow: hidden` — the reference's choice, which works because its own copy is four short lines.
+ * A merchant page can add an intro paragraph, and the pinned band then has more content than the viewport holds: the steps
+ * (`position: absolute` inside `.sl`) overflow the column and run into the progress bar at the bottom.
+ *
+ * On a short screen the band is allowed to grow instead: `height: auto` with a `100svh` floor keeps the sticky pin working
+ * (the wrapper `.how-track` still supplies the scroll travel) while letting the content decide the height. The steps get a
+ * floor of their own so the tallest one is never clipped by `.sl`'s `min-height`.
+ */
+@media (max-width: 819px) {
+  .how {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .hw {
+    min-height: 100svh;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  .sl {
+    min-height: clamp(200px, 30vh, 320px);
+  }
+}

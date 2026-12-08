@@ -300,19 +300,16 @@ export function Hero({ products }: { products: Product[]; language?: string }) {
         <Link className="btn cr mag" to="/products/$handle" params={{ handle: current.handle }} title="Open this product">
           View piece <span className="mono" style={{ letterSpacing: '.05em' }}>{priceLabel}</span>
         </Link>
-        <button
-          className="btn nx mag"
-          type="button"
-          onClick={() => {
-            show(index + 1)
-            restart()
-          }}
-          aria-label="Show next piece"
-          title="Show next piece"
-          disabled={total < 2}
-        >
-          Next piece <Icon name="arrowRight" />
-        </button>
+        {/*
+          * "View all" goes to the catalogue rather than advancing the carousel.
+          *
+          * The reference's second button is "Next piece", which is a control for the hero itself; on a shop that opens on one
+          * product it left a visitor with no obvious way into the catalogue from the first screen. The carousel still
+          * advances on its own timer and on a swipe, so nothing is lost — `show()` and `restart()` are still there for that.
+          */}
+        <Link className="btn nx mag" to="/shop" aria-label="View all pieces" title="View all pieces">
+          View all <Icon name="arrowRight" />
+        </Link>
       </div>
     </section>
   )
