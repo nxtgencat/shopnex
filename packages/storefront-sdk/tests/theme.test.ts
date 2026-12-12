@@ -481,3 +481,14 @@ describe('a product field’s fills: which slide fields picking the product fill
     assert.equal(ThemeDefinition.safeParse(bad).success, false)
   })
 })
+
+describe('a pasted SVG logo: setting values can hold a real-world inline SVG', () => {
+  test('a settings string well over 10k characters parses (and 100k+ does not)', () => {
+    const svg = `<svg viewBox="0 0 1024 576">${'<path d="M0 0h10"/>'.repeat(3000)}</svg>`
+    assert.ok(svg.length > 50_000, `fixture is ${svg.length} chars`)
+    const doc = ThemeDocument.parse({ settings: { logo_svg: svg }, pages: {} })
+    assert.equal(doc.settings.logo_svg, svg)
+    const tooBig = ThemeDocument.safeParse({ settings: { logo_svg: 'x'.repeat(100_001) }, pages: {} })
+    assert.equal(tooBig.success, false)
+  })
+})

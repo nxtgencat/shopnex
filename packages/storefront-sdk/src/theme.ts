@@ -111,7 +111,9 @@ export const ThemeSectionDefinition = z.object({
 
 // ── document (the merchant's choices, stored by ShopNex) ──────────────────────
 
-export const ThemeSettingValue = z.union([z.string().max(10_000), z.number(), z.boolean(), z.null()])
+// 100k chars: a pasted inline SVG logo (a Figma-exported wordmark runs to ~50k) must fit whole,
+// or it truncates mid-path and renders broken; documents are still far below any body-size limit.
+export const ThemeSettingValue = z.union([z.string().max(100_000), z.number(), z.boolean(), z.null()])
 export const ThemeSettings = z.record(Id, ThemeSettingValue)
 
 export const ThemeBlock = z.object({
