@@ -62,7 +62,7 @@ test('a shopper checks out and the owner sees the order in the admin', async ({ 
   // Shipping methods appear once the address is in
   await expect(page.getByText('E2E bank transfer')).toBeVisible()
   // The flat rate is preselected and shown in the summary
-  await expect(page.getByText('$5.00').first()).toBeVisible()
+  await expect(page.getByText('$5', { exact: true }).first()).toBeVisible()
 
   await page.getByRole('button', { name: /place order/i }).click()
   await expect(page.getByText(/Transfer the total to IBAN E2E-0000/)).toBeVisible()

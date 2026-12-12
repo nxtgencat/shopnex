@@ -145,7 +145,7 @@ describe('sending from an automation', () => {
       ['custom', 'ann@example.test', 'Thanks Ann', 'pending'],
     )
     // money uses the event's currency, and the opt-out link is the signed one for this person
-    assert.match(row!.html, /€125\.00|125\.00/)
+    assert.match(row!.html, /€125(?![\d.])/)
     assert.ok(row!.html.includes(`/unsubscribe/${unsubscribeToken(SHOP, 'ann@example.test')}`))
     assert.equal(row!.orderId, null)
   })

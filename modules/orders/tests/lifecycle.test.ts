@@ -310,7 +310,7 @@ describe('refunding part of an order', () => {
       )
     await assert.rejects(
       orderService.refund(SHOP, o.id, { amountCents: 2501 }, db),
-      (e: unknown) => e instanceof OrderError && e.code === 'INVALID_REFUND' && /At most \$25\.00/.test(e.message),
+      (e: unknown) => e instanceof OrderError && e.code === 'INVALID_REFUND' && /At most \$25(?![\d.])/.test(e.message),
     )
     await orderService.refund(SHOP, o.id, { amountCents: 2500 }, db)
     await assert.rejects(

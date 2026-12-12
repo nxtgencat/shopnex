@@ -125,7 +125,7 @@ async function placeOrder(page: Page) {
   await page.getByLabel('State / region').fill('NY')
   await expect(page.getByText(METHOD)).toBeVisible()
   // The flat rate is preselected and shown in the summary
-  await expect(page.getByText('$5.00').first()).toBeVisible()
+  await expect(page.getByText('$5', { exact: true }).first()).toBeVisible()
   await page.getByRole('button', { name: 'Continue to payment' }).click()
   await page.waitForURL(`${appUrl}/pay/*`)
   await expect(page.getByText('Fake provider')).toBeVisible()
