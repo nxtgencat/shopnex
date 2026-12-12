@@ -413,3 +413,71 @@ describe('the structure check: what a theme dropped must be accounted for', () =
     ])
   })
 })
+
+describe('a product field’s fills: which slide fields picking the product fills', () => {
+  const withProductField = (field: Record<string, unknown>) =>
+    ThemeDefinition.parse({
+      id: 'test',
+      name: 'Test',
+      pages: {},
+      sections: {
+        hero: {
+          name: 'Hero',
+          blocks: {
+            slide: {
+              name: 'Slide',
+              settings: [field, { id: 'word', label: 'Giant word', type: 'text' }],
+            },
+          },
+        },
+      },
+    })
+
+  const slideSettings = (d: ReturnType<typeof withProductField>) => d.sections.hero!.blocks.slide!.settings
+
+  test('the fills map survives parsing', () => {
+    const fills = {
+      word: 'titleWord',
+      text: 'description',
+      finish: 'vendor',
+      piece_name: 'title',
+      piece_price: 'price',
+      piece_url: 'url',
+      image: 'image',
+    }
+    const field = slideSettings(
+      withProductField({ id: 'product', label: 'Product', type: 'product', fills }),
+    ).find((f) => f.id === 'product')!
+    assert.equal(field.type, 'product')
+    assert.deepEqual(field.type === 'product' ? field.fills : undefined, fills)
+  })
+
+  test('a product field without fills still parses', () => {
+    const field = slideSettings(
+      withProductField({ id: 'product', label: 'Product', type: 'product' }),
+    ).find((f) => f.id === 'product')!
+    assert.equal(field.type === 'product' ? field.fills : 'not-product', undefined)
+  })
+
+  test('an unknown fill source is rejected', () => {
+    const bad = {
+      id: 'test',
+      name: 'Test',
+      pages: {},
+      sections: {
+        hero: {
+          name: 'Hero',
+          blocks: {
+            slide: {
+              name: 'Slide',
+              settings: [
+                { id: 'product', label: 'Product', type: 'product', fills: { word: 'bogus' } },
+              ],
+            },
+          },
+        },
+      },
+    }
+    assert.equal(ThemeDefinition.safeParse(bad).success, false)
+  })
+})

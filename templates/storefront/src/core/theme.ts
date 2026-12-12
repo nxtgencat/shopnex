@@ -34,7 +34,7 @@ import {
   type ThemeSettings,
   resolveBlocks,
 } from '@shopnex/storefront-sdk'
-import { catalogHref, labelText, sayFilters, sortOptions, type CatalogFilters } from './catalog'
+import { catalogHref, labelText, paginateLinks, sayFilters, sortOptions, type CatalogFilters } from './catalog'
 import {
   CollectionDrop,
   Lazy,
@@ -237,7 +237,6 @@ function templateObjects(
   switch (page.template) {
     case 'collection': {
       const { collection } = page
-      const paged = url.searchParams.has('after')
       const filters = sayFilters(page.filters, say)
       const drop = new CollectionDrop(collection, loader, {
         products: page.products,
@@ -252,14 +251,7 @@ function templateObjects(
           selected: o.slug === page.sort,
         })),
       })
-      const paginate = {
-        next:
-          page.pageInfo.hasNextPage && page.pageInfo.endCursor
-            ? { url: catalogHref(url, { after: page.pageInfo.endCursor }) }
-            : null,
-        /** Back to the first page (paging is forward-only) */
-        first: paged ? { url: catalogHref(url, { after: null }) } : null,
-      }
+      const paginate = paginateLinks(url, page.pageInfo)
       // Shopify's `search` object, on /search
       const search = {
         performed: page.search !== null,

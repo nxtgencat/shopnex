@@ -30,6 +30,12 @@ const field = {
   group: z.string().min(1).max(60).optional(),
 }
 
+/**
+ * Where a `product` field's `fills` takes a sibling field's value from, when the merchant picks a product:
+ * the editor copies the product's attributes into the named fields, and the merchant edits them from there.
+ */
+export const ProductFillSource = z.enum(['title', 'titleWord', 'description', 'vendor', 'price', 'url', 'image'])
+
 export const ThemeSettingField = z.discriminatedUnion('type', [
   z.object({ ...field, type: z.literal('text'), default: z.string().optional(), placeholder: z.string().optional() }),
   z.object({ ...field, type: z.literal('textarea'), default: z.string().optional() }),
@@ -55,6 +61,17 @@ export const ThemeSettingField = z.discriminatedUnion('type', [
   }),
   /** A collection handle, picked from the shop's collections */
   z.object({ ...field, type: z.literal('collection'), default: z.string().optional() }),
+  /**
+   * A product handle, picked from the shop's products. `fills` maps a sibling field's id to where picking
+   * a product takes its value from (see ProductFillSource): the editor fills those fields from the product,
+   * then the merchant edits them like any other value.
+   */
+  z.object({
+    ...field,
+    type: z.literal('product'),
+    default: z.string().optional(),
+    fills: z.partialRecord(Id, ProductFillSource).optional(),
+  }),
   /**
    * Raw HTML or CSS the theme outputs as is (custom code sections, extra <head> tags, custom CSS).
    * Whoever edits it can run scripts on the storefront: themes should only offer it where that's intended.
@@ -233,6 +250,7 @@ export const MAX_THEME_FILES = 200
 /** A theme's own Liquid files by path */
 export const ThemeSource = z.object({ files: z.record(ThemeFilePath, z.string()) })
 
+export type ProductFillSource = z.infer<typeof ProductFillSource>
 export type ThemeSettingField = z.infer<typeof ThemeSettingField>
 export type ThemeSettingFieldInput = z.input<typeof ThemeSettingField>
 export type ThemeBlockDefinition = z.infer<typeof ThemeBlockDefinition>

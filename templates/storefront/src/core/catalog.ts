@@ -224,6 +224,7 @@ function filtersFor(
       next.searchParams.append(param, v)
     }
     next.searchParams.delete('after')
+    next.searchParams.delete('prev')
     return next.pathname + next.search
   }
 
@@ -263,7 +264,7 @@ function filtersFor(
 
   if (facets?.price && facets.price.min.amountMinor < facets.price.max.amountMinor) {
     const hidden = [...url.searchParams]
-      .filter(([name]) => !['price_min', 'price_max', 'after'].includes(name))
+      .filter(([name]) => !['price_min', 'price_max', 'after', 'prev'].includes(name))
       .map(([name, value]) => ({ name, value }))
     const { min, max } = facets.price
     const selectedMin = price.min?.trim() ?? ''
@@ -297,7 +298,7 @@ function filtersFor(
   }
 
   const clear = new URL(url)
-  for (const name of ['vendor', 'type', 'tag', 'price_min', 'price_max', 'available', 'after'])
+  for (const name of ['vendor', 'type', 'tag', 'price_min', 'price_max', 'available', 'after', 'prev'])
     clear.searchParams.delete(name)
   return { groups, active, clearUrl: active.length ? clear.pathname + clear.search : null }
 }
@@ -309,5 +310,38 @@ export function catalogHref(url: URL, changes: Record<string, string | null>) {
     if (value === null) next.searchParams.delete(key)
     else next.searchParams.set(key, value)
   }
+  // Changing the cursor position (a sort or filter change resets it) invalidates the way back
+  if ('after' in changes) next.searchParams.delete('prev')
   return next.pathname + next.search
+}
+
+/**
+ * The paging links for a listing page. Paging is cursor-based and forward-only (?after=), so a page's
+ * URL carries the stack of cursors that led here (?prev=, nearest first; '' marks the first page):
+ * `next` pushes the current cursor, `previous` pops one, `first` resets. A deep link minted before
+ * the stack existed (?after= with no ?prev=) gets `first` but no `previous` — where "previous" is
+ * simply unknown. All other listing parameters (sort, filters, search) ride along untouched.
+ */
+export function paginateLinks(
+  url: URL,
+  pageInfo: { hasNextPage: boolean; endCursor: string | null },
+): { next: { url: string } | null; previous: { url: string } | null; first: { url: string } | null } {
+  const backStack = url.searchParams.getAll('prev')
+  const pagedUrl = (after: string | null, stack: string[]) => {
+    const next = new URL(url)
+    next.searchParams.delete('after')
+    next.searchParams.delete('prev')
+    if (after) next.searchParams.set('after', after)
+    for (const cursor of stack) next.searchParams.append('prev', cursor)
+    return next.pathname + next.search
+  }
+  return {
+    next:
+      pageInfo.hasNextPage && pageInfo.endCursor
+        ? { url: pagedUrl(pageInfo.endCursor, [url.searchParams.get('after') ?? '', ...backStack]) }
+        : null,
+    previous: backStack.length ? { url: pagedUrl(backStack[0] || null, backStack.slice(1)) } : null,
+    // On the second page `previous` already goes to page 1; offering `first` too would duplicate it
+    first: (url.searchParams.has('after') && backStack.length !== 1) || backStack.length > 1 ? { url: pagedUrl(null, []) } : null,
+  }
 }
