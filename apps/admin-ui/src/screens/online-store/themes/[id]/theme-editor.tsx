@@ -16,6 +16,7 @@ import {
   type ThemeDefinition,
   type ThemeDocument,
   type ThemeSection,
+  type ThemeSettings,
   type ThemeSettingValue,
 } from '@shopnex/storefront-sdk/theme'
 import { Button } from '@/components/ui/button'
@@ -49,6 +50,8 @@ type Props = {
   storefrontUrl: string
   /** The library copy being edited */
   theme: { id: string; name: string; live: boolean }
+  /** The shop's currency, for price fills from a picked product */
+  currency: string
   initialDraft: ThemeDocument
   initialPublished: ThemeDocument | null
 }
@@ -69,6 +72,7 @@ export function ThemeEditor({
   previewCatalog,
   storefrontUrl,
   theme,
+  currency,
   initialDraft,
   initialPublished,
 }: Props) {
@@ -226,6 +230,13 @@ export function ThemeEditor({
     setOwnerSections(ownerSections.map((s) => (s.id === selectedSection.id ? { ...s, settings } : s)))
   }
 
+  // Several settings at once, in one update (a product pick filling a slide's fields)
+  function setSectionSettingsPatch(patch: ThemeSettings) {
+    if (!selectedSection || !selectedDefinition) return
+    const settings = { ...resolveSettings(selectedDefinition.settings, selectedSection.settings), ...patch }
+    setOwnerSections(ownerSections.map((s) => (s.id === selectedSection.id ? { ...s, settings } : s)))
+  }
+
   // ── blocks of the selected section ──
   const blocks = selectedSection?.blocks ?? []
   const setBlocks = (next: ThemeBlock[]) => {
@@ -264,8 +275,18 @@ export function ThemeEditor({
     setBlocks(blocks.map((b) => (b.id === selectedBlock.id ? { ...b, settings } : b)))
   }
 
+  function setBlockSettingsPatch(patch: ThemeSettings) {
+    if (!selectedBlock || !blockDefinition) return
+    const settings = { ...resolveSettings(blockDefinition.settings, selectedBlock.settings), ...patch }
+    setBlocks(blocks.map((b) => (b.id === selectedBlock.id ? { ...b, settings } : b)))
+  }
+
   function setThemeSetting(id: string, value: ThemeSettingValue) {
     update({ ...draft, settings: { ...resolveSettings(definition.settings, draft.settings), [id]: value } })
+  }
+
+  function setThemeSettingsPatch(patch: ThemeSettings) {
+    update({ ...draft, settings: { ...resolveSettings(definition.settings, draft.settings), ...patch } })
   }
 
   function setStyle(presetId: string | null) {
@@ -459,6 +480,8 @@ export function ThemeEditor({
                   fields={blockDefinition.settings}
                   values={resolveSettings(blockDefinition.settings, selectedBlock.settings)}
                   onChange={setBlockSetting}
+                  onPatch={setBlockSettingsPatch}
+                  currency={currency}
                 />
               ) : (
                 <p className="text-sm text-muted-foreground">
@@ -491,6 +514,8 @@ export function ThemeEditor({
                       fields={selectedDefinition.settings}
                       values={resolveSettings(selectedDefinition.settings, selectedSection.settings)}
                       onChange={setSectionSetting}
+                      onPatch={setSectionSettingsPatch}
+                      currency={currency}
                     />
                   ) : null}
                   {blockTypes.length > 0 && (
@@ -529,6 +554,8 @@ export function ThemeEditor({
                 fields={definition.settings}
                 values={resolveSettings(definition.settings, draft.settings)}
                 onChange={setThemeSetting}
+                onPatch={setThemeSettingsPatch}
+                currency={currency}
               />
             </div>
           )}

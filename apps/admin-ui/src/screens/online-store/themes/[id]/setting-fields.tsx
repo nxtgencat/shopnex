@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { orpc } from '@/lib/orpc'
+import { productFillValues, type ProductFillInput } from './theme-product-fills'
 
 // Select items can't be empty strings
 const NONE = '__none'
@@ -19,11 +20,17 @@ export function SettingFields({
   fields,
   values,
   onChange,
+  onPatch,
+  currency = 'USD',
 }: {
   fields: readonly ThemeSettingField[]
   /** Resolved: every field has a value */
   values: ThemeSettings
   onChange: (id: string, value: ThemeSettingValue) => void
+  /** Several settings at once, in one update (a product pick filling sibling fields); optional */
+  onPatch?: (patch: ThemeSettings) => void
+  /** The shop currency, for formatting a picked product's price fill */
+  currency?: string
 }) {
   if (!fields.length) return <p className="text-sm text-muted-foreground">This section has no settings.</p>
   const runs: { group?: string; fields: ThemeSettingField[] }[] = []
@@ -36,7 +43,14 @@ export function SettingFields({
     <FieldGroup>
       {runs.map((run, index) => {
         const items = run.fields.map((f) => (
-          <SettingField key={f.id} field={f} value={values[f.id] ?? null} onChange={(v) => onChange(f.id, v)} />
+          <SettingField
+            key={f.id}
+            field={f}
+            value={values[f.id] ?? null}
+            onChange={(v) => onChange(f.id, v)}
+            onPatch={onPatch}
+            currency={currency}
+          />
         ))
         // Fields with a group, next to each other, fold into a drop-down named after the group; the first starts open
         return run.group ? (
@@ -59,10 +73,14 @@ function SettingField({
   field: f,
   value,
   onChange,
+  onPatch,
+  currency,
 }: {
   field: ThemeSettingField
   value: ThemeSettingValue
   onChange: (value: ThemeSettingValue) => void
+  onPatch?: (patch: ThemeSettings) => void
+  currency: string
 }) {
   const id = useId()
   const text = typeof value === 'string' ? value : ''
@@ -153,6 +171,23 @@ function SettingField({
     case 'collection':
       input = <CollectionChoice id={id} value={text} onChange={onChange} />
       break
+    case 'product':
+      // With a declared `fills` map and a patch handler, picking fills the sibling fields in one
+      // patch (the product may then be edited or re-picked); "None" only disconnects the product.
+      input =
+        f.fills && onPatch ? (
+          <ProductChoice
+            id={id}
+            value={text}
+            onChange={onChange}
+            onPick={(p) =>
+              onPatch(p ? { [f.id]: p.slug, ...productFillValues(p, f.fills!, currency) } : { [f.id]: '' })
+            }
+          />
+        ) : (
+          <ProductChoice id={id} value={text} onChange={onChange} />
+        )
+      break
     case 'image':
       input = (
         <div className="space-y-2">
@@ -196,7 +231,14 @@ function Choice({
 }) {
   const items = options.map((o) => ({ ...o, value: o.value || NONE }))
   return (
-    <Select items={items} value={value || NONE} onValueChange={(v) => onChange(v === NONE ? '' : String(v))}>
+    <Select
+      items={items}
+      value={value || NONE}
+      // A recreated items array (query refetch) can make the select emit null; never store that as "null"
+      onValueChange={(v) => {
+        if (v != null) onChange(v === NONE ? '' : String(v))
+      }}
+    >
       <SelectTrigger id={id} className="w-full">
         <SelectValue />
       </SelectTrigger>
@@ -209,6 +251,30 @@ function Choice({
       </SelectContent>
     </Select>
   )
+}
+
+function ProductChoice({
+  id,
+  value,
+  onChange,
+  onPick,
+}: {
+  id: string
+  value: string
+  onChange: (value: string) => void
+  /** The picked product itself (null for "None"); when given, it replaces onChange so a fill patch is one update */
+  onPick?: (product: ProductFillInput | null) => void
+}) {
+  const { data } = useQuery(orpc.admin.products.list.queryOptions({ input: { limit: 100, offset: 0 } }))
+  const items = data?.items ?? []
+  const options = [{ value: '', label: 'None' }, ...items.map((p) => ({ value: p.slug, label: p.title }))]
+  // A handle that no longer exists stays visible instead of silently reading "None"
+  if (value && !items.some((p) => p.slug === value)) options.push({ value, label: `${value} (not found)` })
+  const pick = (slug: string) => {
+    if (!onPick) return onChange(slug)
+    onPick(slug ? (items.find((p) => p.slug === slug) ?? null) : null)
+  }
+  return <Choice id={id} value={value} options={options} onChange={pick} />
 }
 
 function CollectionChoice({ id, value, onChange }: { id: string; value: string; onChange: (value: string) => void }) {

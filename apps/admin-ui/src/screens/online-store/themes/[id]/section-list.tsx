@@ -219,9 +219,9 @@ function ItemRow<T extends Item>({
   )
 }
 
-/** The first text setting that says what a row holds: a heading, or a block's text */
+/** The first text setting that says what a row holds: a picked product first, then a heading or a block's text */
 const previewOf = (settings: ThemeSettings) => {
-  for (const key of ['heading', 'title', 'text', 'label']) {
+  for (const key of ['product', 'heading', 'title', 'text', 'label', 'word', 'piece_name', 'name']) {
     const value = settings[key]
     if (typeof value === 'string' && value.trim()) return value.trim()
   }
