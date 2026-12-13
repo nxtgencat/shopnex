@@ -118,7 +118,8 @@ describe('adding lines', () => {
         assert.ok(e instanceof CartError)
         assert.equal(e.code, 'OUT_OF_STOCK')
         assert.deepEqual(e.data, { variantId: variantOf(p), available: 3 })
-        assert.match(e.message, /Only 3 left/)
+        assert.match(e.message, /Only 3 left of "Linen shirt"/)
+        assert.doesNotMatch(e.message, /Default Title/)
         return true
       },
     )
