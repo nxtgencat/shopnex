@@ -3151,6 +3151,14 @@ body.inner main [data-section-id] > section:first-child {
 
 /* ── Platform additions (continued): cart line controls, sort menu links, filter rows + price slider, account pages ── */
 
+/* The skeleton's bare `nav` rule absolutely-positions the centred header links; the
+   pagination nav (same element, different job) must stay in flow under the grid. */
+nav[aria-label='Pagination'] {
+  position: static;
+  transform: none;
+  height: auto;
+}
+
 /* Bag dialog lines: the stepper is one pill (buttons centred, tabular quantity) and Remove sits
    on the same baseline at the right, under the price — the prototype's summary() arrangement. */
 dialog.cart .line {
