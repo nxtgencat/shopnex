@@ -6,7 +6,7 @@
     active       handle of the collection shown ('all' for all products)
     view         'grid' or 'list'
     collection   catalog pages: the collection template's collection (sort options)
-    paginate     catalog pages: next / first page links
+    paginate     catalog pages: next / previous / first page links
     more_url     home page: where "the whole archive" lives
 {%- endcomment -%}
 <div id="archive" data-archive class="flex flex-wrap items-start gap-x-[52px] gap-y-6 pt-8">
@@ -94,8 +94,11 @@
       {% render 'pieces', products: products, view: view %}
     {%- endif %}
 
-    {%- if paginate.next or paginate.first %}
+    {%- if paginate.next or paginate.first or paginate.previous %}
       <div class="flex justify-center gap-4 pt-6">
+        {%- if paginate.previous %}
+          <a class="btn-keeper px-5 py-3" href="{{ paginate.previous.url }}">{{ 'collection.previous_page' | t }}</a>
+        {%- endif %}
         {%- if paginate.first %}
           <a class="btn-keeper px-5 py-3" href="{{ paginate.first.url }}">{{ 'collection.first_page' | t }}</a>
         {%- endif %}

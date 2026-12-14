@@ -89,8 +89,11 @@
           </div>
         {%- endif %}
 
-        {%- if paginate.next or paginate.first %}
+        {%- if paginate.next or paginate.first or paginate.previous %}
           <div class="flex justify-center gap-4 pt-10">
+            {%- if paginate.previous %}
+              <a class="btn btn-outline-primary" href="{{ paginate.previous.url }}">{{ 'collection.previous_page' | t }}</a>
+            {%- endif %}
             {%- if paginate.first %}
               <a class="btn btn-outline-primary" href="{{ paginate.first.url }}">{{ 'collection.first_page' | t }}</a>
             {%- endif %}

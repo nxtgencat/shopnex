@@ -46,12 +46,21 @@
       </div>
     {%- endif %}
 
-    {%- if paginate.next or paginate.first %}
+    {%- if paginate.next or paginate.first or paginate.previous %}
       <nav aria-label="{{ 'general.pagination' | t }}" class="flex items-center justify-between pt-4">
-        {%- if paginate.first %}
-          <a href="{{ paginate.first.url }}" class="flex items-center gap-2 font-bold">
-            {% render 'icon', name: 'arrow-left', class: 'icon' %} {{ 'collection.first_page' | t }}
-          </a>
+        {%- if paginate.previous or paginate.first %}
+          <div class="flex items-center gap-6">
+            {%- if paginate.previous %}
+              <a href="{{ paginate.previous.url }}" class="flex items-center gap-2 font-bold">
+                {% render 'icon', name: 'arrow-left', class: 'icon' %} {{ 'collection.previous_page' | t }}
+              </a>
+            {%- endif %}
+            {%- if paginate.first %}
+              <a href="{{ paginate.first.url }}" class="flex items-center gap-2 font-bold">
+                {% render 'icon', name: 'arrow-left', class: 'icon' %} {{ 'collection.first_page' | t }}
+              </a>
+            {%- endif %}
+          </div>
         {%- else %}
           <span></span>
         {%- endif %}

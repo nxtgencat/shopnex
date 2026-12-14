@@ -53,8 +53,9 @@
       </div>
     {%- endif %}
 
-    {%- if paginate.next or paginate.first %}
+    {%- if paginate.next or paginate.first or paginate.previous %}
       <nav class="d-flex justify-content-center gap-3 mt-5" aria-label="{{ 'general.pagination' | t }}">
+        {%- if paginate.previous %}<a class="btn btn-outline-primary" href="{{ paginate.previous.url }}">{{ 'collection.previous_page' | t }}</a>{% endif %}
         {%- if paginate.first %}<a class="btn btn-outline-primary" href="{{ paginate.first.url }}">{{ 'collection.first_page' | t }}</a>{% endif %}
         {%- if paginate.next %}<a class="btn btn-primary" href="{{ paginate.next.url }}">{{ 'collection.next_page' | t }}</a>{% endif %}
       </nav>

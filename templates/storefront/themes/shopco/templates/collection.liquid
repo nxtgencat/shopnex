@@ -91,12 +91,21 @@
         </div>
       {%- endif %}
 
-      {%- if paginate.next or paginate.first %}
+      {%- if paginate.next or paginate.first or paginate.previous %}
         <div class="flex items-center justify-between border-t border-line pt-5">
-          {%- if paginate.first %}
-            <a href="{{ paginate.first.url }}" class="flex items-center gap-2 rounded-[8px] border border-line px-3.5 py-2 text-[14px] font-medium transition hover:bg-surface">
-              {% render 'icon', name: 'arrow-left', class: 'ico-sm' %} {{ 'collection.first_page' | t }}
-            </a>
+          {%- if paginate.previous or paginate.first %}
+            <div class="flex items-center gap-3">
+              {%- if paginate.previous %}
+                <a href="{{ paginate.previous.url }}" class="flex items-center gap-2 rounded-[8px] border border-line px-3.5 py-2 text-[14px] font-medium transition hover:bg-surface">
+                  {% render 'icon', name: 'arrow-left', class: 'ico-sm' %} {{ 'collection.previous_page' | t }}
+                </a>
+              {%- endif %}
+              {%- if paginate.first %}
+                <a href="{{ paginate.first.url }}" class="flex items-center gap-2 rounded-[8px] border border-line px-3.5 py-2 text-[14px] font-medium transition hover:bg-surface">
+                  {% render 'icon', name: 'arrow-left', class: 'ico-sm' %} {{ 'collection.first_page' | t }}
+                </a>
+              {%- endif %}
+            </div>
           {%- else %}
             <span></span>
           {%- endif %}

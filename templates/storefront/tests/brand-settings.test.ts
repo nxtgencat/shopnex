@@ -34,13 +34,18 @@ describe('the favicon of every bundled theme', () => {
     test(`${theme}: the layout uses it when set, and keeps its own icon as the fallback`, () => {
       const layout = layoutOf(theme)
       const icons = layout.match(/<link rel="icon"[^>]*>/g) ?? []
-      assert.equal(icons.length, 2, 'the merchant icon and the theme icon, nothing else')
-      const [mine, own] = icons as [string, string]
-      assert.match(layout, /\{%-?\s*if settings\.favicon != blank\s*-?%\}/)
-      assert.ok(mine.includes('{{ settings.favicon }}'), 'the merchant icon comes from the setting')
+      // The merchant icon and the theme icon, nothing else — except a theme may also offer a pasted-SVG
+      // icon (a data: URI link first, so it wins over the URL and the bundled fallback)
+      assert.ok(icons.length === 2 || icons.length === 3, 'the merchant icon and the theme icon, nothing else')
+      const own = icons.at(-1)!
+      const mine = icons.find((i) => i.includes('{{ settings.favicon }}'))
+      assert.ok(mine, 'the merchant icon comes from the setting')
+      assert.match(layout, /\{%-?\s*(?:if|elsif) settings\.favicon != blank/)
       // The merchant's icon may be a .png, .ico or .svg: no type attribute, so the browser reads the real one
       assert.ok(!/type=/.test(mine), 'no type on the merchant icon')
       assert.match(own, /asset_url/)
+      if (icons.length === 3)
+        assert.ok(icons[0]!.includes('data:image/svg+xml'), 'a pasted-SVG icon, when offered, comes first')
     })
   }
 })
