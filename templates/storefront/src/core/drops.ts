@@ -322,7 +322,9 @@ export class ProductDrop extends Drop {
     return this.#variants
   }
   get has_only_default_variant() {
-    return this.#product.options.length === 0 || this.#variants.length === 1
+    // A default variant is the automatic one a product with no options gets; a lone variant
+    // picked by a real option (Size=1 kg) is not a default, so themes still show its picker
+    return this.#product.options.length === 0
   }
   get selected_variant() {
     return this.#selected
