@@ -1,0 +1,241 @@
+{%- comment -%}
+  /products, /collections/{handle} and /search: banner (all products, unfiltered), toolbar with the count,
+  filters dialog and sort menu, active-filter chips, the product grid and paging. Filters and sort are
+  plain links/forms, so the listing works without scripts.
+{%- endcomment -%}
+{%- assign is_search = search.performed -%}
+{%- assign show_banner = false -%}
+{%- unless is_search -%}
+  {%- if collection.handle == 'all' and collection.active_filters.size == 0 -%}
+    {%- assign show_banner = true -%}
+  {%- endif -%}
+{%- endunless -%}
+<main>
+  <section class="catalog">
+    {%- if is_search %}
+      <div class="searchtitle">
+        <div class="eyebrow">{{ 'collection.search_results' | t }}</div>
+        <h1>{% if search.terms != blank %}{{ search.terms }}{% else %}{{ 'general.search' | t }}{% endif %}</h1>
+        <form action="/search" method="get" role="search" style="margin-top:18px;max-width:34rem">
+          <input
+            type="search"
+            name="q"
+            value="{{ search.terms }}"
+            placeholder="{{ 'collection.search_products' | t }}"
+            aria-label="{{ 'collection.search_products' | t }}"
+          />
+        </form>
+      </div>
+    {%- elsif show_banner %}
+      <div class="shopbanner">
+        {%- if collection.products.first.featured_image %}
+          <img src="{{ collection.products.first.featured_image | image_url: width: 1200 }}" alt="" />
+        {%- endif %}
+        <div class="eyebrow mb-3">{{ 'general.featured_collection' | t }}</div>
+        {%- assign all_pieces = 'collection.all_pieces' | t -%}
+        <h1>{% render 'heading', text: all_pieces %}</h1>
+        {%- if collection.products.size > 0 %}
+          <a href="{{ collection.products.first.url }}" class="link">
+            {{ 'general.shop_the_piece' | t }}{% render 'icon', name: 'up' %}
+          </a>
+        {%- endif %}
+      </div>
+    {%- endif %}
+
+    <div class="toolbar">
+      <div class="row tooltitle">
+        <h2>
+          {%- if is_search -%}
+            {{ 'collection.results' | t }}
+          {%- elsif collection.handle == 'all' -%}
+            {%- assign all_pieces = 'collection.all_pieces' | t -%}{% render 'heading', text: all_pieces %}
+          {%- else -%}
+            {{ collection.title }}
+          {%- endif -%}
+        </h2>
+        <span class="muted">
+          {%- if collection.products.size == 1 -%}
+            {{ 'collection.pieces_one' | t: count: collection.products.size }}
+          {%- else -%}
+            {{ 'collection.pieces_other' | t: count: collection.products.size }}
+          {%- endif -%}
+        </span>
+      </div>
+      <div class="actions">
+        {%- if collection.filters.size > 0 %}
+          <button type="button" class="filterbutton" data-panel="filters">
+            {% render 'icon', name: 'filter' %}{{ 'collection.filters' | t }}
+            {%- if collection.active_filters.size > 0 %} <b>{{ collection.active_filters.size }}</b>{% endif %}
+          </button>
+        {%- endif %}
+        {%- if collection.sort_options.size > 0 %}
+          <details class="sorter" data-sorter>
+            <summary aria-label="{{ 'collection.sort' | t }}">
+              <span>
+                {%- for option in collection.sort_options -%}
+                  {%- if option.selected %}{{ option.name }}{% endif -%}
+                {%- endfor -%}
+              </span>
+              {% render 'icon', name: 'chev' %}
+            </summary>
+            <div class="sortlist">
+              <div class="eyebrow">{{ 'collection.sort_by' | t }}</div>
+              {%- for option in collection.sort_options %}
+                <a href="{{ option.url }}" aria-pressed="{{ option.selected }}">
+                  {{ option.name }}
+                  {%- if option.selected %}{% render 'icon', name: 'check' %}{% endif %}
+                </a>
+              {%- endfor %}
+            </div>
+          </details>
+        {%- endif %}
+      </div>
+    </div>
+
+    {%- if collection.active_filters.size > 0 %}
+      <div class="selection">
+        {%- for filter in collection.active_filters %}
+          <a href="{{ filter.url }}">
+            {%- if filter.value -%}
+              {{ filter.label }}: {{ filter.value }}
+            {%- else -%}
+              {{ filter.label }}
+            {%- endif -%}
+            {% render 'icon', name: 'close' %}
+          </a>
+        {%- endfor %}
+        <a href="{{ collection.clear_filters_url }}">{{ 'collection.clear_all' | t }}</a>
+      </div>
+    {%- endif %}
+
+    {%- if collection.products.size > 0 %}
+      <div class="cards">
+        {%- for p in collection.products %}
+          {% render 'product-card', product: p %}
+        {%- endfor %}
+      </div>
+    {%- else %}
+      <div class="py-12">
+        <h3>
+          {%- if is_search and search.terms == blank -%}
+            {{ 'collection.search_for_something' | t }}
+          {%- elsif collection.active_filters.size > 0 -%}
+            {{ 'collection.no_products_match_these_filters' | t }}
+          {%- elsif is_search -%}
+            {{ 'collection.no_products_found' | t }}
+          {%- else -%}
+            {{ 'collection.no_products_found_period' | t }}
+          {%- endif -%}
+        </h3>
+        {%- if collection.clear_filters_url %}
+          <div class="mt-5">
+            <a href="{{ collection.clear_filters_url }}" class="pill">
+              {{ 'collection.clear_all' | t }}{% render 'icon', name: 'arrow' %}
+            </a>
+          </div>
+        {%- endif %}
+      </div>
+    {%- endif %}
+
+    {%- if paginate.next or paginate.first or paginate.previous %}
+      <nav aria-label="{{ 'general.pagination' | t }}" class="between" style="padding-top:10px">
+        <span class="row" style="gap:18px">
+          {%- if paginate.previous %}
+            <a href="{{ paginate.previous.url }}" class="link">
+              <span style="display:inline-block;transform:scaleX(-1)">{% render 'icon', name: 'arrow' %}</span>{{ 'collection.previous_page' | t }}
+            </a>
+          {%- endif %}
+          {%- if paginate.first %}
+            <a href="{{ paginate.first.url }}" class="link">
+              {% render 'icon', name: 'arrow' %}{{ 'collection.first_page' | t }}
+            </a>
+          {%- endif %}
+        </span>
+        {%- if paginate.next %}
+          <a href="{{ paginate.next.url }}" class="link">
+            {{ 'collection.next_page' | t }}{% render 'icon', name: 'arrow' %}
+          </a>
+        {%- endif %}
+      </nav>
+    {%- endif %}
+  </section>
+</main>
+
+{%- if collection.filters.size > 0 %}
+  <dialog data-panel-dialog="filters" aria-label="{{ 'collection.filters' | t }}">
+    <div class="between panelhead">
+      <h3>{{ 'collection.filters' | t }}</h3>
+      <button type="button" class="icon" data-panel-close aria-label="{{ 'general.close' | t }}">
+        {% render 'icon', name: 'close' %}
+      </button>
+    </div>
+    {%- for group in collection.filters %}
+      <div style="margin-bottom:24px">
+        <div class="eyebrow" style="margin-bottom:12px;color:#755d4a">{{ group.label }}</div>
+        {%- if group.type == 'price_range' %}
+          {%- assign spread = group.max | minus: group.min -%}
+          {%- assign step = spread | divided_by: 24 | round -%}
+          {%- if step < 1 %}{% assign step = 1 %}{% endif -%}
+          {%- assign max_value = group.selected_max | default: group.max -%}
+          <form action="{{ request.path }}" method="get">
+            {%- for field in group.hidden %}
+              <input type="hidden" name="{{ field.name }}" value="{{ field.value }}" />
+            {%- endfor %}
+            <div class="between" style="margin-bottom:2px">
+              <span class="eyebrow" style="color:#755d4a">{{ 'collection.highest_price' | t }}</span>
+              <output data-price-output>
+                {%- if group.selected_max == blank -%}
+                  {{ 'collection.any_price' | t }}
+                {%- else -%}
+                  {{ 'collection.price_up_to' | t: amount: group.selected_max }}
+                {%- endif -%}
+              </output>
+            </div>
+            <input
+              type="range"
+              name="{{ group.param_max }}"
+              min="{{ group.min }}"
+              max="{{ group.max }}"
+              step="{{ step }}"
+              value="{{ max_value }}"
+              aria-label="{{ 'collection.highest_price' | t }}"
+              data-price-range
+              data-any-label="{{ 'collection.any_price' | t }}"
+              data-template="{{ 'collection.price_up_to' | t }}"
+            />
+            <div class="between muted" style="font-size:12px">
+              <span>{{ group.min }}</span><span>{{ group.max }}</span>
+            </div>
+            <button
+              type="submit"
+              class="pill"
+              style="width:100%;justify-content:space-between;margin-top:18px"
+            >
+              {{ 'collection.apply' | t }}{% render 'icon', name: 'arrow' %}
+            </button>
+          </form>
+        {%- else %}
+          {%- for value in group.values %}
+            <a
+              href="{{ value.url }}"
+              class="choice"
+              style="display:flex;align-items:center;gap:14px;padding:10px;border-radius:15px{% if value.active %};background:#ffefd7;border:1px solid #f2cda1{% endif %}"
+              aria-pressed="{{ value.active }}"
+            >
+              <span style="font-weight:600">{{ value.label }}</span>
+              {%- if value.count != null %}<small style="margin-left:auto;color:#836956">{{ value.count }}</small>{% endif %}
+            </a>
+          {%- endfor %}
+        {%- endif %}
+      </div>
+    {%- endfor %}
+    {%- if collection.clear_filters_url %}
+      <div class="between" style="border-top:1px solid var(--hair);padding-top:18px">
+        <a href="{{ collection.clear_filters_url }}" class="link">{{ 'collection.clear_all' | t }}</a>
+        <button type="button" class="pill" data-panel-close>
+          {{ 'general.close' | t }}{% render 'icon', name: 'arrow' %}
+        </button>
+      </div>
+    {%- endif %}
+  </dialog>
+{%- endif -%}

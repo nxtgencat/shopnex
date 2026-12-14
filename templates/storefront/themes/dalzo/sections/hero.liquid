@@ -1,0 +1,27 @@
+{%- comment -%}
+  Dalzo's hero: the illustrated fields (the Image setting, defaulting to the theme's artwork),
+  the headline at the left and the three packs at the right (Image settings 1-3, each linking
+  where its Pack link points). Clear the background image for the plain sky-and-green backdrop.
+{%- endcomment -%}
+<section class="hero kitchen"{% if section.settings.image != blank %} style="--farm:url({{ section.settings.image }})"{% endif %}>
+  <div class="headline">
+    <h1>{{ section.settings.heading }}<span>.</span></h1>
+    {%- if section.settings.text != blank %}<p>{{ section.settings.text }}</p>{% endif %}
+    {%- if section.settings.button_label != blank and section.settings.button_url != blank %}
+      <a href="{{ section.settings.button_url }}" class="pill">
+        {{ section.settings.button_label }}{% render 'icon', name: 'arrow' %}
+      </a>
+    {%- endif %}
+  </div>
+  <div class="trio" aria-hidden="true">
+    {%- if section.settings.pack_1 != blank %}
+      <img class="packet" src="{{ section.settings.pack_1 | image_url: width: 800 }}" alt="" />
+    {%- endif %}
+    {%- if section.settings.pack_2 != blank %}
+      <img class="packet" src="{{ section.settings.pack_2 | image_url: width: 800 }}" alt="" />
+    {%- endif %}
+    {%- if section.settings.pack_3 != blank %}
+      <img class="packet" src="{{ section.settings.pack_3 | image_url: width: 800 }}" alt="" />
+    {%- endif %}
+  </div>
+</section>

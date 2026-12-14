@@ -1,0 +1,9 @@
+{%- comment -%} A product's price on a card: sale price with the regular one, "From …" when variants differ. {% render 'price', product: p %} {%- endcomment -%}
+{%- if product.compare_at_price_max > product.price_min -%}
+  <b class="text-sm"><span class="sr-only">{{ 'product.sale_price' | t }}</span>{{ product.price_min | money }}</b>
+  <s class="muted">{{ product.compare_at_price_max | money }}</s>
+{%- elsif product.price_varies -%}
+  <b class="text-sm"><span class="sr-only">{{ 'product.regular_price' | t }}</span>{{ 'product.from' | t }} {{ product.price_min | money }}</b>
+{%- else -%}
+  <b class="text-sm"><span class="sr-only">{{ 'product.regular_price' | t }}</span>{{ product.price_min | money }}</b>
+{%- endif -%}

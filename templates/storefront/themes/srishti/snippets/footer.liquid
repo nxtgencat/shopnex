@@ -1,0 +1,125 @@
+{%- comment -%}
+  Srishti's footer: the brand column with socials, link columns, and the copyright line.
+  With the footer section's blocks those are the middle columns instead:
+  {% render 'footer', blocks: section.blocks %}
+{%- endcomment -%}
+{%- assign copyright = settings.copyright | strip -%}
+{%- if copyright == blank -%}
+  {%- capture copyright %}© {{ 'now' | date: '%Y' }} {{ shop.name }}{% endcapture -%}
+{%- endif -%}
+<footer>
+  <div class="footergrid">
+    <div>
+      {%- if settings.logo_svg != blank %}
+        <div class="foot-logo" style="width:min(320px,85%)">{{ settings.logo_svg }}</div>
+      {%- elsif settings.logo != blank %}
+        <div class="foot-logo" style="width:min(320px,85%)">
+          <img src="{{ settings.logo | image_url: width: 400 }}" alt="{{ shop.name }}" style="width:100%;height:auto;display:block" />
+        </div>
+      {%- endif %}
+      <div class="foot-social">
+        {%- if settings.instagram_url != blank %}
+          <a href="{{ settings.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram">{% render 'icon', name: 'instagram' %}</a>
+        {%- endif %}
+        {%- if settings.facebook_url != blank %}
+          <a href="{{ settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook">{% render 'icon', name: 'facebook' %}</a>
+        {%- endif %}
+        {%- if settings.x_url != blank %}
+          <a href="{{ settings.x_url }}" target="_blank" rel="noopener" aria-label="X">{% render 'icon', name: 'x' %}</a>
+        {%- endif %}
+        {%- if settings.tiktok_url != blank %}
+          <a href="{{ settings.tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok">{% render 'icon', name: 'tiktok' %}</a>
+        {%- endif %}
+        {%- if settings.youtube_url != blank %}
+          <a href="{{ settings.youtube_url }}" target="_blank" rel="noopener" aria-label="YouTube">{% render 'icon', name: 'youtube' %}</a>
+        {%- endif %}
+        {%- if settings.pinterest_url != blank %}
+          <a href="{{ settings.pinterest_url }}" target="_blank" rel="noopener" aria-label="Pinterest">{% render 'icon', name: 'pinterest' %}</a>
+        {%- endif %}
+      </div>
+    </div>
+
+    {%- if blocks.size > 0 -%}
+      {%- for block in blocks %}
+        {%- case block.type %}
+          {%- when 'text' %}
+            <div class="footlinks" {{ block.shopify_attributes }}>
+              <button type="button" class="eyebrow footlabel" data-foot-toggle aria-expanded="false">
+                {{ block.settings.heading }} {% render 'icon', name: 'chev' %}
+              </button>
+              <div class="eyebrow footdesk">{{ block.settings.heading }}</div>
+              <div class="footitems"><p>{{ block.settings.text }}</p></div>
+            </div>
+          {%- when 'menu' %}
+            {%- assign block_menu = linklists[block.settings.menu] -%}
+            <div class="footlinks" {{ block.shopify_attributes }}>
+              <button type="button" class="eyebrow footlabel" data-foot-toggle aria-expanded="false">
+                {{ block.settings.heading }} {% render 'icon', name: 'chev' %}
+              </button>
+              <div class="eyebrow footdesk">{{ block.settings.heading }}</div>
+              <div class="footitems">
+                {%- for link in block_menu.links %}
+                  <a href="{{ link.url }}">{{ link.title }}</a>
+                {%- endfor %}
+              </div>
+            </div>
+          {%- when 'social' %}
+            <div class="footlinks" {{ block.shopify_attributes }}>
+              <div class="eyebrow footdesk">{{ 'general.follow' | t }}</div>
+              <div class="footitems">
+                {%- if settings.instagram_url != blank %}<a href="{{ settings.instagram_url }}" target="_blank" rel="noopener">Instagram ↗</a>{% endif %}
+                {%- if settings.facebook_url != blank %}<a href="{{ settings.facebook_url }}" target="_blank" rel="noopener">Facebook ↗</a>{% endif %}
+                {%- if settings.x_url != blank %}<a href="{{ settings.x_url }}" target="_blank" rel="noopener">X ↗</a>{% endif %}
+                {%- if settings.tiktok_url != blank %}<a href="{{ settings.tiktok_url }}" target="_blank" rel="noopener">TikTok ↗</a>{% endif %}
+                {%- if settings.youtube_url != blank %}<a href="{{ settings.youtube_url }}" target="_blank" rel="noopener">YouTube ↗</a>{% endif %}
+                {%- if settings.pinterest_url != blank %}<a href="{{ settings.pinterest_url }}" target="_blank" rel="noopener">Pinterest ↗</a>{% endif %}
+              </div>
+            </div>
+        {%- endcase %}
+      {%- endfor %}
+    {%- else %}
+      <div class="footlinks">
+        <button type="button" class="eyebrow footlabel" data-foot-toggle aria-expanded="false">
+          {{ 'general.browse' | t }} {% render 'icon', name: 'chev' %}
+        </button>
+        <div class="eyebrow footdesk">{{ 'general.browse' | t }}</div>
+        <div class="footitems">
+          <a href="/products">{{ 'collection.all_products' | t }}</a>
+          {%- for c in collections limit: 4 %}
+            <a href="{{ c.url }}">{{ c.title }}</a>
+          {%- endfor %}
+        </div>
+      </div>
+      <div class="footlinks">
+        <button type="button" class="eyebrow footlabel" data-foot-toggle aria-expanded="false">
+          {{ settings.brand_word | default: shop.name }} {% render 'icon', name: 'chev' %}
+        </button>
+        <div class="eyebrow footdesk">{{ settings.brand_word | default: shop.name }}</div>
+        <div class="footitems">
+          <a href="{{ settings.studio_url }}">{{ 'general.our_story' | t }}</a>
+          <a href="/pages/contact">{{ 'general.contact' | t }}</a>
+          {%- if settings.instagram_url != blank %}
+            <a href="{{ settings.instagram_url }}" target="_blank" rel="noopener">Instagram ↗</a>
+          {%- endif %}
+        </div>
+      </div>
+      <div class="footlinks">
+        <button type="button" class="eyebrow footlabel" data-foot-toggle aria-expanded="false">
+          {{ 'general.customer_care' | t }} {% render 'icon', name: 'chev' %}
+        </button>
+        <div class="eyebrow footdesk">{{ 'general.customer_care' | t }}</div>
+        <div class="footitems">
+          {%- if routes.account_url != blank %}<a href="{{ routes.account_url }}">{{ 'general.orders' | t }}</a>{% endif %}
+          <button type="button" data-panel="wishlist">{{ 'general.wishlist' | t }}</button>
+          <a href="/pages/help">{{ 'general.help' | t }}</a>
+          <a href="/pages/privacy">{{ 'general.privacy' | t }}</a>
+        </div>
+      </div>
+    {%- endif %}
+  </div>
+
+  <div class="between mt-5 border-t pt-3 text-xs" style="border-color:#fff2db44">
+    <span>{{ copyright }}</span>
+    <button type="button" data-to-top>{{ 'general.back_to_top' | t }} ↑</button>
+  </div>
+</footer>

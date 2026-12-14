@@ -1,0 +1,21 @@
+{%- comment -%} Text: a centred heading, plain-text paragraphs (a blank line starts a new one) and a link. {%- endcomment -%}
+{%- assign paragraphs = section.settings.text | strip | newline_to_br | split: '<br />
+<br />' -%}
+{%- if section.settings.heading != blank or section.settings.text != blank or section.settings.button_label != blank %}
+<section>
+  <div class="intro">
+    {%- if section.settings.heading != blank %}
+      <h2>{% render 'heading', text: section.settings.heading %}</h2>
+    {%- endif %}
+    {%- for paragraph in paragraphs %}
+      {%- assign lines = paragraph | replace: '<br />', '' | strip %}
+      {%- if lines != blank %}<p>{{ lines }}</p>{% endif %}
+    {%- endfor %}
+    {%- if section.settings.button_label != blank and section.settings.button_link != blank %}
+      <a href="{{ section.settings.button_link }}" class="link">
+        {{ section.settings.button_label }}{% render 'icon', name: 'up' %}
+      </a>
+    {%- endif %}
+  </div>
+</section>
+{%- endif -%}

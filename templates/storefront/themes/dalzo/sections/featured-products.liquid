@@ -1,0 +1,20 @@
+{%- comment -%}
+  Studio picks: a heading row with a Shop all link over product cards, from one collection or the newest.
+{%- endcomment -%}
+{%- assign source = section.settings.collection | default: collections.all -%}
+{%- assign products = source.products | slice: 0, section.settings.limit -%}
+{%- if products.size > 0 -%}
+  <section class="picksHome">
+    <div class="between mb-9 flex-wrap">
+      {%- if section.settings.heading != blank %}
+        <h2>{% render 'heading', text: section.settings.heading %}</h2>
+      {%- endif %}
+      <a href="/products" class="link">{{ 'general.shop_all' | t }}{% render 'icon', name: 'up' %}</a>
+    </div>
+    <div class="cards">
+      {%- for p in products %}
+        {% render 'product-card', product: p, tone_index: forloop.index0 %}
+      {%- endfor %}
+    </div>
+  </section>
+{%- endif -%}

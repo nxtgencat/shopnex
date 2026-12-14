@@ -1,0 +1,49 @@
+{%- comment -%}
+  The studio story beside the Instagram panel (lazy embed; the photo fallback shows if Instagram does not
+  answer — src/ui.ts watches the frame and switches .igPanel.offline).
+{%- endcomment -%}
+{%- assign profile = section.settings.instagram_url | default: settings.instagram_url -%}
+{%- assign ig_img = section.settings.image -%}
+{%- if ig_img contains '/assets/srishti/img/' %}{% assign ig_img = '' %}{% endif -%}
+{%- if section.settings.heading != blank or section.settings.text != blank or profile != blank %}
+{%- assign embed = profile | append: '/embed/' | replace: '//embed', '/embed' -%}
+<section class="storyHome">
+  <div class="studioText">
+    <div class="tag eyebrow"> {{ settings.brand_word | default: shop.name }} {{ settings.brand_sub }}</div>
+    {%- if section.settings.heading != blank %}
+      <h2>{% render 'heading', text: section.settings.heading %}</h2>
+    {%- endif %}
+    {%- if section.settings.text != blank %}<p>{{ section.settings.text }}</p>{% endif %}
+    <div class="igLinks">
+      {%- if section.settings.button_label != blank and section.settings.button_url != blank %}
+        <a href="{{ section.settings.button_url }}" class="link">{{ section.settings.button_label }}{% render 'icon', name: 'up' %}</a>
+      {%- endif %}
+      {%- if profile != blank %}
+        <a class="link" href="{{ profile }}" target="_blank" rel="noopener noreferrer">
+          {% render 'icon', name: 'instagram' %}@{{ profile | split: '/' | last }}
+        </a>
+      {%- endif %}
+    </div>
+  </div>
+  {%- if profile != blank %}
+  <div class="igPanel">
+    <iframe
+      title="{{ 'general.instagram_title' | t }}"
+      loading="lazy"
+      src="{{ embed }}"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen
+      data-ig-frame
+    ></iframe>
+    {%- if profile != blank %}
+      <a href="{{ profile }}" target="_blank" rel="noopener noreferrer" class="igFallback">
+{%- if section.settings.image != blank and section.settings.image contains '/assets/srishti/img/' == false %}
+          <img src="{{ ig_img | image_url: width: 600 }}" alt="" loading="lazy" />
+        {%- endif %}
+        <span>{{ 'general.open_instagram' | t }} ↗</span>
+      </a>
+    {%- endif %}
+  </div>
+  {%- endif %}
+</section>
+{%- endif -%}

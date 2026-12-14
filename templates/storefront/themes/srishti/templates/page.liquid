@@ -1,0 +1,195 @@
+{%- comment -%}
+  A merchant page (/pages/{handle}). The studio, collections, contact, help and privacy pages get the
+  prototype's layouts; every other page is the pagehead + content + crop wrap. Content below the fixed
+  parts is the page's own HTML from the admin.
+{%- endcomment -%}
+{%- assign handle = page.handle -%}
+{%- assign content_text = page.content | strip_html | strip -%}
+{%- comment -%} Crop photo from the catalog (first collection/product image), never a baked-in file. {%- endcomment -%}
+{%- assign crop_src = '' -%}
+{%- for c in collections limit: 3 -%}
+  {%- if crop_src == blank and c.image %}{% assign crop_src = c.image | image_url: width: 800 %}{% endif -%}
+  {%- if crop_src == blank and c.products.first.featured_image %}{% assign crop_src = c.products.first.featured_image | image_url: width: 800 %}{% endif -%}
+{%- endfor -%}
+{%- if crop_src == blank and collections.all.products.first.featured_image %}{% assign crop_src = collections.all.products.first.featured_image | image_url: width: 800 %}{% endif -%}
+
+{%- if handle == 'studio' or handle == 'our-story' -%}
+  <main>
+    <section class="story-intro">
+      <div class="intro">
+        <h2>{% render 'heading', text: page.title %}</h2>
+        {%- if content_text != blank -%}
+          {%- assign first_para = page.content | split: '</p>' | first -%}
+          {{ first_para | append: '</p>' | raw }}
+        {%- elsif page.summary != blank -%}
+          <p>{{ page.summary }}</p>
+        {%- endif -%}
+      </div>
+    </section>
+    <section class="wine">
+      <div class="split">
+        {%- if crop_src != blank %}<div class="crop"><img src="{{ crop_src }}" alt="" loading="lazy" /></div>{% endif -%}
+        <div>
+          <div class="eyebrow mb-6">{{ 'page.inside_the_studio' | t }}</div>
+          <h2>{%- assign page_printed_by_hand = 'page.printed_by_hand' | t -%}{% render 'heading', text: page_printed_by_hand %}</h2>
+          <p>{{ 'page.studio_text' | t }}</p>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="split">
+        <div class="article">
+          <h2>{%- assign page_layer_by_layer = 'page.layer_by_layer' | t -%}{% render 'heading', text: page_layer_by_layer %}</h2>
+          {%- if content_text != blank %}
+            {{ page.content }}
+          {%- else %}
+            <p>{{ 'page.layer_text_1' | t }}</p>
+            <p>{{ 'page.layer_text_2' | t }}</p>
+          {%- endif %}
+          <a href="/products" class="link">{{ 'general.shop_all' | t }}{% render 'icon', name: 'up' %}</a>
+        </div>
+        {%- if crop_src != blank %}<div class="crop"><img src="{{ crop_src }}" alt="" loading="lazy" /></div>{% endif -%}
+      </div>
+    </section>
+  </main>
+{%- elsif handle == 'collections' -%}
+  <main>
+    <section>
+      <div class="pagehead">
+        <div class="tag eyebrow"> {{ 'page.explore_the_studio' | t }}</div>
+        <h1>{%- assign page_our_collections = 'page.our_collections' | t -%}{% render 'heading', text: page_our_collections %}</h1>
+      </div>
+      {%- capture bands_html -%}
+        {%- assign shown_bands = 0 -%}
+        {%- for c in collections -%}
+          {%- if shown_bands < 6 and c.products.size > 0 -%}
+            {%- assign band_img2 = '' -%}
+            {%- if c.image -%}
+              {%- assign band_img2 = c.image | image_url: width: 800 -%}
+            {%- elsif c.products.first.featured_image -%}
+              {%- assign band_img2 = c.products.first.featured_image | image_url: width: 800 -%}
+            {%- endif -%}
+            {%- if band_img2 != blank -%}
+              <a href="{{ c.url }}" class="band">
+                <img src="{{ band_img2 }}" alt="" loading="lazy" />
+                <div class="between">
+                  <h3>{{ c.title }}</h3>
+                  <span class="icon">{% render 'icon', name: 'up' %}</span>
+                </div>
+              </a>
+              {%- assign shown_bands = shown_bands | plus: 1 -%}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if shown_bands > 0 %}
+        <div class="bands">{{ bands_html }}</div>
+      {%- endif -%}
+      {%- if content_text != blank %}<div style="margin-top:40px">{{ page.content }}</div>{% endif %}
+    </section>
+    <section class="wine">
+      <div class="split">
+        {%- if crop_src != blank %}<div class="crop"><img src="{{ crop_src }}" alt="" loading="lazy" /></div>{% endif -%}
+        <div>
+          <div class="eyebrow mb-6">{{ 'page.inside_the_studio' | t }}</div>
+          <h2>{%- assign page_printed_by_hand = 'page.printed_by_hand' | t -%}{% render 'heading', text: page_printed_by_hand %}</h2>
+          <p>{{ 'page.studio_text' | t }}</p>
+          <a href="{{ settings.studio_url }}" class="link">{{ 'general.our_story' | t }}{% render 'icon', name: 'up' %}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+{%- elsif handle == 'contact' -%}
+  <main>
+    <section>
+      <div class="pagehead">
+        <div class="tag eyebrow"> {{ 'general.contact' | t }}</div>
+        <h1>{%- assign page_contact_title = 'page.contact_title' | t -%}{% render 'heading', text: page_contact_title %}</h1>
+      </div>
+      <div class="innerbody{% if crop_src == blank %} no-crop{% endif %}">
+        <div>
+          <p class="mb-6">{{ 'page.contact_intro' | t }}</p>
+          <form data-contact-form>
+            <label>
+              {{ 'page.full_name' | t }}
+              <input name="person" autocomplete="name" minlength="2" required />
+            </label>
+            <label>
+              {{ 'page.email_address' | t }}
+              <input name="email" type="email" autocomplete="email" required />
+            </label>
+            <label>
+              {{ 'page.message' | t }}
+              <textarea name="msg" rows="5" required></textarea>
+            </label>
+            <button type="submit" class="pill">
+              {{ 'page.open_email_draft' | t }}{% render 'icon', name: 'up' %}
+            </button>
+          </form>
+          {%- if content_text != blank %}<div style="margin-top:30px">{{ page.content }}</div>{% endif %}
+        </div>
+        {%- if crop_src != blank %}<div class="crop"><img src="{{ crop_src }}" alt="" loading="lazy" /></div>{% endif -%}
+      </div>
+    </section>
+  </main>
+{%- elsif handle == 'help' or handle == 'faq' -%}
+  <main>
+    <section class="help-first">
+      <div class="split !items-start">
+        <div>
+          <h2>{%- assign page_good_to_know = 'page.good_to_know' | t -%}{% render 'heading', text: page_good_to_know %}</h2>
+          <div class="mt-6">
+            <a href="/pages/contact" class="link">{{ 'page.ask_the_studio' | t }}{% render 'icon', name: 'up' %}</a>
+          </div>
+        </div>
+        <div>
+          {%- if content_text != blank %}
+            {{ page.content }}
+          {%- else %}
+            <details><summary>{{ 'page.faq_q1' | t }}</summary><p>{{ 'page.faq_a1' | t }}</p></details>
+            <details><summary>{{ 'page.faq_q2' | t }}</summary><p>{{ 'page.faq_a2' | t }}</p></details>
+            <details><summary>{{ 'page.faq_q3' | t }}</summary><p>{{ 'page.faq_a3' | t }}</p></details>
+            <details><summary>{{ 'page.faq_q4' | t }}</summary><p>{{ 'page.faq_a4' | t }}</p></details>
+            <details><summary>{{ 'page.faq_q5' | t }}</summary><p>{{ 'page.faq_a5' | t }}</p></details>
+          {%- endif %}
+        </div>
+      </div>
+    </section>
+  </main>
+{%- elsif handle == 'privacy' -%}
+  <main>
+    <section>
+      <div class="pagehead">
+        <div class="tag eyebrow"> {{ 'page.customer_care' | t }}</div>
+        <h1>{%- assign page_privacy_title = 'page.privacy_title' | t -%}{% render 'heading', text: page_privacy_title %}</h1>
+      </div>
+      <div class="innerbody{% if crop_src == blank %} no-crop{% endif %}">
+        <div>
+          {%- if content_text != blank %}
+            {{ page.content }}
+          {%- else %}
+            <details><summary>{{ 'page.privacy_q1' | t }}</summary><p>{{ 'page.privacy_a1' | t }}</p></details>
+            <details><summary>{{ 'page.privacy_q2' | t }}</summary><p>{{ 'page.privacy_a2' | t }}</p></details>
+            <details><summary>{{ 'page.privacy_q3' | t }}</summary><p>{{ 'page.privacy_a3' | t }}</p></details>
+          {%- endif %}
+        </div>
+        {%- if crop_src != blank %}<div class="crop"><img src="{{ crop_src }}" alt="" loading="lazy" /></div>{% endif -%}
+      </div>
+    </section>
+  </main>
+{%- else -%}
+  <main>
+    <section>
+      <div class="pagehead">
+        <div class="tag eyebrow"> {{ shop.name }}</div>
+        <h1>{% render 'heading', text: page.title %}</h1>
+      </div>
+      {%- if content_text != blank or crop_src != blank %}
+        <div class="innerbody{% if crop_src == blank %} no-crop{% endif %}">
+          <div>{{ page.content }}</div>
+          {%- if crop_src != blank %}<div class="crop"><img src="{{ crop_src }}" alt="" loading="lazy" /></div>{% endif -%}
+        </div>
+      {%- endif -%}
+    </section>
+  </main>
+{%- endif -%}

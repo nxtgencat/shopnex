@@ -1,3 +1,11 @@
 {
-  "themes": ["ks-bootshop", "storeplate", "maison", "shopco", "hydrogen", "srishti"]
+  "themes": [
+    "ks-bootshop",
+    "storeplate",
+    "maison",
+    "shopco",
+    "hydrogen",
+    "srishti",
+    "dalzo"
+  ]
 }

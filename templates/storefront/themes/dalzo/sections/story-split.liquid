@@ -1,0 +1,24 @@
+{%- comment -%} The story split: a photo beside eyebrow, heading, text and a link, on the pale band. {%- endcomment -%}
+{%- assign story_img = section.settings.image -%}
+{%- if story_img contains '/assets/srishti/img/' %}{% assign story_img = '' %}{% endif -%}
+{%- if story_img != blank or section.settings.eyebrow != blank or section.settings.heading != blank or section.settings.text != blank or section.settings.button_label != blank %}
+<section class="storyHome">
+    {%- if story_img != blank %}
+      <div class="crop">
+        <img src="{{ story_img | image_url: width: 1200 }}" alt="" loading="lazy" />
+      </div>
+    {%- endif %}
+    <div>
+      {%- if section.settings.eyebrow != blank %}<div class="eyebrow mb-6">{{ section.settings.eyebrow }}</div>{% endif %}
+      {%- if section.settings.heading != blank %}
+        <h2>{% render 'heading', text: section.settings.heading %}</h2>
+      {%- endif %}
+      {%- if section.settings.text != blank %}<p>{{ section.settings.text }}</p>{% endif %}
+      {%- if section.settings.button_label != blank and section.settings.button_url != blank %}
+        <a href="{{ section.settings.button_url }}" class="link">
+          {{ section.settings.button_label }}{% render 'icon', name: 'up' %}
+        </a>
+      {%- endif %}
+    </div>
+</section>
+{%- endif -%}

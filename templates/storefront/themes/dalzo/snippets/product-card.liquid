@@ -1,0 +1,79 @@
+{%- comment -%}
+  A Dalzo product card: the packshot contained on a pastel tile (tones cycle like the prototype's),
+  a gold first-tag badge overlaid on the photo when the product has tags, wishlist heart, name,
+  muted vendor/type line, price, and a quick-add when the product can be bought without choosing
+  (one variant). {% render 'product-card', product: p %}
+{%- endcomment -%}
+{%- assign variant = product.first_available_variant -%}
+{%- assign card_tag = product.tags.first -%}
+{%- assign tone_index = tone_index | default: 0 | modulo: 12 -%}
+{%- case tone_index -%}
+  {%- when 0 -%}{%- assign card_tone = '#fff0c3' -%}
+  {%- when 1 -%}{%- assign card_tone = '#e0f1d7' -%}
+  {%- when 2 -%}{%- assign card_tone = '#ffe4de' -%}
+  {%- when 3 -%}{%- assign card_tone = '#f0e9d6' -%}
+  {%- when 4 -%}{%- assign card_tone = '#deeffa' -%}
+  {%- when 5 -%}{%- assign card_tone = '#fff1d2' -%}
+  {%- when 6 -%}{%- assign card_tone = '#f2e4fa' -%}
+  {%- when 7 -%}{%- assign card_tone = '#f0f5c1' -%}
+  {%- when 8 -%}{%- assign card_tone = '#ffe6ce' -%}
+  {%- when 9 -%}{%- assign card_tone = '#ffdcd2' -%}
+  {%- when 10 -%}{%- assign card_tone = '#ffefbe' -%}
+  {%- else -%}{%- assign card_tone = '#ffdfeb' -%}
+{%- endcase -%}
+<article class="card" style="--tone:{{ card_tone }}">
+  <a href="{{ product.url }}" class="picture">
+    {%- if product.featured_image %}
+      <img
+        class="pouch"
+        src="{{ product.featured_image | image_url: width: 600 }}"
+        alt="{{ product.featured_image.alt | default: product.title }}"
+        loading="lazy"
+      />
+    {%- else %}
+      <span class="card-initial" aria-hidden="true">{{ product.title | slice: 0 }}</span>
+    {%- endif %}
+    {%- if card_tag != blank %}
+      <span class="card-badge">{{ card_tag | capitalize }}</span>
+    {%- endif %}
+  </a>
+  <button
+    type="button"
+    class="icon"
+    data-wishlist="{{ product.id }}"
+    data-url="{{ product.url }}"
+    data-title="{{ product.title }}"
+    data-wishlist-price="{{ product.price_min | money }}"
+    {%- if product.featured_image %} data-image="{{ product.featured_image | image_url: width: 600 }}"{% endif %}
+    aria-label="{{ 'general.wishlist' | t }}: {{ product.title }}"
+    aria-pressed="false"
+  >
+    {% render 'icon', name: 'heart' %}
+  </button>
+  <div class="between">
+    <a href="{{ product.url }}" class="text-left">
+      {%- assign card_main = product.title | split: '(' | first | strip -%}
+      {%- assign card_sub = product.title | remove_first: card_main | strip -%}
+      <div class="name">
+        {{- card_main -}}
+        {%- if card_main != blank and card_sub != blank %} <span class="card-sub">{{ card_sub }}</span>{% endif -%}
+      </div>
+      {% render 'price', product: product %}
+    </a>
+    {%- if variant and product.has_only_default_variant %}
+      <button
+        type="button"
+        class="add icon shrink-0"
+        aria-label="{{ 'product.add_to_cart' | t }}: {{ product.title }}"
+        data-add-to-cart="{{ variant.id }}"
+      >
+        {% render 'icon', name: 'plus' %}
+      </button>
+    {%- else %}
+      <a href="{{ product.url }}" class="add icon shrink-0" aria-label="{{ product.title }}">
+        {% render 'icon', name: 'plus' %}
+      </a>
+    {%- endif %}
+  </div>
+  {%- unless product.available %}<span class="muted">{{ 'product.sold_out' | t }}</span>{% endunless %}
+</article>

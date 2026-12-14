@@ -1,0 +1,18 @@
+{%- comment -%} Not found: the pagehead wrap with a way back to the shop. {%- endcomment -%}
+<main>
+  <section>
+    <div class="pagehead">
+      <div class="tag eyebrow"> 404</div>
+      <h1>{%- assign error_not_found_title = 'error.not_found_title' | t -%}{% render 'heading', text: error_not_found_title %}</h1>
+    </div>
+    <div class="innerbody">
+      <div>
+        <p class="mb-6">{{ 'error.the_page_you_requested_does_not' | t }}</p>
+        <a href="/products" class="pill">{{ 'error.continue_shopping' | t }}{% render 'icon', name: 'arrow' %}</a>
+      </div>
+      {%- if collections.all.products.first.featured_image %}
+        <div class="crop"><img src="{{ collections.all.products.first.featured_image | image_url: width: 800 }}" alt="" loading="lazy" /></div>
+      {%- endif %}
+    </div>
+  </section>
+</main>

@@ -1,0 +1,613 @@
+{
+  "id": "srishti",
+  "name": "Srishti",
+  "version": "1.0.0",
+  "settings": [
+    {
+      "id": "logo",
+      "label": "Logo",
+      "info": "Image URL shown in the header and footer. Without one, the brand word below is shown. Paste SVG code in the next field to override it.",
+      "group": "Brand",
+      "type": "image",
+      "default": "/shopnex/assets/srishti/brand-wordmark.svg"
+    },
+    {
+      "id": "logo_width",
+      "label": "Logo width",
+      "group": "Brand",
+      "type": "range",
+      "min": 60,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "id": "logo_svg",
+      "label": "Logo SVG code",
+      "info": "Paste an <svg>…</svg> code to show in the header and footer instead of the logo image",
+      "group": "Brand",
+      "type": "code",
+      "language": "html"
+    },
+    {
+      "id": "favicon",
+      "label": "Favicon",
+      "group": "Brand",
+      "type": "image",
+      "info": "The small icon in the browser tab, as an image URL. Paste SVG code in the next field to override it with inline artwork.",
+      "default": "/shopnex/assets/srishti/favicon.svg"
+    },
+    {
+      "id": "favicon_svg",
+      "label": "Favicon SVG code",
+      "info": "Paste an <svg>…</svg> code to use as the browser-tab icon instead of the Favicon image above",
+      "group": "Brand",
+      "type": "code",
+      "language": "html"
+    },
+    {
+      "id": "brand_word",
+      "label": "Brand word",
+      "info": "Shown in the header when there is no logo",
+      "group": "Brand",
+      "type": "text",
+      "default": "Srishti"
+    },
+    {
+      "id": "brand_sub",
+      "label": "Brand sub-word",
+      "group": "Brand",
+      "type": "text",
+      "default": "Artlier"
+    },
+    {
+      "id": "primary_color",
+      "label": "Text color",
+      "info": "Text, buttons and lines",
+      "group": "Colors",
+      "type": "color",
+      "default": "#1f0a0b"
+    },
+    {
+      "id": "background_color",
+      "label": "Background color",
+      "info": "Pages, the header and the cart",
+      "group": "Colors",
+      "type": "color",
+      "default": "#faf6f0"
+    },
+    {
+      "id": "accent_color",
+      "label": "Accent color",
+      "info": "Highlights, prices on sale and notices",
+      "group": "Colors",
+      "type": "color",
+      "default": "#94181a"
+    },
+    {
+      "id": "heading_font",
+      "label": "Checkout heading font",
+      "info": "Hosted checkout only: the storefront always uses the theme's own Bricolage Grotesque, Inter and Ink faces",
+      "group": "Colors",
+      "type": "select",
+      "options": [
+        {
+          "value": "Bricolage Grotesque",
+          "label": "Bricolage Grotesque"
+        },
+        {
+          "value": "Inter",
+          "label": "Inter"
+        },
+        {
+          "value": "System",
+          "label": "System"
+        }
+      ],
+      "default": "Bricolage Grotesque"
+    },
+    {
+      "id": "body_font",
+      "label": "Checkout body font",
+      "info": "Hosted checkout only: the storefront always uses the theme's own Bricolage Grotesque, Inter and Ink faces",
+      "group": "Colors",
+      "type": "select",
+      "options": [
+        {
+          "value": "Bricolage Grotesque",
+          "label": "Bricolage Grotesque"
+        },
+        {
+          "value": "Inter",
+          "label": "Inter"
+        },
+        {
+          "value": "System",
+          "label": "System"
+        }
+      ],
+      "default": "Bricolage Grotesque"
+    },
+    {
+      "id": "collections_url",
+      "label": "Collections link",
+      "info": "Where the header's Collections link goes (a page handle only if the shop has that page)",
+      "group": "Header",
+      "type": "url",
+      "default": "/products"
+    },
+    {
+      "id": "studio_url",
+      "label": "Our story link",
+      "info": "Where the header's Our story link goes",
+      "group": "Header",
+      "type": "url",
+      "default": "/pages/our-story"
+    },
+    {
+      "id": "shipping_title",
+      "label": "Product shipping tab title",
+      "group": "Product",
+      "type": "text",
+      "default": "Shipping"
+    },
+    {
+      "id": "shipping_text",
+      "label": "Product shipping tab text",
+      "info": "A collapsible tab on every product page. A blank line starts a new paragraph; empty hides it",
+      "group": "Product",
+      "type": "textarea",
+      "default": "Each piece is made to order in our studio in India. Delivery timelines and charges are confirmed at checkout."
+    },
+    {
+      "id": "care_title",
+      "label": "Product care tab title",
+      "group": "Product",
+      "type": "text",
+      "default": "Caring for your piece"
+    },
+    {
+      "id": "care_text",
+      "label": "Product care tab text",
+      "group": "Product",
+      "type": "textarea",
+      "default": "Use a dry, soft brush. Keep the print away from water, strong sunlight, heat and open flames."
+    },
+    {
+      "id": "instagram_url",
+      "label": "Instagram",
+      "group": "Social links",
+      "type": "url",
+      "default": "https://www.instagram.com/srishtiartlier"
+    },
+    {
+      "id": "facebook_url",
+      "label": "Facebook",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "x_url",
+      "label": "X (Twitter)",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "tiktok_url",
+      "label": "TikTok",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "youtube_url",
+      "label": "YouTube",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "pinterest_url",
+      "label": "Pinterest",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "custom_css",
+      "label": "Custom CSS",
+      "info": "Added after the theme styles on every page",
+      "group": "Advanced",
+      "type": "code",
+      "language": "css"
+    },
+    {
+      "id": "head_html",
+      "label": "Head HTML",
+      "info": "Added to the <head> of every page: analytics, pixels, site verification tags",
+      "group": "Advanced",
+      "type": "code",
+      "language": "html"
+    },
+    {
+      "id": "copyright",
+      "label": "Copyright",
+      "info": "Defaults to © year and the shop name",
+      "group": "Footer",
+      "type": "text"
+    }
+  ],
+  "checkout": {
+    "logo": "logo",
+    "background": "background_color",
+    "text": "primary_color",
+    "accent": "accent_color",
+    "headingFont": "heading_font",
+    "bodyFont": "body_font"
+  },
+  "sections": {
+    "hero-stage": {
+      "name": "Hero stage",
+      "settings": [],
+      "max_blocks": 6,
+      "blocks": {
+        "slide": {
+          "name": "Slide",
+          "settings": [
+            {
+              "id": "product",
+              "label": "Product",
+              "info": "Pick a product to fill this slide's fields below. Edit them afterwards, or pick another product to refill",
+              "type": "product",
+              "fills": {
+                "word": "titleWord",
+                "text": "description",
+                "piece_url": "url",
+                "image": "image"
+              }
+            },
+            {
+              "id": "image",
+              "label": "Piece image",
+              "type": "image",
+              "info": "This slide's own photo. Used with or without a picked product (overrides the product photo)"
+            },
+            {
+              "id": "kicker",
+              "label": "Kicker",
+              "type": "text",
+              "default": "The devotional series"
+            },
+            {
+              "id": "word",
+              "label": "Giant word",
+              "type": "text",
+              "info": "Leave empty to use the picked product's name"
+            },
+            {
+              "id": "text",
+              "label": "Text",
+              "type": "textarea",
+              "info": "Leave empty to use the picked product's description"
+            },
+            {
+              "id": "button_label",
+              "label": "Button label",
+              "type": "text",
+              "default": "Shop collection"
+            },
+            {
+              "id": "button_url",
+              "label": "Button link",
+              "type": "url",
+              "default": "/products"
+            },
+            {
+              "id": "piece_url",
+              "label": "Piece link",
+              "type": "url"
+            },
+            {
+              "id": "cut",
+              "label": "Cut-out image",
+              "info": "Shows the whole piece on a soft disc instead of cropping it",
+              "type": "checkbox",
+              "default": false
+            },
+            {
+              "id": "bg_from",
+              "label": "Background from",
+              "info": "With Background to, paints this slide's background as a gradient. Leave both empty for the automatic stage colours.",
+              "type": "color"
+            },
+            {
+              "id": "bg_to",
+              "label": "Background to",
+              "info": "Leave Background from empty to keep the automatic stage colours.",
+              "type": "color"
+            },
+            {
+              "id": "dark_bg",
+              "label": "Dark background",
+              "info": "Turn on when this slide's custom background colour is dark, so its text switches to light. Automatic stage colours are dark crimson and already use light text.",
+              "type": "checkbox"
+            }
+          ]
+        }
+      }
+    },
+    "collection-bands": {
+      "name": "Collection bands",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Shop by *collection*"
+        }
+      ],
+      "max_blocks": 6,
+      "blocks": {
+        "band": {
+          "name": "Band",
+          "settings": [
+            {
+              "id": "image",
+              "label": "Image",
+              "type": "image"
+            },
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "default": "Devotional"
+            },
+            {
+              "id": "url",
+              "label": "Link",
+              "type": "url",
+              "default": "/products"
+            }
+          ]
+        }
+      }
+    },
+    "featured-products": {
+      "name": "Featured products",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "*Studio* picks"
+        },
+        {
+          "id": "collection",
+          "label": "Collection",
+          "info": "Empty: the newest products",
+          "type": "collection"
+        },
+        {
+          "id": "limit",
+          "label": "Maximum products to show",
+          "type": "range",
+          "min": 1,
+          "max": 24,
+          "step": 1,
+          "default": 4
+        }
+      ]
+    },
+    "story-split": {
+      "name": "Story split",
+      "settings": [
+        {
+          "id": "image",
+          "label": "Image",
+          "type": "image"
+        },
+        {
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "type": "text",
+          "default": "Inside the studio"
+        },
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Printed in *layers.* Finished by hand."
+        },
+        {
+          "id": "text",
+          "label": "Text",
+          "type": "textarea",
+          "default": "A raised trunk, a curl of hair, a row of beads. We work on the smallest details of each model before it goes to print, then finish each piece by hand."
+        },
+        {
+          "id": "button_label",
+          "label": "Button label",
+          "type": "text",
+          "default": "Visit our studio"
+        },
+        {
+          "id": "button_url",
+          "label": "Button link",
+          "type": "url",
+          "default": "/pages/our-story"
+        }
+      ]
+    },
+    "instagram-story": {
+      "name": "Studio story and Instagram",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Printed in layers. *Finished by hand.*"
+        },
+        {
+          "id": "text",
+          "label": "Text",
+          "type": "textarea",
+          "default": "We design and 3D print each piece in India. Follow the studio on Instagram for new pieces and close-ups of the details we finish by hand."
+        },
+        {
+          "id": "button_label",
+          "label": "Button label",
+          "type": "text",
+          "default": "Our story"
+        },
+        {
+          "id": "button_url",
+          "label": "Button link",
+          "type": "url",
+          "default": "/pages/our-story"
+        },
+        {
+          "id": "instagram_url",
+          "label": "Instagram profile URL",
+          "type": "url",
+          "default": "https://www.instagram.com/srishtiartlier"
+        },
+        {
+          "id": "image",
+          "label": "Fallback image",
+          "type": "image"
+        }
+      ]
+    },
+    "rich-text": {
+      "name": "Text",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Talk about your brand"
+        },
+        {
+          "id": "text",
+          "label": "Text",
+          "info": "A blank line starts a new paragraph",
+          "type": "textarea",
+          "default": "Share information about your brand with your customers."
+        },
+        {
+          "id": "button_label",
+          "label": "Button label",
+          "type": "text"
+        },
+        {
+          "id": "button_link",
+          "label": "Button link",
+          "type": "url",
+          "default": "/products"
+        }
+      ]
+    },
+    "custom-html": {
+      "name": "Custom HTML",
+      "settings": [
+        {
+          "id": "html",
+          "label": "HTML",
+          "info": "Shown as is, scripts and styles included",
+          "type": "code",
+          "language": "html",
+          "default": "<p>Your HTML here</p>"
+        }
+      ]
+    },
+    "footer": {
+      "name": "Footer",
+      "group": "footer",
+      "limit": 1,
+      "max_blocks": 6,
+      "settings": [],
+      "blocks": {
+        "text": {
+          "name": "Text",
+          "settings": [
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "default": "About us"
+            },
+            {
+              "id": "text",
+              "label": "Text",
+              "type": "textarea"
+            }
+          ]
+        },
+        "menu": {
+          "name": "Menu",
+          "settings": [
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "default": "Links"
+            },
+            {
+              "id": "menu",
+              "label": "Menu",
+              "type": "text",
+              "default": "footer",
+              "info": "The handle of a menu from Online store → Navigation"
+            }
+          ]
+        },
+        "social": {
+          "name": "Social links",
+          "limit": 1,
+          "settings": []
+        }
+      }
+    }
+  },
+  "pages": {
+    "home": {
+      "name": "Home page",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero-stage",
+          "settings": {}
+        },
+        {
+          "id": "bands",
+          "type": "collection-bands",
+          "settings": {
+            "heading": "Shop by *collection*"
+          }
+        },
+        {
+          "id": "picks",
+          "type": "featured-products",
+          "settings": {
+            "heading": "*Studio* picks",
+            "limit": 4
+          }
+        },
+        {
+          "id": "studio",
+          "type": "instagram-story",
+          "settings": {}
+        }
+      ]
+    },
+    "static": {
+      "name": "Footer",
+      "sections": [
+        {
+          "id": "footer",
+          "type": "footer",
+          "settings": {},
+          "blocks": []
+        }
+      ]
+    }
+  }
+}

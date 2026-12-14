@@ -1,0 +1,110 @@
+{%- comment -%}
+  The home hero: one full-screen stage per slide (giant word, piece, copy and facts), cycled by the dial
+  and by swiping (src/ui.ts). Without JavaScript the first slide shows.
+  A slide may pick a product (the editor's Product field): picking fills the slide's fields in the editor,
+  and the slide's own non-blank fields always win here — the product only supplies fields still blank
+  (giant word from its name, description, link, and its photo unless
+  the slide's own Image is set). With no product picked, every field is manual.
+  Slides with nothing in them (no picked product and every field blank) are skipped entirely, so the
+  hero never renders empty stages; with no content slides at all the section renders nothing.
+{%- endcomment -%}
+{%- capture stages_html -%}
+  {%- assign shown = 0 -%}
+  {%- assign dots_html = '' -%}
+  {%- for block in section.blocks %}
+    {%- assign picked = block.settings.product -%}
+    {%- assign slide_image = block.settings.image -%}
+    {%- assign slide_word = block.settings.word -%}
+    {%- assign slide_text = block.settings.text -%}
+    {%- assign slide_url = block.settings.piece_url -%}
+    {%- assign slide_cut = block.settings.cut -%}
+    {%- if slide_image contains '/assets/srishti/img/' %}{% assign slide_image = '' %}{% endif -%}
+    {%- assign slide_bg = '' -%}
+    {%- if block.settings.bg_from != blank and block.settings.bg_to != blank -%}
+      {%- assign slide_bg = 'linear-gradient(160deg,' | append: block.settings.bg_from | append: ',' | append: block.settings.bg_to | append: ')' -%}
+    {%- elsif block.settings.bg_from != blank -%}
+      {%- assign slide_bg = block.settings.bg_from -%}
+    {%- endif -%}
+    {%- if picked -%}
+      {%- comment -%} The slide's own image (above) wins over the product photo; the product photo
+        only fills in when no custom image is set (and then never with the cut-out disc). {%- endcomment -%}
+      {%- if slide_image == blank and picked.featured_image -%}
+        {%- assign slide_image = picked.featured_image | image_url -%}
+        {%- assign slide_cut = false -%}
+      {%- endif -%}
+      {%- comment -%} The slide's own fields win (the editor fills them from the product on pick, then
+        the merchant edits them); the product only supplies whatever is still blank. Giant word stops
+        before any parenthetical in the product name ("Nataraja (Ananda Tandava)" -> "Nataraja"). {%- endcomment -%}
+      {%- if slide_word == blank -%}
+        {%- assign slide_word = picked.title | split: '(' | first | strip -%}
+      {%- endif -%}
+      {%- assign picked_text = picked.description | strip_html | strip | truncate: 120 -%}
+      {%- if slide_text == blank and picked_text != blank %}{% assign slide_text = picked_text %}{% endif -%}
+      {%- if slide_url == blank %}{% assign slide_url = picked.url %}{% endif -%}
+    {%- endif -%}
+    {%- if slide_image != blank or slide_word != blank or slide_text != blank or slide_url != blank -%}
+      {%- comment -%} Automatic stages are dark crimson (light text); a custom background uses the
+        slide's Dark background toggle to decide. {%- endcomment -%}
+      {%- assign slide_dark = false -%}
+      {%- if slide_bg == blank or block.settings.dark_bg -%}
+        {%- assign slide_dark = true -%}
+      {%- endif -%}
+      <div class="stage s{{ shown }}{% if shown == 0 %} on{% endif %}{% if slide_dark %} stage-dark{% endif %}" data-hero-slide{% if shown > 0 %} hidden{% endif %}{% if slide_bg != blank %} style="background:{{ slide_bg }}"{% endif %}>
+        {%- if block.settings.kicker != blank %}<div class="kicker">{{ block.settings.kicker }}</div>{% endif %}
+        {%- if shown == 0 %}
+          <h1>{% render 'big-word', word: slide_word, class: 'giant' %}</h1>
+        {%- else %}
+          {% render 'big-word', word: slide_word, class: 'giant' %}
+        {%- endif %}
+        {%- if slide_image != blank %}
+          {%- if slide_url != blank %}<a href="{{ slide_url }}" class="object">{% else %}<div class="object">{% endif %}
+            <img
+              src="{{ slide_image | image_url: width: 1600 }}"
+              alt="{{ slide_word }}"
+              class="{% if slide_cut %}cut{% endif %}"
+              {% if shown > 0 %}loading="lazy"{% endif %}
+              onerror="this.parentNode.style.display='none'"
+            />
+          {%- if slide_url != blank %}</a>{% else %}</div>{% endif %}
+        {%- endif %}
+        <div class="copy">
+          {%- if block.settings.button_label != blank and block.settings.button_url != blank %}
+            <a href="{{ block.settings.button_url }}" class="pill">
+              {{ block.settings.button_label }}{% render 'icon', name: 'arrow' %}
+            </a>
+          {%- endif %}
+        </div>
+        {%- comment -%} Left side: the piece's description and its link only — the giant word already
+          says the name, so no name/price/finish repeats down here. {%- endcomment -%}
+        {%- if slide_text != blank or slide_url != blank %}
+          <div class="facts">
+            {%- if slide_text != blank %}<p>{{ slide_text }}</p>{% endif %}
+            {%- if slide_url != blank %}
+              <a href="{{ slide_url }}" class="link">{{ 'general.view_piece' | t }}{% render 'icon', name: 'up' %}</a>
+            {%- endif %}
+          </div>
+        {%- endif %}
+      </div>
+      {%- assign dot_cls = '' -%}
+      {%- if shown == 0 %}{% assign dot_cls = 'on' %}{% endif -%}
+      {%- assign dots_html = dots_html | append: '<i data-hero-dot class="' | append: dot_cls | append: '"></i>' -%}
+      {%- assign shown = shown | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if shown > 0 %}
+  <section class="hero" aria-label="{{ 'general.featured_pieces' | t }}" data-hero>
+    {{ stages_html }}
+    {%- if shown > 1 %}
+      <div class="row dial">
+        <button type="button" class="control" data-hero-prev aria-label="{{ 'general.previous_sculpture' | t }}">
+          {% render 'icon', name: 'arrow' %}
+        </button>
+        {{ dots_html | raw }}
+        <button type="button" class="control" data-hero-next aria-label="{{ 'general.next_sculpture' | t }}">
+          {% render 'icon', name: 'arrow' %}
+        </button>
+      </div>
+    {%- endif %}
+  </section>
+{%- endif -%}

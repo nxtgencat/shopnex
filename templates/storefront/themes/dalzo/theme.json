@@ -1,0 +1,542 @@
+{
+  "id": "dalzo",
+  "name": "Dalzo",
+  "version": "1.0.0",
+  "settings": [
+    {
+      "id": "logo",
+      "label": "Logo",
+      "info": "Image URL shown in the header and footer. Without one, the brand word below is shown. Paste SVG code in the next field to override it.",
+      "group": "Brand",
+      "type": "image"
+    },
+    {
+      "id": "logo_width",
+      "label": "Logo width",
+      "group": "Brand",
+      "type": "range",
+      "min": 60,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "id": "logo_svg",
+      "label": "Logo SVG code",
+      "info": "Paste an <svg>…</svg> code to show in the header and footer instead of the logo image",
+      "group": "Brand",
+      "type": "code",
+      "language": "html"
+    },
+    {
+      "id": "favicon",
+      "label": "Favicon",
+      "group": "Brand",
+      "type": "image",
+      "info": "The small icon in the browser tab, as an image URL. Paste SVG code in the next field to override it with inline artwork.",
+      "default": "/shopnex/assets/dalzo/favicon.svg"
+    },
+    {
+      "id": "favicon_svg",
+      "label": "Favicon SVG code",
+      "info": "Paste an <svg>…</svg> code to use as the browser-tab icon instead of the Favicon image above",
+      "group": "Brand",
+      "type": "code",
+      "language": "html"
+    },
+    {
+      "id": "brand_word",
+      "label": "Brand word",
+      "info": "Shown in the header when there is no logo",
+      "group": "Brand",
+      "type": "text",
+      "default": "Dalzo"
+    },
+    {
+      "id": "brand_sub",
+      "label": "Brand sub-word",
+      "group": "Brand",
+      "type": "text",
+      "default": "Everyday goodness."
+    },
+    {
+      "id": "primary_color",
+      "label": "Text color",
+      "info": "Text, buttons and lines",
+      "group": "Colors",
+      "type": "color",
+      "default": "#0d3c21"
+    },
+    {
+      "id": "background_color",
+      "label": "Background color",
+      "info": "Pages, the header and the cart",
+      "group": "Colors",
+      "type": "color",
+      "default": "#fffbf1"
+    },
+    {
+      "id": "accent_color",
+      "label": "Accent color",
+      "info": "Highlights, prices on sale and notices",
+      "group": "Colors",
+      "type": "color",
+      "default": "#bc3e17"
+    },
+    {
+      "id": "heading_font",
+      "label": "Checkout heading font",
+      "info": "Hosted checkout only: the storefront always uses the theme's own DM face",
+      "group": "Colors",
+      "type": "select",
+      "options": [
+        {
+          "value": "DM Sans",
+          "label": "DM Sans"
+        },
+        {
+          "value": "Inter",
+          "label": "Inter"
+        },
+        {
+          "value": "System",
+          "label": "System"
+        },
+        {
+          "value": "Bricolage Grotesque",
+          "label": "Bricolage Grotesque"
+        }
+      ],
+      "default": "Bricolage Grotesque"
+    },
+    {
+      "id": "body_font",
+      "label": "Checkout body font",
+      "info": "Hosted checkout only: the storefront always uses the theme's own DM face",
+      "group": "Colors",
+      "type": "select",
+      "options": [
+        {
+          "value": "DM Sans",
+          "label": "DM Sans"
+        },
+        {
+          "value": "Inter",
+          "label": "Inter"
+        },
+        {
+          "value": "System",
+          "label": "System"
+        }
+      ],
+      "default": "DM Sans"
+    },
+    {
+      "id": "collections_url",
+      "label": "Collections link",
+      "info": "Where the header's Collections link goes (a page handle only if the shop has that page)",
+      "group": "Header",
+      "type": "url",
+      "default": "/products"
+    },
+    {
+      "id": "studio_url",
+      "label": "Our story link",
+      "info": "Where the header's Our story link goes",
+      "group": "Header",
+      "type": "url",
+      "default": "/pages/our-story"
+    },
+    {
+      "id": "shipping_title",
+      "label": "Product shipping tab title",
+      "group": "Product",
+      "type": "text",
+      "default": "Shipping"
+    },
+    {
+      "id": "shipping_text",
+      "label": "Product shipping tab text",
+      "info": "A collapsible tab on every product page. A blank line starts a new paragraph; empty hides it",
+      "group": "Product",
+      "type": "textarea",
+      "default": "Packed fresh and dispatched within 1–2 working days, delivered all over India."
+    },
+    {
+      "id": "care_title",
+      "label": "Product care tab title",
+      "group": "Product",
+      "type": "text",
+      "default": "Storage & freshness"
+    },
+    {
+      "id": "care_text",
+      "label": "Product care tab text",
+      "group": "Product",
+      "type": "textarea",
+      "default": "Seal the pack airtight after opening and store it cool and dry, away from sunlight. Reseal after every use to keep the freshness in."
+    },
+    {
+      "id": "instagram_url",
+      "label": "Instagram",
+      "group": "Social links",
+      "type": "url",
+      "default": "https://www.instagram.com/dalzo.in"
+    },
+    {
+      "id": "facebook_url",
+      "label": "Facebook",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "x_url",
+      "label": "X (Twitter)",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "tiktok_url",
+      "label": "TikTok",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "youtube_url",
+      "label": "YouTube",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "pinterest_url",
+      "label": "Pinterest",
+      "group": "Social links",
+      "type": "url"
+    },
+    {
+      "id": "custom_css",
+      "label": "Custom CSS",
+      "info": "Added after the theme styles on every page",
+      "group": "Advanced",
+      "type": "code",
+      "language": "css"
+    },
+    {
+      "id": "head_html",
+      "label": "Head HTML",
+      "info": "Added to the <head> of every page: analytics, pixels, site verification tags",
+      "group": "Advanced",
+      "type": "code",
+      "language": "html"
+    },
+    {
+      "id": "copyright",
+      "label": "Copyright",
+      "info": "Defaults to © year and the shop name",
+      "group": "Footer",
+      "type": "text"
+    }
+  ],
+  "checkout": {
+    "logo": "logo",
+    "background": "background_color",
+    "text": "primary_color",
+    "accent": "accent_color",
+    "headingFont": "heading_font",
+    "bodyFont": "body_font"
+  },
+  "sections": {
+    "hero": {
+      "name": "Hero",
+      "settings": [
+        {
+          "id": "image",
+          "label": "Background image",
+          "type": "image",
+          "default": "/shopnex/assets/dalzo/hero.webp",
+          "info": "The illustrated fields behind the heading. Clear it for the plain sky-and-green backdrop."
+        },
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Everyday goodness"
+        },
+        {
+          "id": "text",
+          "label": "Text",
+          "type": "textarea",
+          "default": "Pulses, cereals, millets and dry fruits for your kitchen, all from Dalzo."
+        },
+        {
+          "id": "button_label",
+          "label": "Button label",
+          "type": "text",
+          "default": "Shop the pantry"
+        },
+        {
+          "id": "button_url",
+          "label": "Button link",
+          "type": "url",
+          "default": "/products"
+        },
+        {
+          "id": "pack_1",
+          "label": "Pack image 1",
+          "type": "image",
+          "default": "/shopnex/assets/dalzo/pack-moong.webp"
+        },
+        {
+          "id": "pack_2",
+          "label": "Pack image 2",
+          "type": "image",
+          "default": "/shopnex/assets/dalzo/pack-toor.webp"
+        },
+        {
+          "id": "pack_3",
+          "label": "Pack image 3",
+          "type": "image",
+          "default": "/shopnex/assets/dalzo/pack-almonds.webp"
+        }
+      ],
+      "blocks": {}
+    },
+    "collection-bands": {
+      "name": "Collection bands",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Shop by category"
+        }
+      ],
+      "max_blocks": 6,
+      "blocks": {
+        "band": {
+          "name": "Band",
+          "settings": [
+            {
+              "id": "image",
+              "label": "Image",
+              "type": "image"
+            },
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "default": "Dry Fruits"
+            },
+            {
+              "id": "url",
+              "label": "Link",
+              "type": "url",
+              "default": "/products"
+            }
+          ]
+        }
+      }
+    },
+    "featured-products": {
+      "name": "Featured products",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Pantry favourites"
+        },
+        {
+          "id": "collection",
+          "label": "Collection",
+          "info": "Empty: the newest products",
+          "type": "collection"
+        },
+        {
+          "id": "limit",
+          "label": "Maximum products to show",
+          "type": "range",
+          "min": 1,
+          "max": 24,
+          "step": 1,
+          "default": 4
+        }
+      ]
+    },
+    "story-split": {
+      "name": "Story split",
+      "settings": [
+        {
+          "id": "image",
+          "label": "Image",
+          "type": "image",
+          "default": "/shopnex/assets/dalzo/hero.webp"
+        },
+        {
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "type": "text",
+          "default": "OUR STORY"
+        },
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "One name on every shelf."
+        },
+        {
+          "id": "text",
+          "label": "Text",
+          "type": "textarea",
+          "default": "We built Dalzo around the ingredients we reach for every day. Dal for lunch, ragi for dosa, a handful of almonds between meals. Every pack carries our name."
+        },
+        {
+          "id": "button_label",
+          "label": "Button label",
+          "type": "text",
+          "default": "More about Dalzo"
+        },
+        {
+          "id": "button_url",
+          "label": "Button link",
+          "type": "url",
+          "default": "/pages/our-story"
+        }
+      ]
+    },
+    "rich-text": {
+      "name": "Text",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Talk about your brand"
+        },
+        {
+          "id": "text",
+          "label": "Text",
+          "info": "A blank line starts a new paragraph",
+          "type": "textarea",
+          "default": "Share information about your brand with your customers."
+        },
+        {
+          "id": "button_label",
+          "label": "Button label",
+          "type": "text"
+        },
+        {
+          "id": "button_link",
+          "label": "Button link",
+          "type": "url",
+          "default": "/products"
+        }
+      ]
+    },
+    "custom-html": {
+      "name": "Custom HTML",
+      "settings": [
+        {
+          "id": "html",
+          "label": "HTML",
+          "info": "Shown as is, scripts and styles included",
+          "type": "code",
+          "language": "html",
+          "default": "<p>Your HTML here</p>"
+        }
+      ]
+    },
+    "footer": {
+      "name": "Footer",
+      "group": "footer",
+      "limit": 1,
+      "max_blocks": 6,
+      "settings": [],
+      "blocks": {
+        "text": {
+          "name": "Text",
+          "settings": [
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "default": "About us"
+            },
+            {
+              "id": "text",
+              "label": "Text",
+              "type": "textarea"
+            }
+          ]
+        },
+        "menu": {
+          "name": "Menu",
+          "settings": [
+            {
+              "id": "heading",
+              "label": "Heading",
+              "type": "text",
+              "default": "Links"
+            },
+            {
+              "id": "menu",
+              "label": "Menu",
+              "type": "text",
+              "default": "footer",
+              "info": "The handle of a menu from Online store → Navigation"
+            }
+          ]
+        },
+        "social": {
+          "name": "Social links",
+          "limit": 1,
+          "settings": []
+        }
+      }
+    }
+  },
+  "pages": {
+    "static": {
+      "name": "Footer",
+      "sections": [
+        {
+          "id": "footer",
+          "type": "footer",
+          "settings": {},
+          "blocks": []
+        }
+      ]
+    },
+    "home": {
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "settings": {}
+        },
+        {
+          "id": "bands",
+          "type": "collection-bands",
+          "settings": {
+            "heading": "Shop by category"
+          }
+        },
+        {
+          "id": "favourites",
+          "type": "featured-products",
+          "settings": {
+            "heading": "Pantry favourites",
+            "limit": 4
+          }
+        },
+        {
+          "id": "story",
+          "type": "story-split",
+          "settings": {}
+        }
+      ],
+      "name": "Home"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{%- comment -%}
+  A heading where *text* between asterisks is set in the italic face, like the prototype's <em>:
+  {% render 'heading', text: section.settings.heading %} — "Shop by *collection*"
+{%- endcomment -%}
+{%- assign parts = text | split: '*' -%}
+{%- for part in parts -%}
+  {%- assign parity = forloop.index0 | modulo: 2 -%}
+  {%- if parity == 1 -%}<em>{{ part }}</em>{%- else -%}{{ part }}{%- endif -%}
+{%- endfor -%}

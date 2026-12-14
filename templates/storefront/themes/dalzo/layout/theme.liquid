@@ -1,0 +1,76 @@
+{%- comment -%}
+  Every Dalzo page: head (theme stylesheet, the merchant's colours), header, footer, and the bag /
+  search / menu / wishlist dialogs. Colours default to the prototype's tokens in theme.css; settings
+  override them here only when changed (validated hex, so safe in CSS).
+{%- endcomment -%}
+{%- capture theme_style -%}
+  {%- if settings.primary_color != '#1f0a0b' -%}--ink:{{ settings.primary_color }};{%- endif -%}
+  {%- if settings.background_color != '#faf6f0' -%}--p:{{ settings.background_color }};{%- endif -%}
+  {%- if settings.accent_color != '#94181a' -%}--rust:{{ settings.accent_color }};accent-color:{{ settings.accent_color }};{%- endif -%}
+{%- endcapture -%}
+{%- if page_title != blank and request.page_type == 'index' -%}
+  {%- assign title = page_title -%}
+{%- elsif page_title != blank -%}
+  {%- assign title = page_title | append: ' — ' | append: shop.name -%}
+{%- else -%}
+  {%- assign title = shop.name -%}
+{%- endif -%}
+<!doctype html>
+<html lang="{{ localization.language.iso_code }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title }}</title>
+    {%- if page_description != blank %}
+      <meta name="description" content="{{ page_description }}" />
+    {%- endif %}
+    <meta property="og:site_name" content="{{ shop.name }}" />
+    <meta property="og:title" content="{{ title }}" />
+    {%- if page_description != blank %}
+      <meta property="og:description" content="{{ page_description }}" />
+    {%- endif %}
+    {%- if page_image != blank %}
+      <meta property="og:image" content="{{ page_image }}" />
+    {%- endif %}
+    {%- if settings.favicon_svg != blank %}
+      <link rel="icon" href="data:image/svg+xml;utf8,{{ settings.favicon_svg | url_encode }}" />
+    {%- elsif settings.favicon != blank %}
+      <link rel="icon" href="{{ settings.favicon }}" />
+    {%- else %}
+      <link rel="icon" type="image/svg+xml" href="{{ 'favicon.svg' | asset_url }}" />
+    {%- endif %}
+    {{ 'theme.css' | asset_url | stylesheet_tag }}
+    {%- if theme_style != blank %}
+      <style>:root{ {{- theme_style -}} }</style>
+    {%- endif %}
+    {%- if settings.custom_css != blank %}
+      <style>{{ settings.custom_css | replace: '</style', '<\/style' | raw }}</style>
+    {%- endif %}
+    {{ content_for_header }}
+    {{ settings.head_html }}
+  </head>
+  <body
+    {% if request.page_type != 'index' %}class="inner"{% endif %}
+    data-page-type="{{ request.page_type }}"
+  >
+    <a href="#MainContent" class="skip-link">{{ 'general.skip_to_content' | t }}</a>
+    {% render 'header' %}
+    <div id="MainContent" tabindex="-1">
+      {{ content_for_layout }}
+    </div>
+    {% section 'footer' %}
+    {% render 'cart-drawer' %}
+    {%- if request.page_type == 'index' %}
+      <a
+        class="wa-fab"
+        href="https://wa.me/919182484244?text={{ 'general.whatsapp_message' | t | url_encode }}"
+        target="_blank"
+        rel="noopener"
+        aria-label="{{ 'general.whatsapp' | t }}"
+      >
+        {% render 'icon', name: 'whatsapp' %}
+      </a>
+    {%- endif %}
+    {{ 'theme.js' | asset_url | script_tag }}
+  </body>
+</html>
