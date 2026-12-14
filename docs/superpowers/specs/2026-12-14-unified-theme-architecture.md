@@ -25,6 +25,10 @@ theme.json                   same setting ids in both (enforced by test)
 assets/fonts/*.woff2         self-hosted faces; theme.js/theme.css are build output (gitignored/built)
 ```
 
+No separate Collections nav link in either theme: both themes use Shop/Shop all → `/products`
+(individual collections remain reachable from the mobile menu’s collection list).
+Removing it avoids a second link to the same destination.
+
 Intentional per-theme deltas (everything else must match): brand name in comments,
 `WISHLIST_KEY` (`dalzo-wishlist-v1` / `srishti-wishlist-v1`), contact `mailto:` in
 `ui.ts`, hero section name/implementation, Srishti `instagram-story` + `big-word`,
@@ -35,7 +39,7 @@ collections URL is `/products`, same as Shop all), fonts and colour defaults.
 
 Both `theme.json` files declare the same setting ids: `logo`, `logo_width`,
 `logo_svg`, `favicon`, `primary_color`, `background_color`, `accent_color`,
-`heading_font`, `body_font`, `collections_url`, `studio_url`, `instagram_url`,
+`heading_font`, `body_font`, `studio_url`, `instagram_url`,
 brand/social fields. Layout maps them to the same CSS variables in both themes:
 `--ink` (primary), `--p` (background), `--rust` (accent). The `checkout` map in
 `theme.json` (background/text/accent/fonts/logo) is what themes the hosted

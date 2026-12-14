@@ -130,14 +130,6 @@
       "default": "Bricolage Grotesque"
     },
     {
-      "id": "collections_url",
-      "label": "Collections link",
-      "info": "Where the header's Collections link goes (a page handle only if the shop has that page)",
-      "group": "Header",
-      "type": "url",
-      "default": "/products"
-    },
-    {
       "id": "studio_url",
       "label": "Our story link",
       "info": "Where the header's Our story link goes",

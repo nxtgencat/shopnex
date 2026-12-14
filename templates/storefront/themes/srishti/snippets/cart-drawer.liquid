@@ -78,7 +78,6 @@
     </a>
   {%- endfor %}
   <a href="/products" class="line between">{{ 'general.shop' | t }}{% render 'icon', name: 'arrow' %}</a>
-  <a href="{{ settings.collections_url }}" class="line between">{{ 'general.collections' | t }}{% render 'icon', name: 'arrow' %}</a>
   <a href="{{ settings.studio_url }}" class="line between">{{ 'general.our_story' | t }}{% render 'icon', name: 'arrow' %}</a>
   <button type="button" class="line between" data-panel="wishlist">{{ 'general.wishlist' | t }}{% render 'icon', name: 'arrow' %}</button>
   {%- if routes.account_url != blank %}
