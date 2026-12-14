@@ -1,3 +1,4 @@
+/* Dalzo theme. Layer 1 · design (prototype CSS, this theme only), then Layer 2 · platform additions below. Contract: docs/superpowers/specs/2026-12-14-unified-theme-architecture.md */
 /* Dalzo's styles, built to assets/theme.css by scripts/themes.mjs (Tailwind scans this theme's folder).
    The custom CSS below is the Dalzo prototype's stylesheet, kept so every page matches it;
    @font-face files live in assets/fonts/ and are referenced output-relative (fonts/…). */
@@ -3607,6 +3608,7 @@ body {
 .trio:before {
   bottom: 1%;
 }
+/* ── Layer 2 · Platform additions — shared Dalzo/Srishti contract (docs/superpowers/specs/2026-12-14-unified-theme-architecture.md): account pages, cart drawer, square gallery, tag badge, text limits, filters/pagination chrome. Behaviour changes here land in both themes. ── */
 /* ── Platform additions: ShopNex chrome, account pages,
    square gallery, tag badge, long-text wrapping/clamping. Dalzo variables drive the colours. ── */
 /* ── ShopNex chrome the prototype rendered with inline handlers ── */

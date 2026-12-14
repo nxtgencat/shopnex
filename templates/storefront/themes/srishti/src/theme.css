@@ -1,3 +1,4 @@
+/* Srishti theme. Layer 1 · design (prototype CSS, this theme only), then Layer 2 · platform additions below. Contract: docs/superpowers/specs/2026-12-14-unified-theme-architecture.md */
 /* Srishti's styles, built to assets/theme.css by scripts/themes.mjs (Tailwind scans this theme's folder).
    The custom CSS below is the Srishti Artlier prototype's stylesheet, kept verbatim so every page matches it
    pixel for pixel; @font-face files live in assets/fonts/ and are referenced output-relative (fonts/…). */
@@ -2926,6 +2927,7 @@ main > section.loginpage:first-child {
   }
 }
 
+/* ── Layer 2 · Platform additions — shared Dalzo/Srishti contract (docs/superpowers/specs/2026-12-14-unified-theme-architecture.md): account pages, cart drawer, square gallery, tag badge, text limits, filters/pagination chrome. Behaviour changes here land in both themes. ── */
 /* ── Srishti additions: ShopNex chrome the prototype rendered with inline handlers ── */
 /* Customer account pages are built by core with its own <style> in the body, so these
    rules use higher specificity (body/main prefix) to win and restyle .sx-account in theme colours. */
@@ -3147,7 +3149,7 @@ body.inner main [data-section-id] > section:first-child {
   }
 }
 
-/* ── Fixes: cart line controls, sort menu links, filter rows + price slider, account pages ── */
+/* ── Platform additions (continued): cart line controls, sort menu links, filter rows + price slider, account pages ── */
 
 /* Bag dialog lines: the stepper is one pill (buttons centred, tabular quantity) and Remove sits
    on the same baseline at the right, under the price — the prototype's summary() arrangement. */
