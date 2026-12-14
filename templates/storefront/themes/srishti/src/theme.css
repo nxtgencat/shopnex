@@ -1577,6 +1577,35 @@ dialog.viewer {
 .catalog .shopbanner h1 {
   font-size: clamp(40px, 4.3vw, 100px);
 }
+/* Shop-all banner category row: every collection as a clickable pill */
+.catalog .shopbanner .catrow {
+  /* the bare `nav` rule absolutes header navs; this row stays in flow under the heading */
+  position: static;
+  left: auto;
+  transform: none;
+  height: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  max-width: 720px;
+  margin-top: 28px;
+}
+.catalog .shopbanner .catrow a {
+  border: 1px solid rgba(250, 246, 240, 0.45);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--p);
+  text-decoration: none;
+}
+.catalog .shopbanner .catrow a:hover {
+  background: var(--p);
+  color: var(--ink);
+}
 .toolbar {
   position: relative;
   display: flex;

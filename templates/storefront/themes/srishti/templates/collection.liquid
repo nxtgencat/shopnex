@@ -39,6 +39,13 @@
             {{ 'general.shop_the_piece' | t }}{% render 'icon', name: 'up' %}
           </a>
         {%- endif %}
+        {%- if collections.size > 0 %}
+          <nav class="catrow" aria-label="{{ 'general.browse' | t }}">
+            {%- for c in collections -%}
+              <a href="{{ c.url }}">{{ c.title }}</a>
+            {%- endfor -%}
+          </nav>
+        {%- endif %}
       </div>
     {%- endif %}
 
