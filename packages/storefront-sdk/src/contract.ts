@@ -56,16 +56,20 @@ const ProductFilterArgs = {
   maxPrice: z.coerce.number().int().min(0).optional(),
   /** Custom fields the shop shows on the storefront, as `key:value` (e.g. `material:Linen`); all must match */
   customField: z.array(z.string().max(300)).max(10).optional(),
+  /** Collection handles to include (any of them); combined with `collection` when both are given */
+  collections: z.array(z.string().max(300)).max(20).optional(),
   /** Only products with a variant that can be bought */
   available: z.stringbool().or(z.boolean()).optional(),
 }
 
-const FacetValue = z.object({ value: z.string(), count: z.number().int() })
+const FacetValue = z.object({ value: z.string(), count: z.number().int(), label: z.string().optional() })
 
 const ProductFacets = z.object({
   vendors: z.array(FacetValue),
   productTypes: z.array(FacetValue),
   tags: z.array(FacetValue),
+  /** Collections the matching products belong to; value is the handle, label its title */
+  collections: z.array(FacetValue),
   /** Lowest and highest variant price; null when nothing matches */
   price: z.object({ min: Money, max: Money }).nullable(),
 })

@@ -34,7 +34,8 @@
     "sort_featured": "Featured",
     "sort_latest_arrivals": "Latest arrivals",
     "sort_price_high_low": "Price: High to low",
-    "sort_price_low_high": "Price: Low to high"
+    "sort_price_low_high": "Price: Low to high",
+    "filter_collections": "Collections"
   },
   "error": {
     "continue_shopping": "Continue shopping",

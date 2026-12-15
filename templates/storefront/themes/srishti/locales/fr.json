@@ -40,7 +40,8 @@
     "all_pieces": "Toutes les *pièces*",
     "pieces_one": "{{ count }} pièce",
     "pieces_other": "{{ count }} pièces",
-    "any_price": "Tout prix"
+    "any_price": "Tout prix",
+    "filter_collections": "Collections"
   },
   "error": {
     "continue_shopping": "Continuer vos achats",

@@ -126,6 +126,8 @@ export type ListOptions = {
   offset: number
   /** Collection slug */
   collection?: string
+  /** Collection slugs to include (any of them); combined with `collection` when both are given */
+  collections?: string[]
   /** Default: MANUAL (collection order) when filtering by collection, else newest first */
   sortKey?: ProductSortKey
   /** Explicit sort keys are ascending unless reversed */
@@ -178,6 +180,7 @@ export type FilterOptions = Pick<
   ListOptions,
   | 'status'
   | 'collection'
+  | 'collections'
   | 'search'
   | 'channelId'
   | 'vendors'
@@ -235,6 +238,10 @@ const someVariant = (...conditions: (SQL | undefined)[]) =>
       .where(and(eq(productVariantsTable.productId, productsTable.id), ...conditions)),
   )
 
+// Every collection handle a listing is scoped to (the route's collection plus any picked in the filter)
+const collectionHandles = (opts: FilterOptions) =>
+  [...new Set([opts.collection, ...(opts.collections ?? [])].filter((h): h is string => !!h))]
+
 // The collection filter needs the collection join (see list / count)
 function filters(shopId: string, opts: FilterOptions, fuzzy: boolean) {
   const words = searchWords(opts.search)
@@ -242,7 +249,7 @@ function filters(shopId: string, opts: FilterOptions, fuzzy: boolean) {
   return and(
     eq(products.shopId, shopId),
     opts.status ? eq(products.status, opts.status) : undefined,
-    opts.collection ? eq(collections.slug, opts.collection) : undefined,
+    collectionHandles(opts).length ? inArray(collections.slug, collectionHandles(opts)) : undefined,
     opts.channelId ? publicationService.liveOn('product', opts.channelId, products.id) : undefined,
     words.length ? and(...words.map((word) => wordMatch(word, fuzzy))) : undefined,
     opts.vendors?.length ? inArray(products.vendor, opts.vendors) : undefined,
@@ -266,7 +273,7 @@ function filters(shopId: string, opts: FilterOptions, fuzzy: boolean) {
 export async function list(shopId: string, opts: ListOptions, conn: Conn) {
   const fuzzy = await fuzzyFor(opts, conn)
   const where = filters(shopId, opts, fuzzy)
-  if (opts.collection) {
+  if (collectionHandles(opts).length) {
     const rows = await conn
       .select({ product: productsTable })
       .from(productsTable)
@@ -302,7 +309,7 @@ export async function countUpTo(shopId: string, cap: number, conn: Conn) {
 export async function count(shopId: string, opts: FilterOptions, conn: Conn) {
   const fuzzy = await fuzzyFor(opts, conn)
   const query = conn.select({ total: sqlCount() }).from(productsTable)
-  const [row] = await (opts.collection
+  const [row] = await (collectionHandles(opts).length
     ? query
         .innerJoin(productCollections, eq(productCollections.productId, productsTable.id))
         .innerJoin(collections, eq(collections.id, productCollections.collectionId))
@@ -315,6 +322,8 @@ export type Facets = {
   vendors: { value: string; count: number }[]
   productTypes: { value: string; count: number }[]
   tags: { value: string; count: number }[]
+  /** Collection handle as value, its title as label */
+  collections: { value: string; label: string; count: number }[]
   /** Variant prices across the matching products; null when there are none */
   price: { minCents: number; maxCents: number } | null
 }
@@ -338,7 +347,7 @@ export async function facets(shopId: string, opts: FilterOptions, conn: Conn): P
     .select({ id: products.id, vendor: products.vendor, productType: products.productType, tags: products.tags })
     .from(products)
   const rows = await (
-    opts.collection
+    collectionHandles(opts).length
       ? base
           .innerJoin(productCollections, eq(productCollections.productId, products.id))
           .innerJoin(collections, eq(collections.id, productCollections.collectionId))
@@ -356,10 +365,25 @@ export async function facets(shopId: string, opts: FilterOptions, conn: Conn): P
           ),
         )
     : []
+  // Which collections the matching products belong to (one count per product per collection)
+  const links = rows.length
+    ? await conn
+        .select({ slug: collections.slug, title: collections.title })
+        .from(productCollections)
+        .innerJoin(collections, eq(collections.id, productCollections.collectionId))
+        .where(inArray(productCollections.productId, rows.map((r) => r.id)))
+    : []
+  const byCollection = new Map<string, { value: string; label: string; count: number }>()
+  for (const l of links) {
+    const found = byCollection.get(l.slug) ?? { value: l.slug, label: l.title, count: 0 }
+    found.count++
+    byCollection.set(l.slug, found)
+  }
   return {
     vendors: tally(rows.map((r) => r.vendor)),
     productTypes: tally(rows.map((r) => r.productType)),
     tags: tally(rows.flatMap((r) => r.tags)),
+    collections: [...byCollection.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),
     price: range?.lo != null && range.hi != null ? { minCents: range.lo, maxCents: range.hi } : null,
   }
 }

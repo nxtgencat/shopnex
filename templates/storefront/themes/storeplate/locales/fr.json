@@ -31,7 +31,8 @@
     "sort_featured": "En vedette",
     "sort_latest_arrivals": "Nouveautés",
     "sort_price_high_low": "Prix : décroissant",
-    "sort_price_low_high": "Prix : croissant"
+    "sort_price_low_high": "Prix : croissant",
+    "filter_collections": "Collections"
   },
   "error": {
     "back_to_home": "Retour à l’accueil",

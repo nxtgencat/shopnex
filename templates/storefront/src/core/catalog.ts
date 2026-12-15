@@ -67,6 +67,7 @@ export const sortOptions: SortOption[] = [
 
 // The query parameters of a listing's filters
 const LIST_FILTERS = [
+  { param: 'collection', label: label('collection.filter_collections', 'Collections'), key: 'collections' },
   { param: 'vendor', label: label('collection.filter_vendor', 'Vendor'), key: 'vendors' },
   { param: 'type', label: label('collection.filter_product_type', 'Product type'), key: 'productTypes' },
   { param: 'tag', label: label('collection.filter_tag', 'Tag'), key: 'tags' },
@@ -185,6 +186,7 @@ export async function loadCatalog(
             sortKey: sort.sortKey,
             reverse: sort.reverse,
             query,
+            collections: collectionHandle ? undefined : selected.collections,
             vendor: selected.vendors,
             productType: selected.productTypes,
             tag: selected.tags,
@@ -203,7 +205,7 @@ export async function loadCatalog(
     pageInfo: products?.pageInfo ?? { hasNextPage: false, endCursor: null },
     sort: sort.slug,
     search,
-    filters: filtersFor(url, facets, selected, priceParams),
+    filters: filtersFor(url, facets, selected, priceParams, !!collectionHandle),
   }
 }
 
@@ -212,6 +214,8 @@ function filtersFor(
   facets: ProductFacets | null,
   selected: Record<(typeof LIST_FILTERS)[number]['key'], string[]>,
   price: { min: string | null; max: string | null },
+  /** On a collection page the Collections group is hidden: the listing already is that collection */
+  inCollection = false,
 ): CatalogFilters {
   const groups: FilterGroup[] = []
   const active: ActiveFilter[] = []
@@ -229,13 +233,14 @@ function filtersFor(
   }
 
   for (const { param, label: groupLabel, key } of LIST_FILTERS) {
+    if (key === 'collections' && inCollection) continue
     const offered = facets?.[key] ?? []
     // Selected values the listing no longer offers (a stale link) stay visible, so they can be removed
     const values: FilterValue[] = [
       ...offered.map((v) => ({ ...v, count: v.count as number | null })),
-      ...selected[key].filter((v) => !offered.some((o) => o.value === v)).map((value) => ({ value, count: null })),
+      ...selected[key].filter((v) => !offered.some((o) => o.value === v)).map((value) => ({ value, label: value, count: null })),
     ].map((v) => ({
-      label: v.value,
+      label: v.label ?? v.value,
       value: v.value,
       count: v.count,
       active: selected[key].includes(v.value),
@@ -298,7 +303,7 @@ function filtersFor(
   }
 
   const clear = new URL(url)
-  for (const name of ['vendor', 'type', 'tag', 'price_min', 'price_max', 'available', 'after', 'prev'])
+  for (const name of ['collection', 'vendor', 'type', 'tag', 'price_min', 'price_max', 'available', 'after', 'prev'])
     clear.searchParams.delete(name)
   return { groups, active, clearUrl: active.length ? clear.pathname + clear.search : null }
 }

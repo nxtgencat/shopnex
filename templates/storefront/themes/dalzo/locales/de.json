@@ -37,7 +37,8 @@
     "search_results": "Suchergebnisse",
     "results": "Ergebnisse",
     "any_price": "Beliebiger Preis",
-    "all_products": "Alle Produkte"
+    "all_products": "Alle Produkte",
+    "filter_collections": "Kollektionen"
   },
   "error": {
     "continue_shopping": "Weiter einkaufen",

@@ -40,7 +40,8 @@
     "sort_featured": "Destacados",
     "sort_latest_arrivals": "Novedades",
     "sort_price_high_low": "Precio: de mayor a menor",
-    "sort_price_low_high": "Precio: de menor a mayor"
+    "sort_price_low_high": "Precio: de menor a mayor",
+    "filter_collections": "Colecciones"
   },
   "error": {
     "keep_shopping": "Seguir comprando",

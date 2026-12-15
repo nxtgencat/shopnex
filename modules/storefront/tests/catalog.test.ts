@@ -241,6 +241,7 @@ describe('listing products', () => {
       vendors: [],
       productTypes: [],
       tags: [],
+      collections: [],
       price: null,
     })
   })

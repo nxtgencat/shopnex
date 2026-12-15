@@ -294,6 +294,7 @@ export async function productFilters(
     vendor?: string[]
     productType?: string[]
     tag?: string[]
+    collections?: string[]
     minPrice?: number
     maxPrice?: number
     available?: boolean
@@ -311,6 +312,7 @@ export async function productFilters(
     vendors: input.vendor,
     productTypes: input.productType,
     tags: input.tag,
+    collections: input.collections,
     minPriceCents: input.minPrice,
     maxPriceCents: input.maxPrice,
     available: input.available,

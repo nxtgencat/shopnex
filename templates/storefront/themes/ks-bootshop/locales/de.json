@@ -35,7 +35,8 @@
     "sort_featured": "Empfohlen",
     "sort_latest_arrivals": "Neueste Artikel",
     "sort_price_high_low": "Preis: absteigend",
-    "sort_price_low_high": "Preis: aufsteigend"
+    "sort_price_low_high": "Preis: aufsteigend",
+    "filter_collections": "Kollektionen"
   },
   "error": {
     "back_to_the_store": "Zurück zum Shop",

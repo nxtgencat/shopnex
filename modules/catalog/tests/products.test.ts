@@ -587,8 +587,35 @@ describe('listing, counting and filtering', () => {
       vendors: [],
       productTypes: [],
       tags: [],
+      collections: [],
       price: null,
     })
+    assert.deepEqual(f.collections, [], 'seeded products belong to no collection')
+  })
+
+  test('collections are a facet (handle value, title label) and a listing filter (any of the picked)', async () => {
+    const { shirt, mug, hat } = await seed()
+    const summer = await collectionService.create(SHOP, { title: 'Summer' }, db)
+    const kitchen = await collectionService.create(SHOP, { title: 'Kitchen' }, db)
+    await collectionService.addProduct(SHOP, summer.id, shirt.id, db)
+    await collectionService.addProduct(SHOP, summer.id, hat.id, db)
+    await collectionService.addProduct(SHOP, kitchen.id, mug.id, db)
+    const f = await productService.facets(SHOP, {}, db)
+    assert.deepEqual(f.collections, [
+      { value: summer.slug, label: 'Summer', count: 2 },
+      { value: kitchen.slug, label: 'Kitchen', count: 1 },
+    ])
+    assert.deepEqual(
+      titles(await productService.list(SHOP, { ...page, collections: [kitchen.slug] }, db)),
+      ['Red Mug'],
+      'one picked collection',
+    )
+    assert.deepEqual(
+      titles(await productService.list(SHOP, { ...page, collections: [summer.slug, kitchen.slug] }, db)).sort(),
+      ['Blue Shirt', 'Green Hat', 'Red Mug'],
+      'any of the picked collections',
+    )
+    assert.equal(await productService.count(SHOP, { collections: [summer.slug] }, db), 2)
   })
 })
 

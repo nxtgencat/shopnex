@@ -65,12 +65,14 @@ export const storefrontRouter = storefront.router({
   products: {
     list: storefront.products.list.handler(async ({ input, context }) => {
       // A collection that isn't published on this channel doesn't exist here, so it has no products either
-      if (
-        input.collection &&
-        !(await collectionService.liveSlugs(context.shop.id, context.channelId, [input.collection], db)).size
-      ) {
+      const wanted = [...new Set([input.collection, ...(input.collections ?? [])].filter((h): h is string => !!h))]
+      const live = wanted.length
+        ? await collectionService.liveSlugs(context.shop.id, context.channelId, wanted, db)
+        : new Set<string>()
+      if (input.collection && !live.has(input.collection)) {
         return { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }
       }
+      const liveCollections = (input.collections ?? []).filter((h) => live.has(h))
       const page = await paginate(input, async (limit, offset) =>
         productService.withDetails(
           await productService.list(
@@ -83,7 +85,7 @@ export const storefrontRouter = storefront.router({
               reverse: input.reverse,
               status: 'active',
               channelId: context.channelId,
-              ...(await productFilters(context.shop.id, input)),
+              ...(await productFilters(context.shop.id, { ...input, collections: liveCollections })),
             },
             db,
           ),
@@ -101,7 +103,7 @@ export const storefrontRouter = storefront.router({
       }
     }),
     facets: storefront.products.facets.handler(async ({ input, context }) => {
-      const none = { vendors: [], productTypes: [], tags: [], price: null }
+      const none = { vendors: [], productTypes: [], tags: [], collections: [], price: null }
       if (
         input.collection &&
         !(await collectionService.liveSlugs(context.shop.id, context.channelId, [input.collection], db)).size
@@ -119,8 +121,16 @@ export const storefrontRouter = storefront.router({
         db,
       )
       const { currency } = context.shop
+      // Only collections published on this channel may be offered (or filtered by)
+      const liveCollections = await collectionService.liveSlugs(
+        context.shop.id,
+        context.channelId,
+        facets.collections.map((c) => c.value),
+        db,
+      )
       return {
         ...facets,
+        collections: facets.collections.filter((c) => liveCollections.has(c.value)),
         price: facets.price && {
           min: money(facets.price.minCents, currency),
           max: money(facets.price.maxCents, currency),

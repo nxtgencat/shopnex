@@ -44,7 +44,8 @@
     "sort_price_high_low": "Prix : décroissant",
     "sort_price_low_high": "Prix : croissant",
     "the_archive": "Les archives",
-    "the_whole_archive": "Toutes les archives →"
+    "the_whole_archive": "Toutes les archives →",
+    "filter_collections": "Collections"
   },
   "error": {
     "back_to_the_house": "Retour à la maison",
