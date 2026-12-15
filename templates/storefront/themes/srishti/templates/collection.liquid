@@ -44,6 +44,7 @@
 
     <div class="toolbar">
       <div class="row tooltitle">
+        {%- unless show_banner %}
         <h2>
           {%- if is_search -%}
             {{ 'collection.results' | t }}
@@ -53,6 +54,7 @@
             {{ collection.title }}
           {%- endif -%}
         </h2>
+        {%- endunless %}
         <span class="muted">
           {%- if collection.products.size == 1 -%}
             {{ 'collection.pieces_one' | t: count: collection.products.size }}
