@@ -1542,12 +1542,16 @@ dialog.viewer {
 .toolbar {
   position: relative;
   display: flex;
-  align-items: center;
+  /* baseline, not centre: the buttons' text stays on the heading's text line at any zoom */
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
   padding: 32px 0 23px;
   scroll-margin-top: var(--bar);
   z-index: 2;
+}
+.toolbar .actions {
+  align-items: center;
 }
 .tooltitle {
   gap: 18px;

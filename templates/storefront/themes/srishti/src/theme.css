@@ -1585,6 +1585,8 @@ dialog.viewer {
   padding-top: clamp(28px, 3vw, 48px);
 }
 .catalog .shopby h2 {
+  /* sized to the toolbar title, not the section display size */
+  font-size: clamp(28px, 3.2vw, 52px);
   margin-bottom: clamp(16px, 2vw, 28px);
 }
 .catalog .shopby .bands {
@@ -1596,7 +1598,7 @@ dialog.viewer {
   padding-bottom: 6px;
 }
 .catalog .shopby .band {
-  flex: 0 0 clamp(100px, 8.5vw, 132px);
+  flex: 0 0 clamp(104px, 9.5vw, 196px);
   aspect-ratio: 1;
   min-height: 0;
   border-radius: 12px;
@@ -1606,7 +1608,7 @@ dialog.viewer {
   display: block;
   -webkit-line-clamp: unset;
   overflow: visible;
-  font-size: clamp(11px, 0.95vw, 14px);
+  font-size: clamp(12px, 1.05vw, 16px);
   line-height: 1.25;
   text-shadow: 0 1px 8px rgba(33, 13, 5, 0.55);
 }
@@ -1629,12 +1631,16 @@ dialog.viewer {
 .toolbar {
   position: relative;
   display: flex;
-  align-items: center;
+  /* baseline, not centre: the buttons' text stays on the heading's text line at any zoom */
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
   padding: 32px 0 23px;
   scroll-margin-top: var(--bar);
   z-index: 2;
+}
+.toolbar .actions {
+  align-items: center;
 }
 .tooltitle {
   gap: 18px;
