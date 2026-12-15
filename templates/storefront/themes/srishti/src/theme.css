@@ -1585,11 +1585,15 @@ dialog.viewer {
   margin-bottom: clamp(16px, 2vw, 28px);
 }
 .catalog .shopby .bands {
-  grid-template-columns: repeat(10, minmax(0, 1fr));
+  /* fixed small tiles: the row stays one line (swipeable when it overflows) and
+     does not stretch when a shop has only a few collections */
+  display: flex;
   gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
 }
 .catalog .shopby .band {
-  grid-row: auto;
+  flex: 0 0 clamp(100px, 8.5vw, 132px);
   aspect-ratio: 1;
   min-height: 0;
   border-radius: 12px;
@@ -1613,12 +1617,8 @@ dialog.viewer {
   height: 22px;
 }
 @media (max-width: 900px) {
-  .catalog .shopby .bands {
-    grid-template-columns: unset;
-    grid-auto-flow: column;
-    grid-auto-columns: 108px;
-    overflow-x: auto;
-    padding-bottom: 6px;
+  .catalog .shopby .band {
+    flex-basis: 104px;
   }
 }
 .toolbar {
