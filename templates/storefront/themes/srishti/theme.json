@@ -557,6 +557,41 @@
           "settings": []
         }
       }
+    },
+    "eco-band": {
+      "name": "Eco band",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Made from plants, *not plastic.*"
+        },
+        {
+          "id": "text",
+          "label": "Text",
+          "type": "textarea",
+          "default": "Every Srishti piece is 3D-printed in PLA — a plant-derived material made from renewable resources like corn starch. Lightweight, finely detailed, and kinder to the planet than conventional resin."
+        },
+        {
+          "id": "point_1",
+          "label": "Point 1",
+          "type": "text",
+          "default": "Plant-based material"
+        },
+        {
+          "id": "point_2",
+          "label": "Point 2",
+          "type": "text",
+          "default": "Lightweight, fine detail"
+        },
+        {
+          "id": "point_3",
+          "label": "Point 3",
+          "type": "text",
+          "default": "Made to order, less waste"
+        }
+      ]
     }
   },
   "pages": {
@@ -567,6 +602,17 @@
           "id": "hero",
           "type": "hero-stage",
           "settings": {}
+        },
+        {
+          "id": "eco",
+          "type": "eco-band",
+          "settings": {
+            "heading": "Made from plants, *not plastic.*",
+            "text": "Every Srishti piece is 3D-printed in PLA — a plant-derived material made from renewable resources like corn starch. Lightweight, finely detailed, and kinder to the planet than conventional resin.",
+            "point_1": "Plant-based material",
+            "point_2": "Lightweight, fine detail",
+            "point_3": "Made to order, less waste"
+          }
         },
         {
           "id": "bands",

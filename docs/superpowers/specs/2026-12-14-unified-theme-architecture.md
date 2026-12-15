@@ -33,7 +33,7 @@ three plus a final “View more collections” tile → `/products`).
 
 Intentional per-theme deltas (everything else must match): brand name in comments,
 `WISHLIST_KEY` (`dalzo-wishlist-v1` / `srishti-wishlist-v1`), contact `mailto:` in
-`ui.ts`, hero section name/implementation, Srishti `instagram-story` + `big-word`,
+`ui.ts`, hero section name/implementation, Srishti `instagram-story` + `big-word` + `eco-band` (PLA highlight),
 Dalzo pack-tile card tones + WhatsApp FAB, Dalzo nav without Categories (its
 collections URL is `/products`, same as Shop all), fonts and colour defaults.
 
