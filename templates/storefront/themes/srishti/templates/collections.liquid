@@ -8,6 +8,7 @@
     <h1>{% render 'heading', text: collections_title %}</h1>
     <div class="bands">
       {%- for c in collections -%}
+        {%- if c.products.size > 0 -%}
         {%- assign band_img = '' -%}
         {%- if c.image -%}
           {%- assign band_img = c.image | image_url: width: 600 -%}
@@ -21,6 +22,7 @@
             <span class="icon">{% render 'icon', name: 'up' %}</span>
           </div>
         </a>
+        {%- endif -%}
       {%- endfor -%}
     </div>
   </section>
