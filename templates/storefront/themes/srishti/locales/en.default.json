@@ -161,6 +161,7 @@
     "privacy_q2": "Shopping terms",
     "privacy_a2": "Products, prices, finishes, policies and delivery estimates are shown on each product and at checkout.",
     "privacy_q3": "External services",
-    "privacy_a3": "The homepage loads a public Instagram profile from Instagram when you approach the studio section. Instagram may receive browser and network information. Profile links open separately. Contact requests open in your email application for you to review and send."
+    "privacy_a3": "The homepage loads a public Instagram profile from Instagram when you approach the studio section. Instagram may receive browser and network information. Profile links open separately. Contact requests open in your email application for you to review and send.",
+    "story_title": "Our *story*"
   }
 }

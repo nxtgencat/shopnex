@@ -16,7 +16,9 @@
 {%- if handle == 'studio' or handle == 'our-story' -%}
   <main>
     <section class="brandstory">
-      <h1>{% render 'heading', text: page.title %}</h1>
+      {%- assign story_title = 'page.story_title' | t -%}
+      {%- if story_title contains 'translation missing' -%}{%- assign story_title = page.title -%}{%- endif -%}
+      <h1>{% render 'heading', text: story_title %}</h1>
       {%- if content_text != blank -%}
         {%- assign first_para = page.content | split: '</p>' | first -%}
         {{ first_para | append: '</p>' | raw }}
@@ -154,7 +156,9 @@
     <section>
       <div class="pagehead">
         <div class="tag eyebrow"> {{ shop.name }}</div>
-        <h1>{% render 'heading', text: page.title %}</h1>
+        {%- assign story_title = 'page.story_title' | t -%}
+      {%- if story_title contains 'translation missing' -%}{%- assign story_title = page.title -%}{%- endif -%}
+      <h1>{% render 'heading', text: story_title %}</h1>
       </div>
       {%- if content_text != blank or crop_src != blank %}
         <div class="innerbody{% if crop_src == blank %} no-crop{% endif %}">

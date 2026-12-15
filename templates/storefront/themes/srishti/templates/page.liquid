@@ -17,7 +17,9 @@
   <main>
     <section class="story-intro">
       <div class="intro">
-        <h2>{% render 'heading', text: page.title %}</h2>
+        {%- assign story_title = 'page.story_title' | t -%}
+        {%- if story_title contains 'translation missing' -%}{%- assign story_title = page.title -%}{%- endif -%}
+        <h2>{% render 'heading', text: story_title %}</h2>
         {%- if content_text != blank -%}
           {%- assign first_para = page.content | split: '</p>' | first -%}
           {{ first_para | append: '</p>' | raw }}
