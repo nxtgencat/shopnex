@@ -2180,7 +2180,8 @@ footer .footlabel {
   .footergrid > div:first-child {
     margin-bottom: 26px;
   }
-  .footdesk,
+  /* footer .footdesk: outranks the clamp rule's .eyebrow display (same class, later in file) */
+  footer .footdesk,
   .footitems {
     display: none;
   }
