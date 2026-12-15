@@ -27,7 +27,8 @@ const STYLE = `<style>
 .sx-account .sx-row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
 .sx-account .sx-badge{display:inline-block;padding:.1rem .5rem;border:1px solid currentColor;border-radius:999px;font-size:.8rem;opacity:.8}
 .sx-account img{width:3rem;height:3rem;object-fit:cover;border-radius:.25rem;vertical-align:middle;margin-right:.75rem}
-.sx-account .sx-back svg{width:1em;height:1em;vertical-align:-0.15em;margin-right:.35em}
+.sx-account .sx-back{display:inline-flex;align-items:center;gap:.35em}
+.sx-account .sx-back svg{width:1em;height:1em;flex:none}
 </style>`
 
 // Tabler arrow-left (MIT), inlined like theme icons: inherits the link colour
