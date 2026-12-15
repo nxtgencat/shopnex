@@ -511,6 +511,10 @@ em {
   padding: 6vw 2.2vw 2vw;
   background: linear-gradient(transparent, #210d058c);
 }
+/* A band is a link; the global a:hover rust would tint its white title over the photo */
+.band:hover {
+  color: #fff;
+}
 .band .icon {
   background: var(--p);
   color: var(--ink);
@@ -1609,7 +1613,9 @@ dialog.viewer {
 }
 .catalog .shopby .band .between {
   align-items: flex-end;
-  padding: 30px 8px 8px;
+  padding: 38px 8px 8px;
+  /* darker scrim than the home bands: small tiles zoom light pack art under the title */
+  background: linear-gradient(transparent, rgba(33, 13, 5, 0.55) 45%, rgba(33, 13, 5, 0.85));
 }
 .catalog .shopby .band .icon {
   flex: none;

@@ -476,6 +476,10 @@ em {
   padding: 6vw 2.2vw 2vw;
   background: linear-gradient(transparent, #210d058c);
 }
+/* A band is a link; the global a:hover rust would tint its white title over the photo */
+.band:hover {
+  color: #fff;
+}
 .band .icon {
   background: var(--p);
   color: var(--ink);
