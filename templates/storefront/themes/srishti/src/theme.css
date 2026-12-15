@@ -1754,12 +1754,15 @@ summary::-webkit-details-marker {
   flex-wrap: wrap;
   margin-bottom: 22px;
 }
+/* active-filter chips are links (each removes its filter), not buttons */
+.selection a,
 .selection button {
   background: #fff5f5;
   border-radius: 24px;
   display: flex;
   align-items: center;
   font-size: 13px;
+  font-weight: 600;
   padding: 7px 12px;
   gap: 8px;
 }
