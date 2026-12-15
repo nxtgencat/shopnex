@@ -1405,7 +1405,6 @@ main > section.detail:first-child,
   border: 1px solid var(--hair);
 }
 .sizes {
-  border-top: 1px solid var(--hair);
   padding-top: 20px;
 }
 .sizes span {
