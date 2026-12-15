@@ -29,7 +29,7 @@ async function load(first: number) {
   ])
   const products = await all(
     (after) => shopnex.products.list({ first, after }),
-    MAX_URLS - 2 - collections.length - pages.length,
+    MAX_URLS - 3 - collections.length - pages.length,
   )
   return { collections, pages, products }
 }
@@ -50,6 +50,7 @@ export const GET: APIRoute = async ({ url }) => {
   const entries: { path: string; lastmod?: string }[] = [
     { path: '/' },
     { path: '/products' },
+    { path: '/collections' },
     ...collections.map((c) => ({ path: `/collections/${encodeURIComponent(c.handle)}`, lastmod: c.updatedAt })),
     ...products.map((p) => ({ path: `/products/${encodeURIComponent(p.handle)}`, lastmod: p.updatedAt })),
     ...pages.map((p) => ({ path: `/pages/${encodeURIComponent(p.handle)}`, lastmod: p.updatedAt })),

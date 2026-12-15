@@ -25,9 +25,9 @@ theme.json                   same setting ids in both (enforced by test)
 assets/fonts/*.woff2         self-hosted faces; theme.js/theme.css are build output (gitignored/built)
 ```
 
-Both navbars show Shop/Shop all **and** Collections, both → `/products` (the platform has no
-collections overview route; `/products` carries the shop-by-collection band). Shop all takes the
-active state on `/products`; Collections is active on `/collections/*`. Srishti’s `/products`
+Both navbars show Shop/Shop all (→ `/products`) **and** Collections (→ `/collections`, the
+collections overview template listing every collection as a tile; Shop all is active on
+`/products`, Collections on `/collections*`). Srishti’s `/products`
 shop-by band shows what fits in one non-scrolling row (tiles shrink to fit; on phones the first
 three plus a final “View more collections” tile → `/products`).
 

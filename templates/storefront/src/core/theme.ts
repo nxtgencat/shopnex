@@ -3,7 +3,7 @@
 //
 //   theme.json             its ThemeDefinition (settings, sections, default pages, styles)
 //   layout/theme.liquid    every page: {{ content_for_header }} in <head>, {{ content_for_layout }} in <body>
-//   templates/             index, collection, product, page, 404 (.liquid)
+//   templates/             index, collection, collections, product, page, 404 (.liquid)
 //   sections/{type}.liquid one per section type in theme.json; `{% sections 'home' %}` renders a page's
 //   snippets/              for {% render %}
 //   assets/                served at /shopnex/assets/{theme}/…; `{{ 'theme.css' | asset_url }}`
@@ -64,7 +64,7 @@ const escapeAttribute = (value: string) => value.replace(/[&"<>]/g, (c) => `&#${
 
 export const THEMES_DIR = resolve(process.env.SHOPNEX_THEMES_DIR ?? 'themes')
 
-export const TEMPLATES = ['index', 'collection', 'product', 'page', '404'] as const
+export const TEMPLATES = ['index', 'collection', 'collections', 'product', 'page', '404'] as const
 export type TemplateName = (typeof TEMPLATES)[number]
 
 export interface Theme {
@@ -212,6 +212,8 @@ export type ThemePage =
       search: string | null
       filters: CatalogFilters
     }
+  /** /collections: every collection as a tile/menu. Like account, themes supply the file; the list itself is the global `collections` object. */
+  | { template: 'collections' }
   | { template: 'product'; product: Product }
   | { template: 'page'; page: Page }
   | { template: '404' }
@@ -272,6 +274,8 @@ function templateObjects(
         },
       ]
     }
+    case 'collections':
+      return [{}, { title: say('general.collections') ?? 'Collections', description: null, image: null }]
     case 'product': {
       const { product } = page
       const drop = new ProductDrop(product, url.searchParams.get('variant'), loader)

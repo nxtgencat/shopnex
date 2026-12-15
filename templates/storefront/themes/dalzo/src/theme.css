@@ -4214,3 +4214,35 @@ button.buy[data-buy-now] {
   margin-top: 10px;
   padding-top: 28px;
 }
+
+/* /collections overview: every collection as a photo band tile */
+.collections-index {
+  padding: clamp(28px, 3vw, 48px) 0 64px;
+}
+.collections-index h1 {
+  font-size: clamp(38px, 4.5vw, 72px);
+  margin-bottom: clamp(20px, 3vw, 36px);
+}
+.collections-index .bands {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.collections-index .band {
+  grid-row: auto;
+  aspect-ratio: 1.07;
+  min-height: 0;
+  background: #0d3c21;
+}
+.collections-index .band .between {
+  padding: 48px 16px 14px;
+}
+.collections-index .band h3 {
+  font-size: clamp(18px, 1.6vw, 25px);
+}
+@media (max-width: 700px) {
+  .collections-index .bands {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+}

@@ -1,0 +1,21 @@
+{%- comment -%}
+  /collections: every collection as a tile (collection photo, else its first product's photo).
+{%- endcomment -%}
+{%- assign collections_title = 'general.collections' | t -%}
+<main>
+  <h1>{% if collections_title contains 'translation missing' %}Collections{% else %}{{ collections_title }}{% endif %}</h1>
+  <div class="collections-index">
+    {%- for c in collections -%}
+      {%- assign band_img = '' -%}
+      {%- if c.image -%}
+        {%- assign band_img = c.image | image_url: width: 600 -%}
+      {%- elsif c.products.first.featured_image -%}
+        {%- assign band_img = c.products.first.featured_image | image_url: width: 600 -%}
+      {%- endif -%}
+      <a href="{{ c.url }}">
+        {%- if band_img != blank %}<img src="{{ band_img }}" alt="" loading="lazy" />{% endif -%}
+        <h2>{{ c.title }}</h2>
+      </a>
+    {%- endfor -%}
+  </div>
+</main>

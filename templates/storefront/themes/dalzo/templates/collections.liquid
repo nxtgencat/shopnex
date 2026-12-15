@@ -1,0 +1,27 @@
+{%- comment -%}
+  /collections: every collection as a photo band tile (collection photo, else its first
+  product's photo), so the whole catalogue is browsable from one page.
+{%- endcomment -%}
+{%- assign collections_title = 'general.collections' | t -%}
+<main>
+  <section class="collections-index">
+    <h1>{% render 'heading', text: collections_title %}</h1>
+    <div class="bands">
+      {%- for c in collections -%}
+        {%- assign band_img = '' -%}
+        {%- if c.image -%}
+          {%- assign band_img = c.image | image_url: width: 600 -%}
+        {%- elsif c.products.first.featured_image -%}
+          {%- assign band_img = c.products.first.featured_image | image_url: width: 600 -%}
+        {%- endif -%}
+        <a href="{{ c.url }}" class="band">
+          {%- if band_img != blank %}<img src="{{ band_img }}" alt="" loading="lazy" />{% endif -%}
+          <div class="between">
+            <h3>{{ c.title }}</h3>
+            <span class="icon">{% render 'icon', name: 'up' %}</span>
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </section>
+</main>
