@@ -39,6 +39,7 @@
           {%- if product.tags.first != blank %}
             <span class="card-badge">{{ product.tags.first | capitalize }}</span>
           {%- endif %}
+          <span class="pla-badge on-image">{% render 'icon', name: 'leaf' %}{{ 'product.pla_badge' | t }}</span>
           <span class="icon">{% render 'icon', name: 'zoom' %}</span>
         </button>
         {%- if images.size > 1 %}
@@ -96,8 +97,6 @@
             {%- if has_compare %}{{ variant.compare_at_price | money }}{% endif -%}
           </s>
         </div>
-
-        <div class="pla-badge">{% render 'icon', name: 'leaf' %}{{ 'product.pla_badge' | t }}</div>
 
         {%- unless product.has_only_default_variant %}
           {%- for option in product.options_with_values %}

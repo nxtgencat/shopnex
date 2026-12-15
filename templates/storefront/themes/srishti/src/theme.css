@@ -3723,10 +3723,15 @@ header.dark .tools .bag:hover {
   height: 15px;
   color: #4c7a3f;
 }
-/* The badge pill already separates the price from the options; the sizes rule under it
-   ran the full column width past the pill and read as a stray dangling line */
-.pla-badge + .sizes {
-  border-top: 0;
+/* On the gallery image instead of under the price: a small chip in its bottom-left corner */
+.pla-badge.on-image {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  margin-top: 0;
+  background: rgba(250, 246, 240, 0.92);
+  box-shadow: 0 2px 10px rgba(33, 13, 5, 0.16);
 }
 
 /* Long unbroken text (titles, descriptions and names typed without spaces) wraps inside its
