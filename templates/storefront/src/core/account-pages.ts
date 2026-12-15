@@ -27,7 +27,11 @@ const STYLE = `<style>
 .sx-account .sx-row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
 .sx-account .sx-badge{display:inline-block;padding:.1rem .5rem;border:1px solid currentColor;border-radius:999px;font-size:.8rem;opacity:.8}
 .sx-account img{width:3rem;height:3rem;object-fit:cover;border-radius:.25rem;vertical-align:middle;margin-right:.75rem}
+.sx-account .sx-back svg{width:1em;height:1em;vertical-align:-0.15em;margin-right:.35em}
 </style>`
+
+// Tabler arrow-left (MIT), inlined like theme icons: inherits the link colour
+const arrowLeft = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6" /></svg>`
 
 const button = (label: string, className = '') =>
   `<button type="submit"${className ? ` class="${className}"` : ''}>${esc(label)}</button>`
@@ -177,7 +181,7 @@ export function orderPage(order: CustomerOrder, say: Say, language: string) {
       return `<p>${href ? `<a href="${esc(href)}" rel="noopener">${esc(label || say('customer.order.trackPackage'))}</a>` : esc(label)}</p>`
     })
     .join('')
-  return wrap(`<p><a href="/account">← ${esc(say('customer.account.title'))}</a></p>
+  return wrap(`<p><a class="sx-back" href="/account">${arrowLeft}${esc(say('customer.account.title'))}</a></p>
 <div class="sx-row"><h1>${esc(say('customer.order.title', { number: order.orderNumber }))}</h1><span class="sx-badge">${esc(statusOf(order, say))}</span></div>
 <p class="sx-note">${esc(say('customer.order.placedOn', { date: date(order.createdAt, language) }))}</p>
 ${order.paymentInstructions ? `<h2>${esc(order.paymentMethod ? say('customer.order.howToPayWith', { method: order.paymentMethod }) : say('customer.order.howToPay'))}</h2><p style="white-space:pre-line">${esc(order.paymentInstructions)}</p>` : ''}
