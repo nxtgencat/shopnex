@@ -4217,10 +4217,13 @@ button.buy[data-buy-now] {
 
 /* /collections overview: every collection as a photo band tile */
 .collections-index {
-  padding: clamp(28px, 3vw, 48px) 0 64px;
+  /* top/bottom only: side padding comes from the global section rule (var(--edge)) */
+  padding-top: clamp(28px, 3vw, 48px);
+  padding-bottom: 64px;
 }
 .collections-index h1 {
   font-size: clamp(38px, 4.5vw, 72px);
+  margin-top: clamp(18px, 2.5vw, 36px);
   margin-bottom: clamp(20px, 3vw, 36px);
 }
 .collections-index .bands {
@@ -4232,7 +4235,7 @@ button.buy[data-buy-now] {
   grid-row: auto;
   aspect-ratio: 1.07;
   min-height: 0;
-  background: #0d3c21;
+  background: var(--p); /* packshots carry transparent margins: cream tile, like cards */
 }
 .collections-index .band .between {
   padding: 48px 16px 14px;
