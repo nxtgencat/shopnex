@@ -3825,10 +3825,6 @@ h2:has(em) {
   padding: clamp(8px, 1.5vw, 20px) 0 0;
   text-align: center;
 }
-.eco-band .pla-badge {
-  margin-top: 0;
-  margin-bottom: 18px;
-}
 .eco-band h2 {
   font-size: clamp(28px, 3.4vw, 52px);
   margin-bottom: 14px;

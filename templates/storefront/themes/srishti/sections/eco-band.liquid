@@ -5,7 +5,6 @@
 {%- if section.settings.heading != blank or section.settings.text != blank %}
 <section class="eco-band">
   <div class="eco-inner">
-    <span class="pla-badge">{% render 'icon', name: 'leaf' %}{{ 'product.pla_badge' | t }}</span>
     {%- if section.settings.heading != blank %}
       <h2>{% render 'heading', text: section.settings.heading %}</h2>
     {%- endif %}
