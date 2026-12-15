@@ -4255,13 +4255,10 @@ button.buy[data-buy-now] {
   }
 }
 
-/* Display headings with an italic accent word: the clamp rule's overflow:hidden
-   would clip the accent face's descenders (the y in "story") */
-.story-intro h2,
-.brandstory h1,
-.collections-index h1,
-.browseHome h2,
-.picksHome h2 {
+/* Headings carrying an italic accent word: the clamp rule's overflow:hidden
+   would clip the accent face's descenders (the y in "story", "by layer") */
+h1:has(em),
+h2:has(em) {
   overflow: visible;
   padding-bottom: 0.14em;
 }
