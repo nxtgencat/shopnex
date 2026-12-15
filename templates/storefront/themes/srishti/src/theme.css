@@ -1592,18 +1592,50 @@ dialog.viewer {
   margin-bottom: clamp(16px, 2vw, 28px);
 }
 .catalog .shopby .bands {
-  /* fixed small tiles: the row stays one line (swipeable when it overflows) and
-     does not stretch when a shop has only a few collections */
+  /* no scrolling: tiles shrink to fit one row; on small screens only the first
+     few show, followed by the View more tile */
   display: flex;
+  flex-wrap: nowrap;
   gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 6px;
 }
 .catalog .shopby .band {
-  flex: 0 0 clamp(104px, 9.5vw, 196px);
+  flex: 0 1 clamp(104px, 9.5vw, 196px);
+  min-width: 0;
   aspect-ratio: 1;
   min-height: 0;
   border-radius: 12px;
+}
+/* Final tile: the collections page (same destination as the navbar Collections link) */
+.catalog .shopby .band.viewmore {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #efe3d0;
+  color: var(--ink);
+  text-decoration: none;
+  text-align: center;
+  padding: 10px;
+}
+.catalog .shopby .band.viewmore:hover {
+  color: var(--ink);
+  background: #e9dbc2;
+}
+.catalog .shopby .band.viewmore .icon {
+  width: 30px;
+  height: 30px;
+}
+.catalog .shopby .band.viewmore .vm-text {
+  font-size: clamp(11px, 0.95vw, 14px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+@media (max-width: 700px) {
+  /* only what fits: three category tiles plus the View more tile */
+  .catalog .shopby .band:nth-child(n + 4):not(.viewmore) {
+    display: none;
+  }
 }
 .catalog .shopby .band h3 {
   /* small tiles: let long category names wrap fully instead of clamping */
@@ -1627,7 +1659,7 @@ dialog.viewer {
 }
 @media (max-width: 900px) {
   .catalog .shopby .band {
-    flex-basis: 104px;
+    flex-basis: 92px;
   }
 }
 .toolbar {

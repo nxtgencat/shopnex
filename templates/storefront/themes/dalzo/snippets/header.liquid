@@ -19,6 +19,7 @@
     </a>
     <nav aria-label="{{ 'general.main_navigation' | t }}">
       <a href="/products"{% if shop_active %} class="active"{% endif %}>{{ 'general.shop_all' | t }}</a>
+      <a href="/products"{% if request.path contains '/collections/' %} class="active"{% endif %}>{{ 'general.collections' | t }}</a>
       <a href="{{ settings.studio_url }}"{% if request.path == settings.studio_url %} class="active"{% endif %}>{{ 'general.our_story' | t }}</a>
       <a href="/pages/faqs"{% if request.path == '/pages/faqs' %} class="active"{% endif %}>{{ 'general.faqs' | t }}</a>
     </nav>

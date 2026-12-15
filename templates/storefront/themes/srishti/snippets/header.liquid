@@ -25,6 +25,7 @@
       <path d="M0 0H540C470 0 491 72 415 72H125C49 72 70 0 0 0" />
     </svg>
     <a href="/products"{% if shop_active %} class="active"{% endif %}>{{ 'general.shop' | t }}</a>
+    <a href="/products"{% if request.path contains '/collections/' %} class="active"{% endif %}>{{ 'general.collections' | t }}</a>
     <a href="{{ settings.studio_url }}"{% if request.path == settings.studio_url %} class="active"{% endif %}>{{ 'general.our_story' | t }}</a>
   </nav>
   <div class="tools">

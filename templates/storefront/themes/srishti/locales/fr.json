@@ -80,7 +80,9 @@
     "next_sculpture": "Sculpture suivante",
     "instagram_title": "Srishti Artlier sur Instagram",
     "open_instagram": "Ouvrir @srishtiartlier sur Instagram",
-    "shop_by_collection": "Acheter par *collection*"
+    "shop_by_collection": "Acheter par *collection*",
+    "collections": "Collections",
+    "view_more_collections": "Plus de collections"
   },
   "js": {
     "cart": {

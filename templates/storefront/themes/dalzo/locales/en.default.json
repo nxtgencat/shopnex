@@ -70,7 +70,8 @@
     "my_dalzo": "My Dalzo",
     "about_col": "About",
     "whatsapp": "Chat on WhatsApp",
-    "whatsapp_message": "Hi Dalzo, I have a question about a product"
+    "whatsapp_message": "Hi Dalzo, I have a question about a product",
+    "collections": "Collections"
   },
   "js": {
     "cart": {

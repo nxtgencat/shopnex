@@ -25,9 +25,11 @@ theme.json                   same setting ids in both (enforced by test)
 assets/fonts/*.woff2         self-hosted faces; theme.js/theme.css are build output (gitignored/built)
 ```
 
-No separate Collections nav link in either theme: both themes use Shop/Shop all → `/products`
-(individual collections remain reachable from the mobile menu’s collection list).
-Removing it avoids a second link to the same destination.
+Both navbars show Shop/Shop all **and** Collections, both → `/products` (the platform has no
+collections overview route; `/products` carries the shop-by-collection band). Shop all takes the
+active state on `/products`; Collections is active on `/collections/*`. Srishti’s `/products`
+shop-by band shows what fits in one non-scrolling row (tiles shrink to fit; on phones the first
+three plus a final “View more collections” tile → `/products`).
 
 Intentional per-theme deltas (everything else must match): brand name in comments,
 `WISHLIST_KEY` (`dalzo-wishlist-v1` / `srishti-wishlist-v1`), contact `mailto:` in
