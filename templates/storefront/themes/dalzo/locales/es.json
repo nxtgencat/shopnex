@@ -71,7 +71,8 @@
     "about_col": "Acerca de",
     "whatsapp": "Chat en WhatsApp",
     "whatsapp_message": "Hola Dalzo, tengo una pregunta sobre un producto",
-    "collections": "Colecciones"
+    "collections": "Colecciones",
+    "all_collections": "Todas las *colecciones*"
   },
   "js": {
     "cart": {

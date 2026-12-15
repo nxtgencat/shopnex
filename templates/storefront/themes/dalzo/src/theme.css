@@ -4225,7 +4225,9 @@ button.buy[data-buy-now] {
   padding-bottom: 64px;
 }
 .collections-index h1 {
-  font-size: clamp(38px, 4.5vw, 72px);
+  /* homepage heading style: ink display font, accent word in the Ink italic face (em rule) */
+  font-size: clamp(36px, 5.2vw, 105px);
+  color: var(--ink);
   margin-top: clamp(18px, 2.5vw, 36px);
   margin-bottom: clamp(20px, 3vw, 36px);
 }

@@ -2,7 +2,8 @@
   /collections: every collection as a photo band tile (collection photo, else its first
   product's photo), so the whole catalogue is browsable from one page.
 {%- endcomment -%}
-{%- assign collections_title = 'general.collections' | t -%}
+{%- assign collections_title = 'general.all_collections' | t -%}
+{%- if collections_title contains 'translation missing' -%}{%- assign collections_title = 'general.collections' | t -%}{%- endif -%}
 <main>
   <section class="collections-index">
     <h1>{% render 'heading', text: collections_title %}</h1>
