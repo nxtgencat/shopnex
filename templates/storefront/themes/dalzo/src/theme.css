@@ -1389,6 +1389,8 @@ main > section.detail:first-child,
 .description h1 {
   font-size: clamp(40px, 4.45vw, 89px);
   margin: 9px 0 16px;
+  /* product names keep the merchant's casing (display headings stay uppercase) */
+  text-transform: none;
 }
 .description h3 {
   font-size: clamp(23px, 1.9vw, 36px);
