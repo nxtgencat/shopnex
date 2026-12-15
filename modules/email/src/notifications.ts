@@ -320,6 +320,8 @@ async function notificationsFor(conn: Conn, event: OrderEvent, order: OrderView)
       return manual ? [] : ['order_confirmation', 'staff_order']
     case 'order.fulfilled':
       return ['shipping_confirmation']
+    case 'order.delivered':
+      return []
     case 'order.cancelled':
       // Only a customer who heard about the order hears it was cancelled (not an abandoned app payment)
       return (await wasConfirmed(conn, order.id)) ? ['order_cancelled'] : []

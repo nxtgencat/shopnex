@@ -134,6 +134,27 @@ describe('shipping an order', () => {
       [['order.fulfilled', o.id]],
     )
   })
+
+  test('a fulfilled order can be marked delivered, and only then', async () => {
+    const o = await fx.place()
+    await assert.rejects(orderService.markDelivered(SHOP, o.id, db), refused('INVALID_STATUS_TRANSITION'))
+    await orderService.fulfill(SHOP, o.id, db)
+    const delivered = await orderService.markDelivered(SHOP, o.id, db)
+    assert.equal(delivered.fulfillmentStatus, 'delivered')
+    await assert.rejects(orderService.markDelivered(SHOP, o.id, db), refused('INVALID_STATUS_TRANSITION'))
+    await assert.rejects(orderService.fulfill(SHOP, o.id, db), refused('INVALID_STATUS_TRANSITION'))
+  })
+
+  test('tells webhooks order.delivered', async () => {
+    const o = await fx.place()
+    const sent = await fx.hook(['order.delivered'])
+    await orderService.fulfill(SHOP, o.id, db)
+    await orderService.markDelivered(SHOP, o.id, db)
+    assert.deepEqual(
+      (await sent()).map((d) => [d.topic, d.data.id]),
+      [['order.delivered', o.id]],
+    )
+  })
 })
 
 describe('cancelling an order', () => {

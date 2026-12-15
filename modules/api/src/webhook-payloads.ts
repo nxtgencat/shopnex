@@ -24,6 +24,7 @@ export const webhookPayloads: Record<WebhookTopic, z.ZodType> = {
   'order.created': orderDetailOutput,
   'order.paid': orderDetailOutput,
   'order.fulfilled': orderDetailOutput,
+  'order.delivered': orderDetailOutput,
   'order.cancelled': orderDetailOutput,
   'order.updated': orderDetailOutput,
   'product.created': productOutput,

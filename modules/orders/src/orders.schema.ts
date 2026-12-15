@@ -23,7 +23,7 @@ export const FINANCIAL_STATUSES = [
 export type FinancialStatus = (typeof FINANCIAL_STATUSES)[number]
 
 // Shopify displayFulfillmentStatus (subset: no holds/scheduling yet)
-export const FULFILLMENT_STATUSES = ['unfulfilled', 'partially_fulfilled', 'fulfilled'] as const
+export const FULFILLMENT_STATUSES = ['unfulfilled', 'partially_fulfilled', 'fulfilled', 'delivered'] as const
 export type FulfillmentStatus = (typeof FULFILLMENT_STATUSES)[number]
 
 // Shopify OrderCancelReason

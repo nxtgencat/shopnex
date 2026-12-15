@@ -93,6 +93,7 @@ const STATUSES = [
   'unfulfilled',
   'partially_fulfilled',
   'fulfilled',
+  'delivered',
   'cancelled',
 ] as const
 const hasText = (status: string): status is (typeof STATUSES)[number] =>

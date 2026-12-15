@@ -61,7 +61,8 @@
       "unfulfilled": "Not shipped yet",
       "partially_fulfilled": "Partially shipped",
       "fulfilled": "Shipped",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "delivered": "Delivered"
     },
     "errors": {
       "invalidCode": "That code is wrong or has expired. Check it or ask for a new one.",

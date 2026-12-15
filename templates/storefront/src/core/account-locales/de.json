@@ -61,7 +61,8 @@
       "unfulfilled": "Noch nicht versendet",
       "partially_fulfilled": "Teilweise versendet",
       "fulfilled": "Versendet",
-      "cancelled": "Storniert"
+      "cancelled": "Storniert",
+      "delivered": "Zugestellt"
     },
     "errors": {
       "invalidCode": "Dieser Code ist falsch oder abgelaufen. Prüfen Sie ihn oder fordern Sie einen neuen an.",

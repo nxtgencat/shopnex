@@ -350,7 +350,7 @@ function OrderActions({ order }: { order: Order }) {
   if (order.cancelledAt) return refundable > 0 ? <RefundButton order={order} refundable={refundable} /> : null
 
   const canPay = order.financialStatus === 'pending' || order.financialStatus === 'partially_paid'
-  const canFulfill = order.fulfillmentStatus !== 'fulfilled'
+  const canFulfill = order.fulfillmentStatus !== 'fulfilled' && order.fulfillmentStatus !== 'delivered'
   return (
     <>
       {refundable > 0 && <RefundButton order={order} refundable={refundable} />}
@@ -365,7 +365,22 @@ function OrderActions({ order }: { order: Order }) {
         </Button>
       )}
       {canFulfill && <FulfillButton order={order} />}
+      {order.fulfillmentStatus === 'fulfilled' && <MarkDeliveredButton order={order} />}
     </>
+  )
+}
+
+function MarkDeliveredButton({ order }: { order: Order }) {
+  const run = useOrderAction()
+  const deliver = useMutation(orpc.admin.orders.deliver.mutationOptions())
+  return (
+    <Button
+      variant="outline"
+      disabled={deliver.isPending}
+      onClick={() => run(deliver.mutateAsync({ id: order.id }), 'Order marked as delivered')}
+    >
+      Mark delivered
+    </Button>
   )
 }
 

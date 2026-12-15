@@ -16,6 +16,7 @@ const fulfillment: Record<FulfillmentStatus, { label: string; variant: 'default'
   unfulfilled: { label: 'Unfulfilled', variant: 'secondary' },
   partially_fulfilled: { label: 'Partially fulfilled', variant: 'secondary' },
   fulfilled: { label: 'Fulfilled', variant: 'outline' },
+  delivered: { label: 'Delivered', variant: 'default' },
 }
 
 export function FinancialStatusBadge({ status }: { status: FinancialStatus }) {

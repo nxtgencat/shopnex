@@ -3,7 +3,7 @@ import type { Conn } from '@shopnex/db'
 import { defineHook } from '@shopnex/kit'
 import type * as orders from './orders'
 
-export type OrderEvent = 'order.created' | 'order.paid' | 'order.fulfilled' | 'order.cancelled'
+export type OrderEvent = 'order.created' | 'order.paid' | 'order.fulfilled' | 'order.delivered' | 'order.cancelled'
 
 /**
  * Something happened to an order. Runs inside the transaction that changed it, so what a listener writes is only kept if the change
