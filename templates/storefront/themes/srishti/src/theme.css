@@ -2942,67 +2942,126 @@ main > section.loginpage:first-child {
 /* ── Layer 2 · Platform additions — shared Dalzo/Srishti contract (docs/superpowers/specs/2026-12-14-unified-theme-architecture.md): account pages, cart drawer, square gallery, tag badge, text limits, filters/pagination chrome. Behaviour changes here land in both themes. ── */
 /* ── Srishti additions: ShopNex chrome the prototype rendered with inline handlers ── */
 /* Account pages: core builds the DOM (login/code, account, orders), so themes only
-   tint it with theme tokens — no layout matching against it. */
+   tint it — with the theme's display typography and pill buttons, no layout forcing. */
 body .sx-account {
   max-width: 56rem;
   margin: 0 auto;
-  padding: clamp(32px, 4vw, 64px) var(--edge) 3rem;
+  padding: clamp(48px, 6vw, 96px) var(--edge) 4rem;
 }
-body .sx-account h1,
-body .sx-account h2 {
+body .sx-account h1 {
+  font:
+    850 clamp(44px, 6vw, 88px)/1.02 'Bricolage Grotesque',
+    sans-serif;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
   color: var(--ink);
+  margin: 0 0 1.2rem;
+}
+body .sx-account h2 {
+  font:
+    650 clamp(26px, 3vw, 44px)/1.07 'Bricolage Grotesque',
+    sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 2.5rem 0 1rem;
+}
+body .sx-account p {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #755658;
+  max-width: 55ch;
 }
 body .sx-account label {
-  font-weight: 600;
-  font-size: 14px;
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rust);
+  margin-bottom: 8px;
 }
 body .sx-account input[type='email'],
 body .sx-account input[type='text'],
 body .sx-account input[type='tel'] {
   border: 1px solid var(--hair);
-  border-radius: 14px;
+  border-radius: 16px;
   background: #fff;
-  padding: 12px 14px;
-  margin-top: 6px;
+  padding: 15px 18px;
+  font-size: 16px;
+  margin-top: 2px;
+  margin-bottom: 18px;
 }
 body .sx-account input.sx-code {
-  font-size: 24px;
-  letter-spacing: 0.4em;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.45em;
   text-align: center;
+  padding-left: calc(0.45em + 18px);
 }
 body .sx-account button:not(.sx-link) {
+  /* the theme's pill button, full width of the form column, gold arrow disc */
+  position: relative;
+  width: 100%;
+  max-width: 430px;
   background: var(--ink);
   color: var(--p);
   border: 0;
   border-radius: 999px;
-  padding: 12px 26px;
-  min-height: 48px;
-  font-weight: 600;
+  padding: 15px 64px 15px 26px;
+  min-height: 56px;
+  font:
+    600 16px 'Bricolage Grotesque',
+    sans-serif;
+  text-align: left;
   cursor: pointer;
+}
+body .sx-account button:not(.sx-link)::after {
+  content: '→';
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #e5b856;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
 }
 body .sx-account button.sx-link {
   background: none;
-  color: inherit;
+  color: var(--ink);
   padding: 0;
+  font-weight: 600;
   text-decoration: underline;
 }
 body .sx-account .sx-error {
   border: 1px solid var(--rust);
-  border-radius: 14px;
-  padding: 12px 16px;
+  border-radius: 16px;
+  background: #fff5f5;
+  padding: 12px 18px;
+  margin-bottom: 16px;
+}
+body .sx-account th {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #755658;
 }
 body .sx-account th,
 body .sx-account td {
   border-bottom: 1px solid var(--hair);
-  padding: 12px 8px;
+  padding: 14px 10px;
 }
 body .sx-account .sx-badge {
   border-radius: 999px;
-  background: var(--hair);
+  background: #e5b856;
   color: var(--ink);
   font-size: 13px;
-  font-weight: 600;
-  padding: 5px 12px;
+  font-weight: 700;
+  padding: 6px 14px;
 }
 body .sx-account img {
   border-radius: 12px;
