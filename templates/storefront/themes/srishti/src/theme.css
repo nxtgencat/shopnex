@@ -1577,34 +1577,44 @@ dialog.viewer {
 .catalog .shopbanner h1 {
   font-size: clamp(40px, 4.3vw, 100px);
 }
-/* Shop-all banner category row: every collection as a clickable pill */
-.catalog .shopbanner .catrow {
-  /* the bare `nav` rule absolutes header navs; this row stays in flow under the heading */
-  position: static;
-  left: auto;
-  transform: none;
-  height: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-self: flex-start;
-  justify-content: flex-start;
-  gap: 8px;
-  max-width: 720px;
-  margin-top: 28px;
+/* Shop-all category band: the home bands' photo tiles, smaller (5 across, square) */
+.catalog .shopby {
+  padding-top: clamp(28px, 3vw, 48px);
 }
-.catalog .shopbanner .catrow a {
-  border: 1px solid rgba(250, 246, 240, 0.45);
-  border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--p);
-  text-decoration: none;
+.catalog .shopby h2 {
+  margin-bottom: clamp(16px, 2vw, 28px);
 }
-.catalog .shopbanner .catrow a:hover {
-  background: var(--p);
-  color: var(--ink);
+.catalog .shopby .bands {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.catalog .shopby .band {
+  grid-row: auto;
+  aspect-ratio: 1;
+  min-height: 0;
+  border-radius: 16px;
+}
+.catalog .shopby .band h3 {
+  font-size: clamp(15px, 1.35vw, 21px);
+  text-shadow: 0 1px 8px rgba(33, 13, 5, 0.55);
+}
+.catalog .shopby .band .between {
+  padding: 44px 12px 12px;
+}
+.catalog .shopby .band .icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 900px) {
+  .catalog .shopby .bands {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .catalog .shopby .bands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .toolbar {
   position: relative;
