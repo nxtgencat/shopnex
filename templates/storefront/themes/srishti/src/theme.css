@@ -398,6 +398,8 @@ main > section:first-child:not(.hero) {
   transition: transform 0.35s;
 }
 .pill:hover {
+  /* a pill is a link; keep its cream label instead of the global rust link tint */
+  color: var(--p);
   background: #7a1113;
   transform: translateY(-3px);
 }
