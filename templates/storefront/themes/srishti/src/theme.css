@@ -3723,6 +3723,11 @@ header.dark .tools .bag:hover {
   height: 15px;
   color: #4c7a3f;
 }
+/* The badge pill already separates the price from the options; the sizes rule under it
+   ran the full column width past the pill and read as a stray dangling line */
+.pla-badge + .sizes {
+  border-top: 0;
+}
 
 /* Long unbroken text (titles, descriptions and names typed without spaces) wraps inside its
    container instead of overflowing the page — product copy, hero facts, cards, crumbs, drawer
