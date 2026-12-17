@@ -142,7 +142,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        app: [stripe, paypal, cj-dropshipping]
+        app: [stripe, cashfree, paypal, cj-dropshipping, kitna]
     steps:
       - uses: actions/checkout@v7
 

@@ -48,7 +48,7 @@ CURRENT="$(env_get SHOPNEX_VERSION)"
 [ "$VERSION" != "$CURRENT" ] || fail checking "Already on $VERSION."
 [ "$(printf '%s\n%s\n' "${CURRENT#v}" "${VERSION#v}" | sort -V | tail -n 1)" = "${VERSION#v}" ] \
   || fail checking "Refused: $VERSION is older than the running $CURRENT."
-for image in "ghcr.io/$REPO:$VERSION" "ghcr.io/$REPO-stripe:$VERSION"; do
+for image in "ghcr.io/$REPO:$VERSION" "ghcr.io/$REPO-stripe:$VERSION" "ghcr.io/$REPO-cashfree:$VERSION" "ghcr.io/$REPO-kitna:$VERSION"; do
   docker manifest inspect "$image" >/dev/null 2>&1 || fail checking "Refused: $image is not published."
 done
 
