@@ -513,6 +513,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/{id}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["admin.orders.deliver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orders/{id}/cancel": {
         parameters: {
             query?: never;
@@ -4268,7 +4284,7 @@ export interface operations {
                         /** @enum {string} */
                         financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                         /** @enum {string} */
-                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                         cancelledAt?: string | null;
                         fulfilledAt?: string | null;
                         currency: string;
@@ -4342,7 +4358,7 @@ export interface operations {
                             /** @enum {string} */
                             financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                             /** @enum {string} */
-                            fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                            fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                             cancelledAt: string | null;
                             cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
                             currency: string;
@@ -4414,7 +4430,7 @@ export interface operations {
                 offset?: number;
                 customerId?: string;
                 financialStatus?: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
-                fulfillmentStatus?: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                fulfillmentStatus?: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                 cancelled?: string | boolean;
                 search?: string;
             };
@@ -4444,7 +4460,7 @@ export interface operations {
                             /** @enum {string} */
                             financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                             /** @enum {string} */
-                            fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                            fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                             cancelledAt: string | null;
                             cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
                             currency: string;
@@ -4534,7 +4550,7 @@ export interface operations {
                         /** @enum {string} */
                         financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                         /** @enum {string} */
-                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
                         currency: string;
@@ -4640,7 +4656,7 @@ export interface operations {
                         /** @enum {string} */
                         financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                         /** @enum {string} */
-                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
                         currency: string;
@@ -4799,7 +4815,7 @@ export interface operations {
                         /** @enum {string} */
                         financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                         /** @enum {string} */
-                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
                         currency: string;
@@ -4949,7 +4965,7 @@ export interface operations {
                         /** @enum {string} */
                         financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                         /** @enum {string} */
-                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
                         currency: string;
@@ -5024,7 +5040,74 @@ export interface operations {
                         /** @enum {string} */
                         financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                         /** @enum {string} */
-                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
+                        cancelledAt: string | null;
+                        cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
+                        currency: string;
+                        subtotalCents: number;
+                        shippingCents: number;
+                        taxCents: number;
+                        discountCents: number;
+                        totalCents: number;
+                        taxesIncluded: boolean;
+                        taxLines: (string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[];
+                        discountCodes: string[];
+                        shippingAddress: ((string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[]) | null;
+                        billingAddress: ((string | number | boolean | null) | {
+                            [key: string]: unknown;
+                        } | (unknown | null)[]) | null;
+                        paymentGateway: string | null;
+                        languageCode: string | null;
+                        paymentMethodName: string | null;
+                        paymentInstructions: string | null;
+                        note: string | null;
+                        customFields: {
+                            [key: string]: string | number | boolean;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                };
+            };
+        };
+    };
+    "admin.orders.deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        shopId: string;
+                        orderNumber: number;
+                        /** Format: uuid */
+                        channelId: string;
+                        customerId: string | null;
+                        email: string;
+                        phone: string | null;
+                        /** @enum {string} */
+                        financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
+                        /** @enum {string} */
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
                         currency: string;
@@ -5099,7 +5182,7 @@ export interface operations {
                         /** @enum {string} */
                         financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                         /** @enum {string} */
-                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
                         currency: string;
@@ -5173,7 +5256,7 @@ export interface operations {
                         /** @enum {string} */
                         financialStatus: "pending" | "authorized" | "partially_paid" | "paid" | "partially_refunded" | "refunded" | "voided";
                         /** @enum {string} */
-                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled";
+                        fulfillmentStatus: "unfulfilled" | "partially_fulfilled" | "fulfilled" | "delivered";
                         cancelledAt: string | null;
                         cancelReason: ("customer" | "declined" | "fraud" | "inventory" | "staff" | "other") | null;
                         currency: string;
@@ -10039,7 +10122,7 @@ export interface operations {
                         shopId: string;
                         url: string;
                         description: string | null;
-                        topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
+                        topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
                         secret: string;
                         active: boolean;
                         apiTokenId: string | null;
@@ -10067,7 +10150,7 @@ export interface operations {
                     /** Format: uri */
                     url: string;
                     description?: string | null;
-                    topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
+                    topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
                     active?: boolean;
                 };
             };
@@ -10085,7 +10168,7 @@ export interface operations {
                         shopId: string;
                         url: string;
                         description: string | null;
-                        topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
+                        topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
                         secret: string;
                         active: boolean;
                         apiTokenId: string | null;
@@ -10121,7 +10204,7 @@ export interface operations {
                         shopId: string;
                         url: string;
                         description: string | null;
-                        topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
+                        topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
                         secret: string;
                         active: boolean;
                         apiTokenId: string | null;
@@ -10149,7 +10232,7 @@ export interface operations {
                     /** Format: uri */
                     url?: string;
                     description?: string | null;
-                    topics?: ("order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
+                    topics?: ("order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
                     active?: boolean;
                 };
             };
@@ -10167,7 +10250,7 @@ export interface operations {
                         shopId: string;
                         url: string;
                         description: string | null;
-                        topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
+                        topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
                         secret: string;
                         active: boolean;
                         apiTokenId: string | null;
@@ -10203,7 +10286,7 @@ export interface operations {
                         shopId: string;
                         url: string;
                         description: string | null;
-                        topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
+                        topics: ("order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated" | "customer.erased")[];
                         secret: string;
                         active: boolean;
                         apiTokenId: string | null;
@@ -10361,7 +10444,7 @@ export interface operations {
                         name: string;
                         active: boolean;
                         /** @enum {string} */
-                        trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
+                        trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
                         conditions: {
                             path: string;
                             /** @enum {string} */
@@ -10480,7 +10563,7 @@ export interface operations {
                 "application/json": {
                     name: string;
                     /** @enum {string} */
-                    trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
+                    trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
                     conditions: {
                         path: string;
                         /** @enum {string} */
@@ -10596,7 +10679,7 @@ export interface operations {
                         name: string;
                         active: boolean;
                         /** @enum {string} */
-                        trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
+                        trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
                         conditions: {
                             path: string;
                             /** @enum {string} */
@@ -10727,7 +10810,7 @@ export interface operations {
                         name: string;
                         active: boolean;
                         /** @enum {string} */
-                        trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
+                        trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
                         conditions: {
                             path: string;
                             /** @enum {string} */
@@ -10858,7 +10941,7 @@ export interface operations {
                         name: string;
                         active: boolean;
                         /** @enum {string} */
-                        trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
+                        trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
                         conditions: {
                             path: string;
                             /** @enum {string} */
@@ -10979,7 +11062,7 @@ export interface operations {
                 "application/json": {
                     name?: string;
                     /** @enum {string} */
-                    trigger?: "order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
+                    trigger?: "order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
                     conditions?: {
                         path: string;
                         /** @enum {string} */
@@ -11095,7 +11178,7 @@ export interface operations {
                         name: string;
                         active: boolean;
                         /** @enum {string} */
-                        trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
+                        trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
                         conditions: {
                             path: string;
                             /** @enum {string} */
@@ -11252,7 +11335,7 @@ export interface operations {
     "admin.automations.fields": {
         parameters: {
             query: {
-                trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
+                trigger: "order.created" | "order.paid" | "order.fulfilled" | "order.delivered" | "order.cancelled" | "order.refunded" | "order.updated" | "checkout.abandoned" | "product.created" | "product.updated" | "product.deleted" | "inventory.updated" | "customer.created" | "customer.updated";
             };
             header?: never;
             path?: never;

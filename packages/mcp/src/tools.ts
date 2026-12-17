@@ -563,6 +563,30 @@ const fulfillOrder = tool({
   },
 })
 
+const deliverOrder = tool({
+  name: 'deliver_order',
+  title: 'Mark an order as delivered',
+  description: 'Marks a fulfilled order as delivered. The customer then sees Delivered in their order history.',
+  input: {
+    id: id('order'),
+    confirm,
+  },
+  write: true,
+  gated: true,
+  run: async ({ id, confirm }, c) => {
+    const o = await c.get<Order>(`/orders/${id}`)
+    if (o.fulfillmentStatus === 'delivered')
+      return { done: true, message: `Order #${o.orderNumber} is already delivered.` }
+    if (o.cancelledAt) return { done: false, message: `Order #${o.orderNumber} is cancelled and can't be delivered.` }
+    if (o.fulfillmentStatus !== 'fulfilled')
+      return { done: false, message: `Order #${o.orderNumber} is not fulfilled yet, so it can't be marked delivered.` }
+    if (!confirm)
+      return preview(`mark order #${o.orderNumber} for ${o.customerName || o.email} as delivered`)
+    await c.send('POST', `/orders/${id}/deliver`)
+    return { done: true, message: `Order #${o.orderNumber} is delivered.` }
+  },
+})
+
 const cancelOrder = tool({
   name: 'cancel_order',
   title: 'Cancel an order',
@@ -610,5 +634,6 @@ export const TOOLS: Tool[] = [
   activateDiscount,
   markOrderPaid,
   fulfillOrder,
+  deliverOrder,
   cancelOrder,
 ]

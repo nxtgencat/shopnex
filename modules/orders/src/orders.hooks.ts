@@ -3,7 +3,13 @@ import type { Conn } from '@shopnex/db'
 import { defineHook } from '@shopnex/kit'
 import type * as orders from './orders'
 
-export type OrderEvent = 'order.created' | 'order.paid' | 'order.fulfilled' | 'order.cancelled' | 'order.refunded'
+export type OrderEvent =
+  | 'order.created'
+  | 'order.paid'
+  | 'order.fulfilled'
+  | 'order.delivered'
+  | 'order.cancelled'
+  | 'order.refunded'
 
 /** A refund that went through: what the email and the webhook of `order.refunded` say about it */
 export type RefundInfo = {

@@ -23,7 +23,7 @@ type ImportedOrder = {
   name: string | null
   phone: string | null
   financialStatus: 'pending' | 'authorized' | 'partially_paid' | 'paid' | 'partially_refunded' | 'refunded' | 'voided'
-  fulfillmentStatus: 'unfulfilled' | 'partially_fulfilled' | 'fulfilled'
+  fulfillmentStatus: 'unfulfilled' | 'partially_fulfilled' | 'fulfilled' | 'delivered'
   cancelledAt: string | null
   fulfilledAt: string | null
   currency: string
@@ -153,11 +153,13 @@ function parseShopifyOrders(rows: CsvRow[]): ImportedOrder[] {
     ) as ImportedOrder['financialStatus']
     const fulfillment = firstValue('Fulfillment Status').toLowerCase().replace(/[ -]+/g, '_')
     const fulfillmentStatus: ImportedOrder['fulfillmentStatus'] =
-      fulfillment === 'fulfilled'
-        ? 'fulfilled'
-        : ['partial', 'partially_fulfilled'].includes(fulfillment)
-          ? 'partially_fulfilled'
-          : 'unfulfilled'
+      fulfillment === 'delivered'
+        ? 'delivered'
+        : fulfillment === 'fulfilled'
+          ? 'fulfilled'
+          : ['partial', 'partially_fulfilled'].includes(fulfillment)
+            ? 'partially_fulfilled'
+            : 'unfulfilled'
     const cancelledRaw = firstValue('Canceled at')
     const fulfilledRaw = firstValue('Fulfilled at')
     const items = group

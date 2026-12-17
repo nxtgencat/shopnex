@@ -541,7 +541,7 @@ export async function fulfill(shopId: string, id: string, conn: Conn, tracking: 
   return conn.transaction(async (tx) => {
     const order = await lockOrder(tx, shopId, id)
     if (order.cancelledAt) throw new OrderError('ORDER_CANCELLED', 'Order is cancelled')
-    if (order.fulfillmentStatus === 'fulfilled') {
+    if (order.fulfillmentStatus === 'fulfilled' || order.fulfillmentStatus === 'delivered') {
       throw new OrderError('INVALID_STATUS_TRANSITION', 'Order is already fulfilled')
     }
     await tx.insert(fulfillmentsTable).values({
@@ -553,6 +553,21 @@ export async function fulfill(shopId: string, id: string, conn: Conn, tracking: 
     const updated = await touch(tx, id, { fulfillmentStatus: 'fulfilled' })
     await emit(tx, shopId, 'order.fulfilled', () => getById(shopId, id, tx))
     await orderEvent.run(tx, { shopId, event: 'order.fulfilled', load: () => getById(shopId, id, tx) })
+    return updated
+  })
+}
+
+// The parcel reached the buyer: fulfilled -> delivered, by hand (carrier scans stay with the carrier)
+export async function markDelivered(shopId: string, id: string, conn: Conn) {
+  return conn.transaction(async (tx) => {
+    const order = await lockOrder(tx, shopId, id)
+    if (order.cancelledAt) throw new OrderError('ORDER_CANCELLED', 'Order is cancelled')
+    if (order.fulfillmentStatus !== 'fulfilled') {
+      throw new OrderError('INVALID_STATUS_TRANSITION', 'Only a fulfilled order can be marked delivered')
+    }
+    const updated = await touch(tx, id, { fulfillmentStatus: 'delivered' })
+    await emit(tx, shopId, 'order.delivered', () => getById(shopId, id, tx))
+    await orderEvent.run(tx, { shopId, event: 'order.delivered', load: () => getById(shopId, id, tx) })
     return updated
   })
 }
