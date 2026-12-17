@@ -1,0 +1,245 @@
+{%- comment -%}
+  Product: breadcrumbs, sticky gallery with thumbnails and a lightbox, the description column with variant
+  pickers (real variants and prices), quantity, Add to bag / Buy now (hosted checkout), collapsible tabs,
+  and recommendations. The chosen variant is kept in the URL (?variant=id) by src/product.ts.
+{%- endcomment -%}
+{%- assign variant = product.selected_or_first_available_variant -%}
+{%- assign images = product.images -%}
+{%- if images.size == 0 and variant.image -%}
+  {%- assign images = variant.image | concat: images -%}
+{%- endif -%}
+{%- assign first_collection = product.collections.first -%}
+{%- assign title_main = product.title | split: '(' | first | strip -%}
+{%- assign title_sub = product.title | remove_first: title_main | strip -%}
+<main data-product-form>
+  <script type="application/json" data-product-json>
+    {{ product | json | raw }}
+  </script>
+  <section class="detail">
+    <div class="crumbs">
+      <a href="/products">{{ 'general.shop' | t }}</a>
+      {% render 'icon', name: 'chev' %}
+      {%- if first_collection %}
+        <a href="{{ first_collection.url }}">{{ first_collection.title }}</a>
+        {% render 'icon', name: 'chev' %}
+      {%- endif %}
+      <span>{{ product.title }}</span>
+    </div>
+
+    <div class="detailgrid">
+      <div class="media">
+        <button type="button" class="productstage" data-stage aria-label="{{ 'product.enlarge' | t }}: {{ product.title }}">
+          {%- if images.size > 0 %}
+            <img
+              data-main-image
+              src="{{ images.first | image_url: width: 1200 }}"
+              alt="{{ images.first.alt | default: product.title }}"
+            />
+          {%- endif %}
+          {%- if product.tags.first != blank %}
+            <span class="card-badge">{{ product.tags.first | capitalize }}</span>
+          {%- endif %}
+          <span class="pla-badge on-image">{% render 'icon', name: 'leaf' %}{{ 'product.pla_badge' | t }}</span>
+          <span class="icon">{% render 'icon', name: 'zoom' %}</span>
+        </button>
+        {%- if images.size > 1 %}
+          <div class="thumbs">
+            {%- for image in images %}
+              <button
+                type="button"
+                class="thumb"
+                data-thumb="{{ image | image_url: width: 400 }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                aria-label="{{ 'product.view_image' | t }} {{ forloop.index }}"
+              >
+                <img src="{{ image | image_url: width: 400 }}" alt="" loading="lazy" />
+              </button>
+            {%- endfor %}
+          </div>
+        {%- endif %}
+      </div>
+
+      <div class="description">
+        <div class="between">
+          <div class="eyebrow tag">
+            
+            {%- if product.vendor != blank %} {{ product.vendor }} {{ 'product.finish' | t }}{% endif %}
+          </div>
+          <button
+            type="button"
+            class="icon"
+            data-wishlist="{{ product.id }}"
+            data-url="{{ product.url }}"
+            data-title="{{ product.title }}"
+            data-wishlist-price="{{ product.price_min | money }}"
+            {%- if product.featured_image %} data-image="{{ product.featured_image | image_url: width: 600 }}"{% endif %}
+            aria-label="{{ 'general.wishlist' | t }}: {{ product.title }}"
+            aria-pressed="false"
+          >
+            {% render 'icon', name: 'heart' %}
+          </button>
+        </div>
+
+        <h1>
+          {{- title_main -}}
+          {%- if title_main != blank and title_sub != blank %}<span class="title-sub">{{ title_sub }}</span>{% endif -%}
+        </h1>
+
+        {%- if product.description != blank %}
+          <div class="desc">{{ product.description }}</div>
+        {%- endif %}
+
+        <div class="between price-row" style="justify-content:flex-start">
+          <h3 data-price>{{ variant.price | money }}</h3>
+          {%- assign has_compare = false -%}
+          {%- if variant.compare_at_price > variant.price -%}{%- assign has_compare = true -%}{%- endif %}
+          <s data-compare-at class="muted {% unless has_compare %}hidden{% endunless %}">
+            {%- if has_compare %}{{ variant.compare_at_price | money }}{% endif -%}
+          </s>
+        </div>
+
+        {%- unless product.has_only_default_variant %}
+          {%- for option in product.options_with_values %}
+            <div class="sizes">
+              <span class="eyebrow">{{ option.name }}</span>
+              {%- for value in option.values %}
+                <button
+                  type="button"
+                  data-option="{{ option.name }}"
+                  data-value="{{ value.name }}"
+                  aria-pressed="{{ value.selected }}"
+                  {% unless value.available %}data-unavailable{% endunless %}
+                >
+                  {{- value.name -}}
+                </button>
+              {%- endfor %}
+            </div>
+          {%- endfor %}
+        {%- endunless %}
+
+        <div class="purchase">
+          <div class="step" data-qty-stepper>
+            <button type="button" data-qty-minus aria-label="{{ 'product.decrease_quantity' | t }}">−</button>
+            <span data-qty-value>1</span>
+            <button type="button" data-qty-plus aria-label="{{ 'product.increase_quantity' | t }}">+</button>
+          </div>
+          <button
+            type="button"
+            class="pill grow"
+            data-add-to-cart="{{ variant.id }}"
+            {% unless variant.available %}disabled{% endunless %}
+          >
+            <span data-add-label>
+              {%- if variant.available -%}
+                {{ 'product.add_to_bag' | t }}
+              {%- else -%}
+                {{ 'product.sold_out' | t }}
+              {%- endif -%}
+            </span>
+            {% render 'icon', name: 'arrow' %}
+          </button>
+        </div>
+
+        <button type="button" class="buy" data-buy-now {% unless variant.available %}disabled{% endunless %}>
+          {{ 'product.buy_now' | t }}{% render 'icon', name: 'up' %}
+        </button>
+        <div class="dispatch">{{ 'product.made_to_order' | t }}</div>
+
+        {%- render 'custom-fields', fields: product.custom_fields -%}
+
+        {%- assign shipping_paras = settings.shipping_text | strip | newline_to_br | split: '<br />
+<br />' -%}
+        {%- if shipping_paras.size > 0 and settings.shipping_title != blank %}
+          <details>
+            <summary>{{ settings.shipping_title }}</summary>
+            <div>
+              {%- for paragraph in shipping_paras %}
+                {%- assign lines = paragraph | replace: '<br />', '' | strip %}
+                {%- if lines != blank %}<p style="padding-bottom:14px;color:#6b5347">{{ lines }}</p>{% endif %}
+              {%- endfor %}
+            </div>
+          </details>
+        {%- endif %}
+
+        {%- assign care_paras = settings.care_text | strip | newline_to_br | split: '<br />
+<br />' -%}
+        {%- if care_paras.size > 0 and settings.care_title != blank %}
+          <details>
+            <summary>{{ settings.care_title }}</summary>
+            <div>
+              {%- for paragraph in care_paras %}
+                {%- assign lines = paragraph | replace: '<br />', '' | strip %}
+                {%- if lines != blank %}<p style="padding-bottom:14px;color:#6b5347">{{ lines }}</p>{% endif %}
+              {%- endfor %}
+            </div>
+          </details>
+        {%- endif %}
+      </div>
+    </div>
+  </section>
+
+  {%- if settings.reviews_app_url != blank %}
+    <section class="reviews-widget">
+      <div data-shopnex-reviews data-instance="{{ request.shopnex_origin }}" data-shop="{{ shop.id }}" data-product="{{ product.id }}" data-name="{{ product.title }}"></div>
+      <script src="{{ settings.reviews_app_url }}/widget.js" async></script>
+    </section>
+  {%- endif %}
+
+  {%- if recommendations.products.size > 0 %}
+    <section class="related">
+      <div class="between mb-9 flex-wrap">
+        {%- assign more_to_explore = 'product.you_may_also_like' | t -%}
+        <h2>{% render 'heading', text: more_to_explore %}</h2>
+        <a href="/products" class="link">{{ 'general.shop_all' | t }}{% render 'icon', name: 'up' %}</a>
+      </div>
+      <div class="cards">
+        {%- for p in recommendations.products %}
+          {% render 'product-card', product: p %}
+        {%- endfor %}
+      </div>
+    </section>
+  {%- endif %}
+</main>
+
+<dialog class="viewer" data-lightbox aria-label="{{ product.title }}">
+  <div class="lightbox" data-lightbox-box>
+    <img data-lightbox-img src="" alt="{{ product.title }}" />
+  </div>
+  <div class="viewtools">
+    <span>{{ product.title }}</span>
+    <button type="button" class="icon" data-lightbox-zoom aria-label="{{ 'product.zoom' | t }}">
+      {% render 'icon', name: 'zoom' %}
+    </button>
+    <button type="button" class="icon" data-lightbox-close aria-label="{{ 'general.close' | t }}">
+      {% render 'icon', name: 'close' %}
+    </button>
+  </div>
+</dialog>
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": {{ product.title | json | raw }},
+    {%- if product.vendor != blank %}
+      "brand": { "@type": "Brand", "name": {{ product.vendor | json | raw }} },
+    {%- endif %}
+    "image": [
+      {%- for image in images -%}
+        {{ image | image_url: width: 1600 | json | raw }}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ],
+    "description": {{ product.description | strip_html | strip | json | raw }},
+    "offers": [
+      {%- for v in product.variants -%}
+        {
+          {%- if v.sku != blank %}"sku": {{ v.sku | json | raw }}, {% endif -%}
+          "@type": "Offer",
+          "price": {{ v.price | money_without_currency | json | raw }},
+          "priceCurrency": {{ v.price.currency | json | raw }},
+          "availability": "https://schema.org/{% if v.available %}InStock{% else %}OutOfStock{% endif %}"
+        }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
+</script>

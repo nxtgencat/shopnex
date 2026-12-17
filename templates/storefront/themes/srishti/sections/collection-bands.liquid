@@ -1,0 +1,59 @@
+{%- comment -%}
+  Shop by collection: big photo bands. With blocks, each band is the merchant's image and link; without
+  blocks, the shop's first collections fill the bands automatically (collection photo, else its first
+  product's photo), so nothing is baked into the theme.
+{%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+  <section class="browseHome">
+    {%- if section.settings.heading != blank %}
+      <h2>{% render 'heading', text: section.settings.heading %}</h2>
+    {%- endif %}
+    <div class="bands">
+      {%- for block in section.blocks %}
+        <a href="{{ block.settings.url }}" class="band" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank and block.settings.image contains '/assets/srishti/img/' == false %}
+            <img src="{{ block.settings.image | image_url: width: 800 }}" alt="" loading="lazy" onerror="this.style.display='none'" />
+          {%- endif %}
+          <div class="between">
+            <h3>{{ block.settings.heading }}</h3>
+            <span class="icon">{% render 'icon', name: 'up' %}</span>
+          </div>
+        </a>
+      {%- endfor %}
+    </div>
+  </section>
+{%- else -%}
+  {%- comment -%} Automatic bands: only collections that actually have products and a photo,
+    up to four; empty collections never render as empty boxes. {%- endcomment -%}
+  {%- capture bands_html -%}
+    {%- assign shown = 0 -%}
+    {%- for c in collections -%}
+      {%- if shown < 4 and c.products.size > 0 -%}
+        {%- assign band_img = '' -%}
+        {%- if c.image -%}
+          {%- assign band_img = c.image | image_url: width: 800 -%}
+        {%- elsif c.products.first.featured_image -%}
+          {%- assign band_img = c.products.first.featured_image | image_url: width: 800 -%}
+        {%- endif -%}
+        {%- if band_img != blank -%}
+          <a href="{{ c.url }}" class="band">
+            <img src="{{ band_img }}" alt="" loading="lazy" />
+            <div class="between">
+              <h3>{{ c.title }}</h3>
+              <span class="icon">{% render 'icon', name: 'up' %}</span>
+            </div>
+          </a>
+          {%- assign shown = shown | plus: 1 -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if shown > 0 %}
+    <section class="browseHome">
+      {%- if section.settings.heading != blank %}
+        <h2>{% render 'heading', text: section.settings.heading %}</h2>
+      {%- endif %}
+      <div class="bands">{{ bands_html }}</div>
+    </section>
+  {%- endif -%}
+{%- endif -%}

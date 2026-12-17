@@ -1,0 +1,66 @@
+{%- comment -%}
+  A product card: photo, wishlist heart, name + finish/vendor + price, and a quick-add when the product
+  can be bought without choosing (one variant). {% render 'product-card', product: p %}
+{%- endcomment -%}
+{%- assign variant = product.first_available_variant -%}
+{%- assign card_tag = product.tags.first -%}
+<article class="card">
+  <a href="{{ product.url }}" class="picture">
+    {%- if product.featured_image %}
+      <img
+        src="{{ product.featured_image | image_url: width: 600 }}"
+        alt="{{ product.featured_image.alt | default: product.title }}"
+        loading="lazy"
+      />
+    {%- else %}
+      <span class="card-initial" aria-hidden="true">{{ product.title | slice: 0 }}</span>
+    {%- endif %}
+    {%- if card_tag != blank %}
+      <span class="card-badge">{{ card_tag | capitalize }}</span>
+    {%- endif %}
+  </a>
+  <button
+    type="button"
+    class="icon"
+    data-wishlist="{{ product.id }}"
+    data-url="{{ product.url }}"
+    data-title="{{ product.title }}"
+    data-wishlist-price="{{ product.price_min | money }}"
+    {%- if product.featured_image %} data-image="{{ product.featured_image | image_url: width: 600 }}"{% endif %}
+    aria-label="{{ 'general.wishlist' | t }}: {{ product.title }}"
+    aria-pressed="false"
+  >
+    {% render 'icon', name: 'heart' %}
+  </button>
+  <div class="between">
+    <a href="{{ product.url }}" class="text-left">
+      {%- assign card_main = product.title | split: '(' | first | strip -%}
+      {%- assign card_sub = product.title | remove_first: card_main | strip -%}
+      <div class="name">
+        {{- card_main -}}
+        {%- if card_main != blank and card_sub != blank %} <span class="card-sub">{{ card_sub }}</span>{% endif -%}
+      </div>
+      {%- if product.vendor != blank %}
+        <div class="muted">{{ product.vendor }}</div>
+      {%- elsif product.type != blank %}
+        <div class="muted">{{ product.type }}</div>
+      {%- endif -%}
+      {% render 'price', product: product %}
+    </a>
+    {%- if variant and product.has_only_default_variant %}
+      <button
+        type="button"
+        class="add icon shrink-0"
+        data-add-to-cart="{{ variant.id }}"
+        aria-label="{{ 'product.add_to_cart' | t }}: {{ product.title }}"
+      >
+        {% render 'icon', name: 'plus' %}
+      </button>
+    {%- else %}
+      <a href="{{ product.url }}" class="add icon shrink-0" aria-label="{{ product.title }}">
+        {% render 'icon', name: 'plus' %}
+      </a>
+    {%- endif %}
+  </div>
+  {%- unless product.available %}<span class="muted">{{ 'product.sold_out' | t }}</span>{% endunless %}
+</article>

@@ -1,0 +1,6 @@
+{%- comment -%}
+  A word stretched across its box in the Poster face: {% render 'big-word', word: 'Adiyogi', class: 'giant' %}
+{%- endcomment -%}
+<svg class="{{ class }}" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-label="{{ word }}" role="img">
+  <text x="20" y="292" textLength="960" lengthAdjust="spacingAndGlyphs" font-family="Poster" font-weight="400" font-size="330" letter-spacing="-6">{{ word }}</text>
+</svg>

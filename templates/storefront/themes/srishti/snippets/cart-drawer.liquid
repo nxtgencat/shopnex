@@ -1,0 +1,100 @@
+{%- comment -%}
+  The slide-over dialogs on every page — bag, search, menu, wishlist — and the toast. The bag is filled in
+  by src/cart.ts (ShopNex Storefront API via @shopnex/storefront-sdk/cart); checkout is the hosted page.
+  Anything with data-add-to-cart="{variant id}" adds that variant, data-cart-open opens the bag, and
+  data-panel="{name}" opens the matching dialog (src/ui.ts).
+{%- endcomment -%}
+<dialog class="cart" data-cart-dialog aria-label="{{ 'cart.title' | t }}">
+  <div class="between panelhead">
+    <h3>{{ 'cart.title' | t }}</h3>
+    <button type="button" class="icon" data-cart-close aria-label="{{ 'general.close' | t }}">
+      {% render 'icon', name: 'close' %}
+    </button>
+  </div>
+  <div data-cart-lines></div>
+  <div data-cart-summary class="cart-summary" hidden>
+    <div data-cart-discounts></div>
+    <div class="between muted" style="margin-top:12px">
+      <span>{{ 'cart.subtotal' | t }}</span>
+      <span data-cart-subtotal></span>
+    </div>
+    <p class="muted" style="margin-top:8px">{{ 'cart.taxes_and_shipping_are_calculated_at' | t }}</p>
+    <form data-discount-form>
+      <input
+        name="code"
+        placeholder="{{ 'cart.discount_code' | t }}"
+        autocomplete="off"
+        aria-label="{{ 'cart.discount_code' | t }}"
+      />
+      <button type="submit" class="link">{{ 'collection.apply' | t }}</button>
+    </form>
+    <p data-discount-note class="discount-note" hidden></p>
+    <a data-cart-checkout class="pill" style="width:100%;justify-content:space-between;margin-top:18px">
+      {{ 'cart.checkout' | t }}{% render 'icon', name: 'arrow' %}
+    </a>
+  </div>
+</dialog>
+
+<dialog class="search" data-panel-dialog="search" aria-label="{{ 'general.search' | t }}">
+  <div class="between panelhead">
+    <h3>{{ 'general.search' | t }}</h3>
+    <button type="button" class="icon" data-panel-close aria-label="{{ 'general.close' | t }}">
+      {% render 'icon', name: 'close' %}
+    </button>
+  </div>
+  <form action="/search" method="get" role="search">
+    <input
+      type="search"
+      name="q"
+      placeholder="{{ 'collection.search_products' | t }}"
+      aria-label="{{ 'collection.search_products' | t }}"
+      autofocus
+    />
+    <button type="submit" class="pill" style="justify-content:space-between">
+      {{ 'general.search' | t }}{% render 'icon', name: 'arrow' %}
+    </button>
+  </form>
+  <div class="eyebrow" style="margin:26px 0 10px">{{ 'general.shop' | t }}</div>
+  {%- for c in collections limit: 6 %}
+    <a href="{{ c.url }}" class="line">
+      {%- if c.image %}<img src="{{ c.image | image_url: width: 400 }}" alt="" loading="lazy" />{% endif %}
+      <span class="grow">{{ c.title }}</span>
+    </a>
+  {%- endfor %}
+</dialog>
+
+<dialog data-panel-dialog="menu" aria-label="{{ 'general.menu' | t }}">
+  <div class="between panelhead">
+    <h3>{{ 'general.menu' | t }}</h3>
+    <button type="button" class="icon" data-panel-close aria-label="{{ 'general.close' | t }}">
+      {% render 'icon', name: 'close' %}
+    </button>
+  </div>
+  {%- for c in collections limit: 6 %}
+    <a href="{{ c.url }}" class="line menuentry">
+      {%- if c.image %}<img src="{{ c.image | image_url: width: 400 }}" alt="" loading="lazy" />{% endif %}
+      <span class="grow name">{{ c.title }}</span>
+      {% render 'icon', name: 'up' %}
+    </a>
+  {%- endfor %}
+  <a href="/products" class="line between">{{ 'general.shop' | t }}{% render 'icon', name: 'arrow' %}</a>
+  <a href="{{ settings.studio_url }}" class="line between">{{ 'general.our_story' | t }}{% render 'icon', name: 'arrow' %}</a>
+  <button type="button" class="line between" data-panel="wishlist">{{ 'general.wishlist' | t }}{% render 'icon', name: 'arrow' %}</button>
+  {%- if routes.account_url != blank %}
+    <a href="{{ routes.account_url }}" class="line between">{{ 'general.account' | t }}{% render 'icon', name: 'arrow' %}</a>
+  {%- endif %}
+  <a href="/pages/help" class="line between">{{ 'general.help' | t }}{% render 'icon', name: 'arrow' %}</a>
+  <a href="/pages/contact" class="line between">{{ 'general.contact' | t }}{% render 'icon', name: 'arrow' %}</a>
+</dialog>
+
+<dialog data-panel-dialog="wishlist" aria-label="{{ 'general.wishlist' | t }}">
+  <div class="between panelhead">
+    <h3>{{ 'general.wishlist' | t }}</h3>
+    <button type="button" class="icon" data-panel-close aria-label="{{ 'general.close' | t }}">
+      {% render 'icon', name: 'close' %}
+    </button>
+  </div>
+  <div data-wishlist-lines></div>
+</dialog>
+
+<div class="toast" data-toast role="status" style="opacity:0"></div>

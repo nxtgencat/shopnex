@@ -1,0 +1,49 @@
+{%- comment -%}
+  Srishti's header: brand at the left, the centred nav over its wave (transparent over the home hero on load,
+  see src/ui.ts), and search / account / wishlist / bag / menu tools at the right.
+{%- endcomment -%}
+{%- assign shop_active = false -%}
+{%- if request.path == '/products' or request.path contains '/collections/' or request.path == '/search' -%}
+  {%- assign shop_active = true -%}
+{%- endif -%}
+<header data-header{% if request.page_type == 'index' %} class="cover"{% endif %}>
+  <a href="/" class="brand" aria-label="{{ shop.name }}">
+    {%- if settings.logo_svg != blank -%}
+      <span class="brand-svg" style="width: {{ settings.logo_width }}px;max-width:42vw">{{ settings.logo_svg }}</span>
+    {%- elsif settings.logo != blank -%}
+      <img src="{{ settings.logo | image_url: width: 400 }}" alt="{{ shop.name }}" style="width: {{ settings.logo_width }}px;max-width:100%;height:auto" />
+    {%- else -%}
+      
+      <span>
+        {{- settings.brand_word | default: shop.name | upcase -}}
+        {%- if settings.brand_sub != blank %}<small>{{ settings.brand_sub | upcase }}</small>{% endif -%}
+      </span>
+    {%- endif -%}
+  </a>
+  <nav aria-label="{{ 'general.main_navigation' | t }}">
+    <svg class="wave" viewBox="0 0 540 72" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0H540C470 0 491 72 415 72H125C49 72 70 0 0 0" />
+    </svg>
+    <a href="/products"{% if shop_active %} class="active"{% endif %}>{{ 'general.shop' | t }}</a>
+    <a href="{{ settings.studio_url }}"{% if request.path == settings.studio_url %} class="active"{% endif %}>{{ 'general.our_story' | t }}</a>
+  </nav>
+  <div class="tools">
+    <button type="button" class="icon" data-panel="search" aria-label="{{ 'general.search' | t }}">
+      {% render 'icon', name: 'search' %}
+    </button>
+    {%- if routes.account_url != blank %}
+      <a href="{{ routes.account_url }}" class="desktop icon" aria-label="{{ 'general.account' | t }}">
+        {% render 'icon', name: 'user' %}
+      </a>
+    {%- endif %}
+    <button type="button" class="desktop icon" data-panel="wishlist" aria-label="{{ 'general.wishlist' | t }}">
+      {% render 'icon', name: 'heart' %}
+    </button>
+    <button type="button" class="icon bag" data-cart-open aria-label="{{ 'general.cart' | t }}">
+      {% render 'icon', name: 'bag' %}<span>{{ 'general.cart' | t }}</span><span data-cart-count>0</span>
+    </button>
+    <button type="button" class="mobile icon" data-panel="menu" aria-label="{{ 'general.menu' | t }}">
+      {% render 'icon', name: 'menu' %}
+    </button>
+  </div>
+</header>
