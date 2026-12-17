@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { createLiquid } from '../src/core/liquid'
 
-const dir = new URL('../themes/shopco', import.meta.url).pathname
+const dir = new URL('../themes/forma', import.meta.url).pathname
 const local = 'https://shop.test/api/files/default/a1b2.png'
 const render = async (template: string, src = local) => {
-  return createLiquid('shopco', dir).parseAndRender(template, { src, request: { origin: 'https://shop.test' } })
+  return createLiquid('forma', dir).parseAndRender(template, { src, request: { origin: 'https://shop.test' } })
 }
 
 describe('image_url', () => {

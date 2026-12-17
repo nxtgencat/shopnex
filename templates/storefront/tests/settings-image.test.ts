@@ -23,8 +23,8 @@ describe('image settings', () => {
   test('another image URL, a theme asset path and an empty value stay as they are', () => {
     assert.equal(settings({ logo: 'https://cdn.example.test/a.png' }).logo, 'https://cdn.example.test/a.png')
     assert.equal(
-      settings({ logo: '/shopnex/assets/ks-bootshop/hero-1.jpg' }).logo,
-      '/shopnex/assets/ks-bootshop/hero-1.jpg',
+      settings({ logo: '/shopnex/assets/forma/headset.webp' }).logo,
+      '/shopnex/assets/forma/headset.webp',
     )
     assert.equal(settings({ logo: '' }).logo, '')
   })

@@ -5,7 +5,7 @@ import { describe, test } from 'node:test'
 import { SafeHtml } from '../src/core/drops'
 import { RENDER, createLiquid, type RenderData, type SectionObject } from '../src/core/liquid'
 
-const dir = new URL('../themes/storeplate', import.meta.url).pathname
+const dir = new URL('../themes/forma', import.meta.url).pathname
 
 const announcement = `
 <div {% for block in section.blocks %}{% endfor %}>
@@ -42,7 +42,7 @@ const section = (over: Partial<SectionObject> = {}): SectionObject => ({
 })
 
 function render(template: string, data: Partial<RenderData>) {
-  const liquid = createLiquid('storeplate', dir, { 'sections/announcement-bar.liquid': announcement })
+  const liquid = createLiquid('forma', dir, { 'sections/announcement-bar.liquid': announcement })
   const renderData: RenderData = { sections: () => [], section: () => null, ...data }
   return liquid.parseAndRender(template, {}, { globals: { [RENDER]: renderData } })
 }
