@@ -1,0 +1,48 @@
+{% case page.handle %}
+{% when 'about' %}{% sections 'about' %}
+{% when 'collections' %}
+  {% render 'banner', title:page.title, sub:settings.collection_intro, style:'skyblue', photo:settings.collections_image %}
+  <section class="pad">{% section 'tiles' %}</section>
+  {% if settings.low_price != blank %}
+  <section class="pad"><div class="spread heading"><h2>{{ settings.low_title }} <span data-major="{{ settings.low_price }}"></span></h2><a href="/products">{{ settings.shop_all }}{% render 'icon', name:'arrow-up-right' %}</a></div>
+    <div class="grid" data-under="{{ settings.low_price }}">{% for item in collections.all.products %}{% render 'card', item:item, index:forloop.index0 %}{% endfor %}</div>
+  </section>
+  {% endif %}
+{% when 'bag' %}
+  {% render 'banner', title:page.title, photo:settings.bag_image %}<section class="narrow" data-cart></section>
+{% when 'wishlist' %}
+  {% render 'banner', title:page.title, sub:settings.saved_intro, style:'sky', photo:settings.wishlist_image %}
+  <section class="pad" data-wishlist><div class="grid"></div>{% render 'empty', text:settings.save_hint %}</section>
+{% when 'help','privacy','contact' %}
+  {% assign image_key = page.handle | append:'_image' %}
+  {% assign intro_key = page.handle | append:'_intro' %}
+  <section class="support">
+    <div class="supportArt">
+      {% if settings[image_key] != blank %}<img class="back" src="{{ settings[image_key] }}" alt="">{% endif %}
+      <div>{% render 'mark' %}<h1>{{ page.title }}</h1><p>{{ settings[intro_key] }}</p></div>
+    </div>
+    <div class="supportBody">
+      {% if page.handle == 'help' %}
+        {% section 'answers' %}<a class="btn full" href="/pages/contact">{{ settings.contact_title }}{% render 'icon', name:'arrow-right' %}</a>
+      {% elsif page.handle == 'privacy' %}{% sections 'privacy' %}
+      {% else %}
+        <h3>{{ settings.support }}</h3><p>{{ settings.write }} <a href="mailto:{{ settings.contact }}">{{ settings.contact }}</a></p>
+        <form data-contact>
+          <label>{{ settings.person }}<input required name="person" minlength="2" autocomplete="name"></label>
+          <label>{{ settings.email }}<input required name="email" type="email" autocomplete="email"></label>
+          <label>{{ settings.message }}<textarea required name="message" rows="4"></textarea></label>
+          <button class="btn full">{{ settings.draft }}{% render 'icon', name:'arrow-right' %}</button>
+        </form>
+      {% endif %}
+    </div>
+  </section>
+{% else %}{% render 'banner', title:page.title %}
+{% endcase %}
+{% if page.content != blank %}<section class="narrow">{{ page.content }}</section>{% endif %}
+{% case page.handle %}
+{% when 'contact' %}{% sections 'contact' %}
+{% when 'help' %}{% sections 'help' %}
+{% when 'collections' %}{% sections 'collections' %}
+{% when 'wishlist' %}{% sections 'wishlist' %}
+{% when 'bag' %}{% sections 'bag' %}
+{% endcase %}

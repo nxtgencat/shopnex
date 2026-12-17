@@ -1,0 +1,1 @@
+{% for block in blocks %}<details {{ block.shopify_attributes }}><summary>{{ block.settings.title }}{% render 'icon', name:'plus' %}</summary><p>{{ block.settings.answer }}</p></details>{% endfor %}

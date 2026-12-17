@@ -36,6 +36,7 @@ import {
 } from '@shopnex/storefront-sdk'
 import { catalogHref, labelText, sayFilters, sortOptions, type CatalogFilters } from './catalog'
 import {
+  AllProductsDrop,
   CollectionDrop,
   Lazy,
   LinklistsDrop,
@@ -420,7 +421,8 @@ async function renderPage(loaded: LoadedTheme, url: URL, page: ThemePage): Promi
         ? ((await loader.collections()).find((c) => c.handle === page.product.collectionHandles[0]) ?? null)
         : null
   // The account pages' words: core's, or the theme's own `customer.*` text
-  const account = page.template === 'account' ? page.build(accountText(language, messages), language) : null
+  const account =
+    page.template === 'account' ? page.build(accountText(language, messages, loaded.settings), language) : null
   if (account) meta.title = account.title
   // The homepage's title and description are the shop's (Settings → General)
   if (page.template === 'index' && shop) Object.assign(meta, shop.seo)
@@ -461,6 +463,7 @@ async function renderPage(loaded: LoadedTheme, url: URL, page: ThemePage): Promi
     localization,
     settings: settingsObject(theme.definition.settings, loaded.settings, loader),
     collections: collectionsObject(loader),
+    all_products: new AllProductsDrop(loader),
     linklists: new LinklistsDrop(loader),
     // Where the storefront's own pages live, for links in themes ({{ routes.account_url }})
     // With customer accounts off these are empty, and themes show no Account link

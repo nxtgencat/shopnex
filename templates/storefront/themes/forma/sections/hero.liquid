@@ -1,0 +1,32 @@
+{% assign s = section.settings %}
+<section class="horizon" data-slide="0">
+  {% if s.background != blank %}<img class="back" src="{{ s.background }}" alt="">{% endif %}
+  <div class="intro">
+    {% if s.tag != blank %}<div class="tag">{{ s.tag }}</div>{% endif %}
+    <h1>{{ s.heading }}{% if s.line_two != blank %}<br>{{ s.line_two }}{% endif %}</h1>
+    <p>{{ s.intro }}</p>
+    {% if s.ends_at != blank %}<div hidden data-until="{{ s.ends_at }}" data-ended="{{ s.end_message }}">{{ s.timer_label }} <time></time></div>{% endif %}
+    <div class="row">
+      {% if s.primary != blank %}<a class="btn" href="{{ s.primary_link }}">{{ s.primary }}{% render 'icon', name:'arrow-right' %}</a>{% endif %}
+      {% if s.secondary != blank %}<a class="btn glass" href="{{ s.secondary_link }}">{{ s.secondary }}</a>{% endif %}
+    </div>
+  </div>
+  <div class="orbit"><div class="halo"></div>
+    {% assign shown = false %}
+    {% for block in section.blocks %}
+      {% assign b = block.settings %}
+      {% assign item = all_products[b.product_handle] %}
+      {% if item or b.photo != blank %}
+      <div class="feature" aria-live="polite" {{ block.shopify_attributes }} {% if shown %}hidden{% endif %}>
+        <div class="heroItem"><a class="heroItemLink" href="{{ item.url | default: s.primary_link }}"><img class="{% if b.cutout %}cut{% endif %}" src="{{ b.photo | default: item.featured_image.src }}" alt="{{ item.title }}" draggable="false"></a></div>
+        <div class="pilot">
+          <button class="round reverse" data-cycle="-1" aria-label="{% if settings.prev != blank %}{{ settings.prev }}{% else %}{{ 'controls.prev' | t }}{% endif %}">{% render 'icon', name:'arrow-right' %}</button>
+          <a href="{{ item.url | default: s.primary_link }}"><strong>{{ b.caption | default: item.title }}</strong><small>{{ b.colour | default: item.type }}{% if item %}<i class="dot"></i>{% render 'price', value:item.price %}{% endif %}</small></a>
+          <button class="round" data-cycle="1" aria-label="{% if settings.next != blank %}{{ settings.next }}{% else %}{{ 'controls.next' | t }}{% endif %}">{% render 'icon', name:'arrow-right' %}</button>
+        </div>
+      </div>
+      {% assign shown = true %}
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>

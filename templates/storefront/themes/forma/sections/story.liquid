@@ -1,0 +1,8 @@
+{% assign s = section.settings %}
+{% capture heading %}{{ s.title }} {{ settings.brand | default: shop.name }}{% endcapture %}
+{% render 'banner', title:heading, sub:s.intro, style:'sky', photo:s.banner %}
+<section class="process">
+  <img src="{{ s.photo }}" alt="{{ s.heading }}">
+  <div><h2>{{ s.heading }}</h2><p>{{ s.first }}</p><p>{{ s.second }}</p><a class="btn white" href="{{ s.link }}">{{ s.button }}{% render 'icon', name:'arrow-right' %}</a></div>
+</section>
+<section class="pad"><div class="spread heading"><h2>{{ s.faq }}</h2></div>{% section 'answers' %}</section>

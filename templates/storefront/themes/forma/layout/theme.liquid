@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="{{ localization.language.iso_code }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light only">
+  <title>{% if page_title != blank %}{{ page_title }} | {% endif %}{{ shop.name }}</title>
+  {% if page_description != blank %}<meta name="description" content="{{ page_description }}">{% endif %}
+  {{ 'forma.css' | asset_url | stylesheet_tag }}
+  {{ 'store.css' | asset_url | stylesheet_tag }}
+  <style>:root{--accent:{{ settings.accent }};--ink:{{ settings.ink }};--paper:{{ settings.paper }};--hero:{{ settings.hero }}}</style>
+  {{ content_for_header }}
+  {% if settings.favicon != blank %}
+    <link rel="icon" href="{{ settings.favicon }}">
+  {% else %}
+    <link rel="icon" href="{{ 'favicon.svg' | asset_url }}">
+  {% endif %}
+</head>
+<body data-page="{% if template.name == 'index' %}home{% elsif template.name == 'page' %}{{ page.handle }}{% else %}{{ template.name }}{% endif %}" data-currency="{{ shop.currency }}">
+{% render 'icons' %}
+{% capture brand %}<a class="brand" href="/">{% if settings.logo != blank %}<img src="{{ settings.logo }}" width="{{ settings.logo_width }}" style="max-height:38px;object-fit:contain" alt="{{ shop.name }}">{% else %}{% render 'mark' %}<b>{{ settings.brand | default: shop.name }}</b>{% endif %}</a>{% endcapture %}
+{% capture links %}
+  {% if settings.header_menu != blank and linklists[settings.header_menu].links.size > 0 %}
+    {% for entry in linklists[settings.header_menu].links %}<a href="{{ entry.url }}">{{ entry.title }}</a>{% endfor %}
+  {% else %}
+  <a href="/">{% if settings.home != blank %}{{ settings.home }}{% else %}{{ 'controls.home' | t }}{% endif %}</a><a href="/products">{% if settings.shop != blank %}{{ settings.shop }}{% else %}{{ 'controls.shop' | t }}{% endif %}</a>
+  <a href="/pages/collections">{% if settings.collections != blank %}{{ settings.collections }}{% else %}{{ 'controls.collections' | t }}{% endif %}</a><a href="/pages/about">{% if settings.about != blank %}{{ settings.about }}{% else %}{{ 'controls.about' | t }}{% endif %}</a><a href="/pages/help">{% if settings.help != blank %}{{ settings.help }}{% else %}{{ 'controls.help' | t }}{% endif %}</a>
+{% endif %}
+{% endcapture %}
+{% capture personal %}
+  {% if routes.account_url != blank %}<a href="{{ routes.account_url }}">{% if settings.account != blank %}{{ settings.account }}{% else %}{{ 'controls.account' | t }}{% endif %}</a><a href="{{ routes.account_url }}#orders">{% if settings.orders != blank %}{{ settings.orders }}{% else %}{{ 'controls.orders' | t }}{% endif %}</a>{% endif %}
+  <a href="/pages/wishlist">{% if settings.wishlist != blank %}{{ settings.wishlist }}{% else %}{{ 'controls.wishlist' | t }}{% endif %}</a><a href="/pages/bag">{% if settings.cart != blank %}{{ settings.cart }}{% else %}{{ 'controls.cart' | t }}{% endif %}</a>
+{% endcapture %}
+<header>
+  {{ brand }}<nav>{{ links }}</nav>
+  <div class="tools">
+    <button class="round" data-open="search" aria-label="{% if settings.search != blank %}{{ settings.search }}{% else %}{{ 'controls.search' | t }}{% endif %}">{% render 'icon', name:'search' %}</button>
+    <a class="round desk" href="/pages/wishlist" aria-label="{% if settings.wishlist != blank %}{{ settings.wishlist }}{% else %}{{ 'controls.wishlist' | t }}{% endif %}">{% render 'icon', name:'heart' %}</a>
+    {% if routes.account_url != blank %}<a class="round desk" href="{{ routes.account_url }}" aria-label="{% if settings.account != blank %}{{ settings.account }}{% else %}{{ 'controls.account' | t }}{% endif %}">{% render 'icon', name:'user' %}</a>{% endif %}
+    <button class="bag" data-open="bag" aria-label="{% if settings.cart != blank %}{{ settings.cart }}{% else %}{{ 'controls.cart' | t }}{% endif %}">{% render 'icon', name:'shopping-bag' %}<span>{% if settings.bag != blank %}{{ settings.bag }}{% else %}{{ 'controls.bag' | t }}{% endif %}</span><b data-count>0</b></button>
+    <button class="round mob" data-open="menu" aria-label="{% if settings.menu != blank %}{{ settings.menu }}{% else %}{{ 'controls.menu' | t }}{% endif %}">{% render 'icon', name:'menu-2' %}</button>
+  </div>
+</header>
+<main>
+  <template id="account-mark">{% render 'mark' %}</template>
+  {% if template.name == 'account' %}<section class="account-shell {% if request.path == routes.account_login_url %}login{% endif %}">{% if settings.account_image != blank %}<img class="back" src="{{ settings.account_image }}" alt="">{% endif %}{% endif %}
+  {{ content_for_layout }}
+  {% if template.name == 'account' %}</section>{% sections 'account' %}{% endif %}
+</main>
+<footer>
+  <div class="foot">
+    <div>{{ brand }}<p>{{ settings.question }}</p><a href="mailto:{{ settings.contact }}">{{ settings.contact }}</a>{% if settings.instagram_url != blank %}<a href="{{ settings.instagram_url }}">Instagram</a>{% endif %}
+{% if settings.facebook_url != blank %}<a href="{{ settings.facebook_url }}">Facebook</a>{% endif %}
+{% if settings.x_url != blank %}<a href="{{ settings.x_url }}">X</a>{% endif %}
+{% if settings.tiktok_url != blank %}<a href="{{ settings.tiktok_url }}">Tiktok</a>{% endif %}
+{% if settings.youtube_url != blank %}<a href="{{ settings.youtube_url }}">Youtube</a>{% endif %}
+{% if settings.pinterest_url != blank %}<a href="{{ settings.pinterest_url }}">Pinterest</a>{% endif %}
+</div>
+    <div><b>{{ settings.explore }}</b><a href="/products">{{ settings.all }}</a>{% for c in collections %}<a href="{{ c.url }}">{{ c.title }}</a>{% endfor %}</div>
+    <div><b>{{ settings.personal }}</b>{{ personal }}</div>
+    <div><b>{{ settings.store }}</b>
+      {% if settings.footer_menu != blank and linklists[settings.footer_menu].links.size > 0 %}
+        {% for entry in linklists[settings.footer_menu].links %}<a href="{{ entry.url }}">{{ entry.title }}</a>{% endfor %}
+      {% else %}<a href="/pages/about">{{ settings.about_link }}</a><a href="/pages/help">{{ settings.care }}</a><a href="/pages/contact">{{ settings.contact_title }}</a><a href="/pages/privacy">{{ settings.privacy }}</a>{% endif %}</div>
+  </div>
+  <div class="footline"><span>{% render 'icon', name:'copyright' %} {{ 'now' | date: '%Y' }} {{ settings.brand | default: shop.name }}</span><button data-top>{{ settings.top }} {% render 'icon', name:'arrow-up' %}</button></div>
+</footer>
+<template id="menu">{{ links }}{{ personal }}<a href="/pages/contact">{{ settings.contact_title }}</a></template>
+<template id="search">
+  <form class="searchbox" action="/search">{% render 'icon', name:'search' %}<input name="q" type="search" autocomplete="off" aria-label="{% if settings.search != blank %}{{ settings.search }}{% else %}{{ 'controls.search' | t }}{% endif %}" placeholder="{{ settings.placeholder }}"><button type="reset" aria-label="{{ settings.clear }}">{% render 'icon', name:'x' %}</button></form>
+  <div data-results></div>
+</template>
+<dialog><div class="spread cap"><h3></h3><button class="round" data-close aria-label="{% if settings.close != blank %}{{ settings.close }}{% else %}{{ 'controls.close' | t }}{% endif %}">{% render 'icon', name:'x' %}</button></div><div data-panel-body></div></dialog>
+<output role="status"></output>
+<template id="control-labels">
+<span data-label="home">{{ 'controls.home' | t }}</span>
+<span data-label="shop">{{ 'controls.shop' | t }}</span>
+<span data-label="collections">{{ 'controls.collections' | t }}</span>
+<span data-label="about">{{ 'controls.about' | t }}</span>
+<span data-label="help">{{ 'controls.help' | t }}</span>
+<span data-label="bag">{{ 'controls.bag' | t }}</span>
+<span data-label="wishlist">{{ 'controls.wishlist' | t }}</span>
+<span data-label="account">{{ 'controls.account' | t }}</span>
+<span data-label="orders">{{ 'controls.orders' | t }}</span>
+<span data-label="cart">{{ 'controls.cart' | t }}</span>
+<span data-label="close">{{ 'controls.close' | t }}</span>
+<span data-label="menu">{{ 'controls.menu' | t }}</span>
+<span data-label="zoom">{{ 'controls.zoom' | t }}</span>
+<span data-label="increase">{{ 'controls.increase' | t }}</span>
+<span data-label="decrease">{{ 'controls.decrease' | t }}</span>
+<span data-label="options">{{ 'controls.options' | t }}</span>
+<span data-label="save">{{ 'controls.save' | t }}</span>
+<span data-label="prev">{{ 'controls.prev' | t }}</span>
+<span data-label="next">{{ 'controls.next' | t }}</span>
+<span data-label="search">{{ 'controls.search' | t }}</span>
+<span data-label="quick">{{ 'controls.quick' | t }}</span>
+<span data-label="add">{{ 'controls.add' | t }}</span>
+<span data-label="buy">{{ 'controls.buy' | t }}</span>
+</template>
+<script type="application/json" id="forma-settings">{{ settings | json | raw }}</script>
+{{ 'theme.js' | asset_url | script_tag }}
+</body>
+</html>

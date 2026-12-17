@@ -1,0 +1,1 @@
+<div class="ribbon">{% for block in section.blocks %}{% unless forloop.first %}{% render 'mark' %}{% endunless %}<span {{ block.shopify_attributes }}>{{ block.settings.text }}</span>{% endfor %}</div>

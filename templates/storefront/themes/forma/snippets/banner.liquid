@@ -1,0 +1,4 @@
+<section class="banner {{ style | default:'lake' }}">
+  {% if photo != blank %}<img class="back" src="{{ photo }}" alt="">{% endif %}
+  <div><h1>{{ title }}</h1>{% if sub != blank %}<p>{{ sub }}</p>{% endif %}</div>
+</section>

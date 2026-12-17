@@ -1,0 +1,42 @@
+{
+  "collection": {
+    "filter_availability": "Availability",
+    "filter_price": "Price",
+    "filter_product_type": "Product type",
+    "filter_tag": "Tag",
+    "filter_vendor": "Vendor",
+    "in_stock": "In stock",
+    "price_from": "from {{ amount }}",
+    "price_up_to": "up to {{ amount }}",
+    "sort_alphabetical": "Alphabetically, A to Z",
+    "sort_featured": "Featured",
+    "sort_latest_arrivals": "Latest arrivals",
+    "sort_price_high_low": "Price: High to low",
+    "sort_price_low_high": "Price: Low to high"
+  },
+  "controls": {
+    "home": "Home",
+    "shop": "Shop",
+    "collections": "Collections",
+    "about": "About",
+    "help": "Help",
+    "bag": "Bag",
+    "wishlist": "Wishlist",
+    "account": "Account",
+    "orders": "Orders",
+    "cart": "Shopping bag",
+    "close": "Close",
+    "menu": "Menu",
+    "zoom": "Zoom image",
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity",
+    "options": "Product options",
+    "save": "Save",
+    "prev": "Previous product",
+    "next": "Next product",
+    "search": "Search",
+    "quick": "Quick add",
+    "add": "Add to bag",
+    "buy": "Buy now"
+  }
+}

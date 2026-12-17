@@ -1,0 +1,6 @@
+{% assign s = section.settings %}
+<section class="panorama">
+  {% if s.photo != blank %}<img class="back" src="{{ s.photo }}" alt="">{% endif %}
+  <div><div class="tag">{{ s.tag }}</div><h2>{{ s.heading }}{% if s.line_two != blank %}<br>{{ s.line_two }}{% endif %}</h2><p>{{ s.copy }}</p>
+  {% if s.button != blank %}<a class="btn" href="{{ s.link }}">{{ s.button }}{% render 'icon', name:'arrow-right' %}</a>{% endif %}</div>
+</section>

@@ -1,0 +1,9 @@
+<section class="pad">
+  <div class="spread heading"><h2>{{ section.settings.heading }}</h2><a class="btn light" href="{{ section.settings.link }}">{{ section.settings.button }}{% render 'icon', name:'arrow-right' %}</a></div>
+  <div class="grid">
+    {% for block in section.blocks %}
+      {% assign item = all_products[block.settings.product_handle] %}
+      {% if item %}{% render 'card', item:item, photo:block.settings.photo, attrs:block.shopify_attributes, index:forloop.index0 %}{% endif %}
+    {% endfor %}
+  </div>
+</section>

@@ -1,0 +1,7 @@
+<article data-card="{{ item.handle }}" style="--delay:{{ index | modulo: 4 | times: 65 }}ms" {{ attrs }}>
+  <a class="shot" href="{{ item.url }}">{% if item.featured_image or photo != blank %}<img class="{% if item.handle == settings.cutout_product %}cut{% endif %}" src="{{ photo | default: item.featured_image.src }}" alt="{{ item.title }}" loading="lazy">{% endif %}</a>
+  {% render 'heart', item:item %}
+  <div class="spread"><a href="{{ item.url }}"><b>{{ item.title }}</b><small>{{ item.type }}</small></a><strong>{% render 'price', value:item.price %}</strong></div>
+  <button class="quick" data-quick>{% if settings.quick != blank %}{{ settings.quick }}{% else %}{{ 'controls.quick' | t }}{% endif %} {% render 'icon', name:'plus' %}</button>
+  <template>{% render 'options', item:item %}</template>
+</article>

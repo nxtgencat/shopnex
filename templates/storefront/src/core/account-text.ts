@@ -28,12 +28,14 @@ export type Say = (key: AccountKey, vars?: Record<string, unknown>) => string
 export type AccountErrorKey = Extract<AccountKey, `customer.errors.${string}`>
 
 /** `theme`: what the theme says to this language (its `customer.*` keys, if it has any) */
-export function accountText(language: string, theme: Messages = {}): Say {
+export function accountText(language: string, theme: Messages = {}, settings: Record<string, unknown> = {}): Say {
   const own = languageChain(language.toLowerCase())
     .map((tag) => CORE[tag])
     .find(Boolean)
   return (key, vars) => {
-    const message = theme[key] ?? own?.[key] ?? CORE.en![key]
+    // Optional editor overrides use the lower-case customer key with dots replaced by underscores.
+    const field = settings[key.toLowerCase().replaceAll('.', '_')]
+    const message = typeof field === 'string' && field.trim() ? field : (theme[key] ?? own?.[key] ?? CORE.en![key])
     return message === undefined ? key : formatMessage(message, vars, language)
   }
 }

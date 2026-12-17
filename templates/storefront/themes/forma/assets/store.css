@@ -1,0 +1,166 @@
+[hidden] {
+  display: none !important;
+}
+a {
+  font-weight: 500;
+  text-align: center;
+}
+article a:not(.shot),
+.item a,
+.foot a {
+  text-align: left;
+}
+.dot {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  margin: 0 0.45em 0.22em;
+  background: currentColor;
+}
+.step svg,
+.footline svg,
+.heading a svg,
+.desc .spread a svg {
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+.footline span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+[data-count] {
+  font-weight: inherit;
+}
+[data-panel-body]:has(.zoomed) {
+  display: contents;
+}
+[data-page='about'] .process {
+  margin-top: 16px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.account-shell {
+  padding: 120px var(--edge) 80px;
+  background: linear-gradient(122deg, #f1ebff, var(--hero));
+  min-height: 80svh;
+}
+.account-shell .sx-account {
+  padding: clamp(22px, 4vw, 58px);
+  border-radius: var(--r);
+  background: var(--paper);
+  overflow: auto;
+}
+.account-shell .sx-account h1 {
+  font: 500 clamp(2rem, 4vw, 4rem)/1 var(--display);
+  letter-spacing: -0.05em;
+}
+.account-shell .sx-account button:not(.sx-link) {
+  border-radius: 40px;
+  background: var(--ink);
+  color: white;
+  padding: 14px 24px;
+}
+.account-shell .sx-account input:is([type='email'], [type='text'], [type='tel']) {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+}
+[data-until] {
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
+}
+img.symbol {
+  object-fit: contain;
+}
+[data-under] {
+  visibility: hidden;
+}
+[data-under].ready {
+  visibility: visible;
+}
+.horizon.solo .pilot .round {
+  display: none;
+}
+.horizon:has(.back),
+.banner:has(.back),
+.supportArt:has(.back) {
+  background: var(--hero);
+}
+
+.login .sx-account.panel {
+  width: min(490px, 100%);
+  margin: auto;
+  background: white;
+}
+.login .sx-account button:not(.sx-link) {
+  width: 100%;
+}
+.login .sx-account .symbol {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 16px;
+}
+.foot a {
+  overflow-wrap: anywhere;
+}
+header .brand img {
+  max-width: 20vw;
+}
+[data-line] svg {
+  width: 18px;
+}
+[data-panel-body] .item > a:nth-child(2) {
+  display: block;
+  text-align: left;
+}
+[data-panel-body] .item > a:nth-child(2) small {
+  display: block;
+}
+[data-page='bag'] .banner {
+  min-height: 216px;
+}
+[data-page='product'] .desc [data-section-id] details:nth-child(n + 4),
+[data-page='about'] [data-section-id='answers'] details:nth-child(n + 4) {
+  display: none;
+}
+.foot a:not(.brand) {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+.supportBody a.btn,
+.narrow a.btn:not(.light),
+.supportBody a.btn:hover {
+  color: white;
+}
+[data-page='help'] .supportBody > .btn {
+  display: flex;
+}
+[data-page='home'] .pilot a {
+  align-content: center;
+}
+[data-page='collection'] .catalog > .btn {
+  margin: 28px 12px 0 0;
+}
+[data-panel-body] .line {
+  text-align: left;
+}
+[data-panel-body] .item > a:first-child {
+  border-radius: 15px;
+  overflow: hidden;
+}
+article .spread a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.horizon:not(:has(.feature)) .orbit {
+  display: none;
+}
+.horizon:not(:has(.feature)) .intro {
+  max-width: 100%;
+}

@@ -1,0 +1,36 @@
+{% assign title = collection.title %}
+{% if collection.handle == 'all' %}{% assign title = settings.catalog_title %}{% endif %}
+{% if search.terms != blank %}{% assign title = search.terms %}{% endif %}
+{% capture sub %}{{ collection.products.size }} {% if collection.products.size == 1 %}{{ settings.product_label }}{% else %}{{ settings.products_label }}{% endif %}<i class="dot"></i>{{ settings.shipping }}{% endcapture %}
+{% render 'banner', title:title, sub:sub, photo:settings.catalog_image %}
+<section class="pad catalog">
+  <div class="spread bar">
+    <div class="row">
+      <a href="/products" class="chip {% if collection.handle == 'all' %}active{% endif %}">{{ settings.all }}</a>
+      {% for c in collections %}<a class="chip {% if c.handle == collection.handle %}active{% endif %}" href="{{ c.url }}">{{ c.title }}</a>{% endfor %}
+    </div>
+    <div class="row">
+      <button class="chip" data-open="filters">{% render 'icon', name:'adjustments-horizontal' %}{{ settings.filters }}</button>
+      <button class="chip" data-open="sort">{% for opt in collection.sort_options %}{% if opt.selected %}{{ opt.name }}{% endif %}{% endfor %}{% render 'icon', name:'chevron-down' %}</button>
+      {% if search.performed %}<a class="chip" href="/products">{{ settings.clear }}</a>{% endif %}
+    </div>
+  </div>
+  <div class="grid">{% for item in collection.products %}{% render 'card', item:item, index:forloop.index0 %}{% endfor %}</div>
+  {% if collection.products.size == 0 %}{% render 'empty', text:settings.empty %}{% endif %}
+  {% if paginate.first %}<a class="btn light" href="{{ paginate.first.url }}">{{ settings.first }}</a>{% endif %}
+  {% if paginate.next %}<a class="btn" href="{{ paginate.next.url }}">{{ settings.more }}</a>{% endif %}
+</section>
+<template id="sort">
+  {% for opt in collection.sort_options %}<a class="line" href="{{ opt.url }}" aria-pressed="{{ opt.selected }}">{{ opt.name }}{% if opt.selected %}{% render 'icon', name:'check' %}{% endif %}</a>{% endfor %}
+</template>
+<template id="filters">
+  <form data-filters>
+    <label class="radio"><input type="radio" name="category" value="/products" {% if collection.handle == 'all' %}checked{% endif %}>{{ settings.all }}</label>
+    {% for c in collections %}<label class="radio"><input type="radio" name="category" value="{{ c.url }}" {% if c.handle == collection.handle %}checked{% endif %}>{{ c.title }}</label>{% endfor %}
+    {% for f in collection.filters %}{% if f.type == 'price_range' %}
+      <label>{{ settings.maximum }} <b data-cost></b><input type="range" name="price" min="0" max="{{ f.max }}" value="{{ f.selected_max | default:f.max }}" step="any"></label>
+    {% endif %}{% endfor %}
+    <button class="btn full">{{ settings.apply }}</button><a class="btn full light" href="/products">{{ settings.reset }}</a>
+  </form>
+</template>
+{% sections 'catalog' %}

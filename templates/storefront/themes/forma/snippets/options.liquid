@@ -1,0 +1,15 @@
+{% assign current = item.selected_or_first_available_variant | default:item.variants.first %}
+<div class="options" data-options data-id="{{ current.id }}" data-price="{{ current.price }}">
+  <div class="spread"><h3 aria-live="polite">{% render 'price', value:current.price %}</h3><small>{{ settings.delivery }}</small></div>
+  <div class="row sizes" role="group" aria-label="{% if settings.options != blank %}{{ settings.options }}{% else %}{{ 'controls.options' | t }}{% endif %}">
+    {% unless item.has_only_default_variant %}
+    {% for v in item.variants %}
+      <button class="chip {% if current.id == v.id %}active{% endif %}" data-variant="{{ v.id }}" data-price="{{ v.price }}" data-image="{{ v.image.src }}" aria-pressed="{% if current.id == v.id %}true{% else %}false{% endif %}" {% unless v.available %}disabled{% endunless %}>{{ v.title }}</button>
+    {% endfor %}
+    {% endunless %}
+  </div>
+  <div class="row buy">
+    <div class="step"><button data-step="-1" aria-label="{% if settings.decrease != blank %}{{ settings.decrease }}{% else %}{{ 'controls.decrease' | t }}{% endif %}">{% render 'icon', name:'minus' %}</button><span data-qty>1</span><button data-step="1" aria-label="{% if settings.increase != blank %}{{ settings.increase }}{% else %}{{ 'controls.increase' | t }}{% endif %}">{% render 'icon', name:'plus' %}</button></div>
+    <button class="btn grow" data-add {% unless current.available %}disabled{% endunless %}>{% if item.available %}{% if settings.add != blank %}{{ settings.add }}{% else %}{{ 'controls.add' | t }}{% endif %}{% else %}{{ settings.sold }}{% endif %}{% render 'icon', name:'shopping-bag' %}</button>
+  </div>
+</div>

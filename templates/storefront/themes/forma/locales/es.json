@@ -1,0 +1,42 @@
+{
+  "collection": {
+    "filter_availability": "Disponibilidad",
+    "filter_price": "Precio",
+    "filter_product_type": "Tipo de producto",
+    "filter_tag": "Etiqueta",
+    "filter_vendor": "Proveedor",
+    "in_stock": "En stock",
+    "price_from": "desde {{ amount }}",
+    "price_up_to": "hasta {{ amount }}",
+    "sort_alphabetical": "Alfabéticamente, A to Z",
+    "sort_featured": "Destacados",
+    "sort_latest_arrivals": "Novedades",
+    "sort_price_high_low": "Precio: de mayor a menor",
+    "sort_price_low_high": "Precio: de menor a mayor"
+  },
+  "controls": {
+    "home": "Inicio",
+    "shop": "Tienda",
+    "collections": "Colecciones",
+    "about": "Acerca de",
+    "help": "Ayuda",
+    "bag": "Bolsa",
+    "wishlist": "Favoritos",
+    "account": "Cuenta",
+    "orders": "Pedidos",
+    "cart": "Bolsa de compra",
+    "close": "Cerrar",
+    "menu": "Menú",
+    "zoom": "Ampliar",
+    "increase": "Aumentar",
+    "decrease": "Reducir",
+    "options": "Opciones del producto",
+    "save": "Guardar",
+    "prev": "Producto anterior",
+    "next": "Producto siguiente",
+    "search": "Buscar",
+    "quick": "Añadir rápido",
+    "add": "Añadir a la bolsa",
+    "buy": "Comprar"
+  }
+}

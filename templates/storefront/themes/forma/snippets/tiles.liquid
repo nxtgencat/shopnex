@@ -1,0 +1,9 @@
+<div class="collection">
+{% for block in blocks %}
+  {% assign c = block.settings.category %}
+  {% if c %}<a href="{{ c.url }}" {{ block.shopify_attributes }}>
+    <img class="sample" loading="lazy" src="{{ block.settings.photo | default: c.image.src | default: c.products.first.featured_image.src }}" alt="{{ c.title }}">
+    <div><small>{{ c.products.size }} {{ settings.products_label }}</small><h3>{{ c.title }}{% render 'icon', name:'arrow-up-right' %}</h3></div>
+  </a>{% endif %}
+{% endfor %}
+</div>

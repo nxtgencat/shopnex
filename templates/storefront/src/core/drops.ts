@@ -91,6 +91,10 @@ export class Loader {
         .catch(() => [] as Collection[]),
     )
   }
+  product(handle: string) {
+    return this.#once('product:' + handle, () => orNull(shopnex.products.getByHandle({ handle })))
+  }
+
   /** Newest first for all products, the collection's own order otherwise. A deleted collection has none. */
   products(collection?: string) {
     return this.#once(`products:${collection ?? ''}`, () =>
@@ -513,6 +517,20 @@ function links(items: MenuItem['items'] | MenuItem[], path: string): Link[] {
   })
 }
 
+/** Merchant-selected products, including items beyond the first catalog page. */
+export class AllProductsDrop extends Drop {
+  #loader: Loader
+  constructor(loader: Loader) {
+    super()
+    this.#loader = loader
+  }
+  async liquidMethodMissing(handle: unknown) {
+    if (typeof handle !== 'string' || !handle.trim()) return null
+    const product = await this.#loader.product(handle.trim())
+    return product ? new ProductDrop(product, null, this.#loader) : null
+  }
+}
+
 /** `linklists['main-menu']`: a menu from Online store → Navigation, or nil when there's none */
 export class LinklistsDrop extends Drop {
   #loader: Loader
@@ -521,7 +539,7 @@ export class LinklistsDrop extends Drop {
     this.#loader = loader
   }
   liquidMethodMissing(handle: unknown) {
-    if (typeof handle !== 'string') return null
+    if (typeof handle !== 'string' || !handle.trim()) return null
     return this.#loader
       .menu(handle)
       .then((menu: Menu | null) =>

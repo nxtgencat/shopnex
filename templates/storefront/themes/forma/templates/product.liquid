@@ -1,0 +1,41 @@
+{% assign c = product.collections.first %}
+{% assign primary = product.selected_or_first_available_variant.image.src | default:product.featured_image.src %}
+<section class="detail">
+  <div class="gallery">
+    {% if primary %}
+    <div class="stage">
+      <button class="enlarge" data-zoom aria-label="{% if settings.zoom != blank %}{{ settings.zoom }}{% else %}{{ 'controls.zoom' | t }}{% endif %}"><img src="{{ primary }}" alt="{{ product.title }}" class="{% if product.handle == settings.cutout_product %}cut{% endif %}"></button>
+      <button class="round" data-zoom aria-label="{% if settings.zoom != blank %}{{ settings.zoom }}{% else %}{{ 'controls.zoom' | t }}{% endif %}">{% render 'icon', name:'zoom-in' %}</button>
+    </div>
+    <div class="row thumbs">
+      {% for photo in product.images %}<button data-thumb class="{% if primary == photo.src %}selected{% endif %}"><img src="{{ photo.src }}" alt="{{ photo.alt | default:product.title }}"></button>{% endfor %}
+      <button class="chip" data-zoom="detail">{{ settings.detail }}</button>
+    </div>
+    {% endif %}
+  </div>
+  <div class="desc">
+    <div class="spread"><a href="{{ c.url | default:'/products' }}">{% render 'icon', name:'arrow-left' %}{{ c.title | default:settings.all }}</a>{% render 'heart', item:product %}</div>
+    <h1>{{ product.title }}</h1>{% if product.type != blank %}<span class="tag">{{ product.type }}</span>{% endif %}
+    {{ product.description }}
+    {% render 'options', item:product %}
+    <button class="btn light full" data-buy {% unless product.selected_or_first_available_variant.available %}disabled{% endunless %}>{% if settings.buy != blank %}{{ settings.buy }}{% else %}{{ 'controls.buy' | t }}{% endif %}{% render 'icon', name:'arrow-right' %}</button>
+    <div class="spec">{% render 'mark' %}{{ settings.benefits }}</div>
+    {% section 'answers' %}
+  </div>
+</section>
+<section class="pad"><div class="spread heading"><h2>{{ settings.related }}</h2><a href="/products">{{ settings.shop_all }}{% render 'icon', name:'arrow-up-right' %}</a></div>
+  <div class="grid">
+    {% assign count = 0 %}
+    {% for item in recommendations.products limit:4 %}{% render 'card', item:item, index:forloop.index0 %}{% assign count = count | plus:1 %}{% endfor %}
+    {% if count < 4 %}
+      {% for item in collections.all.products %}
+        {% if item.id == product.id %}{% continue %}{% endif %}
+        {% assign skip = false %}{% for rec in recommendations.products %}{% if rec.id == item.id %}{% assign skip = true %}{% endif %}{% endfor %}
+        {% unless skip %}{% render 'card', item:item, index:count %}{% assign count = count | plus:1 %}{% endunless %}
+        {% if count == 4 %}{% break %}{% endif %}
+      {% endfor %}
+    {% endif %}
+  </div>
+</section>
+<template id="saved-card">{% render "card", item:product, index:0 %}</template>
+{% sections 'product' %}

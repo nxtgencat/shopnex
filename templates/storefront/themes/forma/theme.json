@@ -1,0 +1,2132 @@
+{
+  "id": "forma",
+  "name": "Forma",
+  "version": "1.0.0",
+  "settings": [
+    {
+      "id": "logo",
+      "label": "Logo",
+      "type": "image",
+      "default": "",
+      "group": "Brand"
+    },
+    {
+      "id": "brand",
+      "label": "Brand",
+      "type": "text",
+      "default": "",
+      "group": "Brand"
+    },
+    {
+      "id": "contact",
+      "label": "Contact",
+      "type": "text",
+      "default": "hello@example.com",
+      "group": "Brand"
+    },
+    {
+      "id": "cutout_product",
+      "label": "Cutout product",
+      "type": "text",
+      "default": "halo-headphones",
+      "group": "Brand"
+    },
+    {
+      "id": "ink",
+      "label": "Ink",
+      "type": "color",
+      "default": "#191820",
+      "group": "Brand"
+    },
+    {
+      "id": "accent",
+      "label": "Accent",
+      "type": "color",
+      "default": "#5935d5",
+      "group": "Brand"
+    },
+    {
+      "id": "paper",
+      "label": "Paper",
+      "type": "color",
+      "default": "#faf9f6",
+      "group": "Brand"
+    },
+    {
+      "id": "hero",
+      "label": "Hero",
+      "type": "color",
+      "default": "#d9ceff",
+      "group": "Brand"
+    },
+    {
+      "id": "home",
+      "label": "Home",
+      "type": "text",
+      "group": "Navigation",
+      "placeholder": "Home",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "shop",
+      "label": "Shop",
+      "type": "text",
+      "group": "Navigation",
+      "placeholder": "Shop",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "collections",
+      "label": "Collections",
+      "type": "text",
+      "group": "Navigation",
+      "placeholder": "Collections",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "about",
+      "label": "About",
+      "type": "text",
+      "group": "Navigation",
+      "placeholder": "About",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "help",
+      "label": "Help",
+      "type": "text",
+      "group": "Navigation",
+      "placeholder": "Help",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "bag",
+      "label": "Bag",
+      "type": "text",
+      "group": "Navigation",
+      "placeholder": "Bag",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "wishlist",
+      "label": "Wishlist",
+      "type": "text",
+      "group": "Navigation",
+      "placeholder": "Wishlist",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "account",
+      "label": "Account",
+      "type": "text",
+      "group": "Navigation",
+      "placeholder": "Account",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "orders",
+      "label": "Orders",
+      "type": "text",
+      "group": "Navigation",
+      "placeholder": "Orders",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "contact_title",
+      "label": "Contact title",
+      "type": "text",
+      "default": "Contact us",
+      "group": "Navigation"
+    },
+    {
+      "id": "privacy",
+      "label": "Privacy",
+      "type": "text",
+      "default": "Privacy & terms",
+      "group": "Navigation"
+    },
+    {
+      "id": "cart",
+      "label": "Cart",
+      "type": "text",
+      "group": "Navigation",
+      "placeholder": "Shopping bag",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "shop_all",
+      "label": "Shop all",
+      "type": "text",
+      "default": "Shop all",
+      "group": "Navigation"
+    },
+    {
+      "id": "all",
+      "label": "All",
+      "type": "text",
+      "default": "All products",
+      "group": "Navigation"
+    },
+    {
+      "id": "browse",
+      "label": "Browse",
+      "type": "text",
+      "default": "Browse all products",
+      "group": "Navigation"
+    },
+    {
+      "id": "question",
+      "label": "Question",
+      "type": "text",
+      "default": "Questions about your order?",
+      "group": "Footer"
+    },
+    {
+      "id": "explore",
+      "label": "Explore",
+      "type": "text",
+      "default": "Explore",
+      "group": "Footer"
+    },
+    {
+      "id": "personal",
+      "label": "Personal",
+      "type": "text",
+      "default": "My space",
+      "group": "Footer"
+    },
+    {
+      "id": "store",
+      "label": "Store",
+      "type": "text",
+      "default": "Store",
+      "group": "Footer"
+    },
+    {
+      "id": "about_link",
+      "label": "About link",
+      "type": "text",
+      "default": "About us",
+      "group": "Footer"
+    },
+    {
+      "id": "care",
+      "label": "Care",
+      "type": "text",
+      "default": "Care & delivery",
+      "group": "Footer"
+    },
+    {
+      "id": "top",
+      "label": "Top",
+      "type": "text",
+      "default": "Back to top",
+      "group": "Footer"
+    },
+    {
+      "id": "catalog_title",
+      "label": "Catalog title",
+      "type": "text",
+      "default": "The shop",
+      "group": "Catalog"
+    },
+    {
+      "id": "product_label",
+      "label": "Product label",
+      "type": "text",
+      "default": "product",
+      "group": "Catalog"
+    },
+    {
+      "id": "products_label",
+      "label": "Products label",
+      "type": "text",
+      "default": "products",
+      "group": "Catalog"
+    },
+    {
+      "id": "shipping",
+      "label": "Shipping",
+      "type": "text",
+      "default": "Delivery options at checkout",
+      "group": "Catalog"
+    },
+    {
+      "id": "filters",
+      "label": "Filters",
+      "type": "text",
+      "default": "Filters",
+      "group": "Catalog"
+    },
+    {
+      "id": "sort",
+      "label": "Sort",
+      "type": "text",
+      "default": "Sort by",
+      "group": "Catalog"
+    },
+    {
+      "id": "search",
+      "label": "Search",
+      "type": "text",
+      "group": "Catalog",
+      "placeholder": "Search",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "placeholder",
+      "label": "Placeholder",
+      "type": "text",
+      "default": "Find products or colours",
+      "group": "Catalog"
+    },
+    {
+      "id": "empty",
+      "label": "Empty",
+      "type": "text",
+      "default": "No matching products",
+      "group": "Catalog"
+    },
+    {
+      "id": "clear",
+      "label": "Clear",
+      "type": "text",
+      "default": "Clear search",
+      "group": "Catalog"
+    },
+    {
+      "id": "maximum",
+      "label": "Maximum",
+      "type": "text",
+      "default": "Maximum price",
+      "group": "Catalog"
+    },
+    {
+      "id": "apply",
+      "label": "Apply",
+      "type": "text",
+      "default": "Apply filters",
+      "group": "Catalog"
+    },
+    {
+      "id": "reset",
+      "label": "Reset",
+      "type": "text",
+      "default": "Reset all",
+      "group": "Catalog"
+    },
+    {
+      "id": "more",
+      "label": "More",
+      "type": "text",
+      "default": "More products",
+      "group": "Catalog"
+    },
+    {
+      "id": "first",
+      "label": "First",
+      "type": "text",
+      "default": "First page",
+      "group": "Catalog"
+    },
+    {
+      "id": "show_results",
+      "label": "Show results",
+      "type": "text",
+      "default": "Show results in shop",
+      "group": "Catalog"
+    },
+    {
+      "id": "low_title",
+      "label": "Low title",
+      "type": "text",
+      "default": "Under",
+      "group": "Catalog"
+    },
+    {
+      "id": "low_price",
+      "label": "Low price",
+      "type": "text",
+      "default": "1500",
+      "group": "Catalog"
+    },
+    {
+      "id": "collection_intro",
+      "label": "Collection intro",
+      "type": "text",
+      "default": "Browse by category.",
+      "group": "Catalog"
+    },
+    {
+      "id": "saved_intro",
+      "label": "Saved intro",
+      "type": "text",
+      "default": "Products you’ve saved on this device.",
+      "group": "Catalog"
+    },
+    {
+      "id": "save_hint",
+      "label": "Save hint",
+      "type": "text",
+      "default": "Save a product with the heart icon",
+      "group": "Catalog"
+    },
+    {
+      "id": "missing",
+      "label": "Missing",
+      "type": "text",
+      "default": "Page not found",
+      "group": "Catalog"
+    },
+    {
+      "id": "quick",
+      "label": "Quick",
+      "type": "text",
+      "group": "Purchase",
+      "placeholder": "Quick add",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "add",
+      "label": "Add",
+      "type": "text",
+      "group": "Purchase",
+      "placeholder": "Add to bag",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "buy",
+      "label": "Buy",
+      "type": "text",
+      "group": "Purchase",
+      "placeholder": "Buy now",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "detail",
+      "label": "Detail",
+      "type": "text",
+      "default": "Detail",
+      "group": "Purchase"
+    },
+    {
+      "id": "related",
+      "label": "Related",
+      "type": "text",
+      "default": "You may also like",
+      "group": "Purchase"
+    },
+    {
+      "id": "delivery",
+      "label": "Delivery",
+      "type": "text",
+      "default": "Shipping at checkout",
+      "group": "Purchase"
+    },
+    {
+      "id": "benefits",
+      "label": "Benefits",
+      "type": "text",
+      "default": "See shipping and returns",
+      "group": "Purchase"
+    },
+    {
+      "id": "sold",
+      "label": "Sold",
+      "type": "text",
+      "default": "Sold out",
+      "group": "Purchase"
+    },
+    {
+      "id": "empty_cart",
+      "label": "Empty cart",
+      "type": "text",
+      "default": "Your bag is empty",
+      "group": "Purchase"
+    },
+    {
+      "id": "total",
+      "label": "Total",
+      "type": "text",
+      "default": "Total",
+      "group": "Purchase"
+    },
+    {
+      "id": "checkout",
+      "label": "Checkout",
+      "type": "text",
+      "default": "Checkout",
+      "group": "Purchase"
+    },
+    {
+      "id": "delivery_note",
+      "label": "Delivery note",
+      "type": "text",
+      "default": "Delivery calculated at checkout",
+      "group": "Purchase"
+    },
+    {
+      "id": "added",
+      "label": "Added",
+      "type": "text",
+      "default": "Saved to wishlist",
+      "group": "Purchase"
+    },
+    {
+      "id": "removed",
+      "label": "Removed",
+      "type": "text",
+      "default": "Removed from wishlist",
+      "group": "Purchase"
+    },
+    {
+      "id": "help_intro",
+      "label": "Help intro",
+      "type": "text",
+      "default": "Payments, shipping and returns.",
+      "group": "Support"
+    },
+    {
+      "id": "contact_intro",
+      "label": "Contact intro",
+      "type": "text",
+      "default": "Product questions, returns and order enquiries.",
+      "group": "Support"
+    },
+    {
+      "id": "privacy_intro",
+      "label": "Privacy intro",
+      "type": "text",
+      "default": "About this store.",
+      "group": "Support"
+    },
+    {
+      "id": "support",
+      "label": "Support",
+      "type": "text",
+      "default": "Customer support",
+      "group": "Support"
+    },
+    {
+      "id": "write",
+      "label": "Write",
+      "type": "text",
+      "default": "For product or order questions, write to",
+      "group": "Support"
+    },
+    {
+      "id": "person",
+      "label": "Person",
+      "type": "text",
+      "default": "Full name",
+      "group": "Support"
+    },
+    {
+      "id": "email",
+      "label": "Email",
+      "type": "text",
+      "default": "Email address",
+      "group": "Support"
+    },
+    {
+      "id": "message",
+      "label": "Message",
+      "type": "text",
+      "default": "Message",
+      "group": "Support"
+    },
+    {
+      "id": "draft",
+      "label": "Draft",
+      "type": "text",
+      "default": "Open email draft",
+      "group": "Support"
+    },
+    {
+      "id": "subject",
+      "label": "Subject",
+      "type": "text",
+      "default": "Store enquiry",
+      "group": "Support"
+    },
+    {
+      "id": "contact_image",
+      "label": "Contact image",
+      "type": "image",
+      "default": "",
+      "group": "Support"
+    },
+    {
+      "id": "help_image",
+      "label": "Help image",
+      "type": "image",
+      "default": "",
+      "group": "Support"
+    },
+    {
+      "id": "privacy_image",
+      "label": "Privacy image",
+      "type": "image",
+      "default": "",
+      "group": "Support"
+    },
+    {
+      "id": "catalog_image",
+      "label": "Catalog image",
+      "type": "image",
+      "default": "",
+      "group": "Support"
+    },
+    {
+      "id": "collections_image",
+      "label": "Collections image",
+      "type": "image",
+      "default": "",
+      "group": "Support"
+    },
+    {
+      "id": "account_image",
+      "label": "Account image",
+      "type": "image",
+      "default": "",
+      "group": "Support"
+    },
+    {
+      "id": "wishlist_image",
+      "label": "Wishlist image",
+      "type": "image",
+      "default": "",
+      "group": "Support"
+    },
+    {
+      "id": "bag_image",
+      "label": "Bag image",
+      "type": "image",
+      "default": "",
+      "group": "Support"
+    },
+    {
+      "id": "menu",
+      "label": "Menu",
+      "type": "text",
+      "group": "Controls",
+      "placeholder": "Menu",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "close",
+      "label": "Close",
+      "type": "text",
+      "group": "Controls",
+      "placeholder": "Close",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "prev",
+      "label": "Prev",
+      "type": "text",
+      "group": "Controls",
+      "placeholder": "Previous product",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "next",
+      "label": "Next",
+      "type": "text",
+      "group": "Controls",
+      "placeholder": "Next product",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "zoom",
+      "label": "Zoom",
+      "type": "text",
+      "group": "Controls",
+      "placeholder": "Zoom image",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "decrease",
+      "label": "Decrease",
+      "type": "text",
+      "group": "Controls",
+      "placeholder": "Decrease quantity",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "increase",
+      "label": "Increase",
+      "type": "text",
+      "group": "Controls",
+      "placeholder": "Increase quantity",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "remove",
+      "label": "Remove",
+      "type": "text",
+      "default": "Remove",
+      "group": "Controls"
+    },
+    {
+      "id": "save",
+      "label": "Save",
+      "type": "text",
+      "group": "Controls",
+      "placeholder": "Save",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "options",
+      "label": "Options",
+      "type": "text",
+      "group": "Controls",
+      "placeholder": "Product options",
+      "info": "Leave blank to use the translated label."
+    },
+    {
+      "id": "error",
+      "label": "Error",
+      "type": "text",
+      "default": "Please try again",
+      "group": "Controls"
+    },
+    {
+      "id": "favicon",
+      "type": "image",
+      "label": "Favicon",
+      "group": "Brand"
+    },
+    {
+      "id": "logo_width",
+      "type": "range",
+      "label": "Logo width",
+      "group": "Brand",
+      "min": 24,
+      "max": 160,
+      "step": 1,
+      "default": 90
+    },
+    {
+      "id": "instagram_url",
+      "type": "url",
+      "group": "Social links",
+      "label": "Instagram"
+    },
+    {
+      "id": "facebook_url",
+      "type": "url",
+      "group": "Social links",
+      "label": "Facebook"
+    },
+    {
+      "id": "x_url",
+      "type": "url",
+      "group": "Social links",
+      "label": "X"
+    },
+    {
+      "id": "tiktok_url",
+      "type": "url",
+      "group": "Social links",
+      "label": "Tiktok"
+    },
+    {
+      "id": "youtube_url",
+      "type": "url",
+      "group": "Social links",
+      "label": "Youtube"
+    },
+    {
+      "id": "pinterest_url",
+      "type": "url",
+      "group": "Social links",
+      "label": "Pinterest"
+    },
+    {
+      "id": "customer_login_title",
+      "group": "Customer / Login",
+      "label": "Title",
+      "type": "text",
+      "placeholder": "Sign in",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_login_intro",
+      "group": "Customer / Login",
+      "label": "Intro",
+      "type": "text",
+      "placeholder": "Enter your email and we'll send you a code to sign in. No password needed, and your account is created the first time you sign in.",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_login_email",
+      "group": "Customer / Login",
+      "label": "Email",
+      "type": "text",
+      "placeholder": "Email",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_login_sendcode",
+      "group": "Customer / Login",
+      "label": "Send code",
+      "type": "text",
+      "placeholder": "Email me a code",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_code_title",
+      "group": "Customer / Code",
+      "label": "Title",
+      "type": "text",
+      "placeholder": "Check your email",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_code_sent",
+      "group": "Customer / Code",
+      "label": "Sent",
+      "type": "text",
+      "placeholder": "We sent a 6-digit code to {{ email }}. It expires in 10 minutes.",
+      "info": "Leave blank to translate automatically. Keep {{ email }}"
+    },
+    {
+      "id": "customer_code_label",
+      "group": "Customer / Code",
+      "label": "Label",
+      "type": "text",
+      "placeholder": "Code",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_code_signin",
+      "group": "Customer / Code",
+      "label": "Sign in",
+      "type": "text",
+      "placeholder": "Sign in",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_code_resend",
+      "group": "Customer / Code",
+      "label": "Resend",
+      "type": "text",
+      "placeholder": "Send a new code",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_code_wrongaddress",
+      "group": "Customer / Code",
+      "label": "Wrong address",
+      "type": "text",
+      "placeholder": "wrong address?",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_code_startover",
+      "group": "Customer / Code",
+      "label": "Start over",
+      "type": "text",
+      "placeholder": "Start over",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_title",
+      "group": "Customer / Account",
+      "label": "Title",
+      "type": "text",
+      "placeholder": "Your account",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_signout",
+      "group": "Customer / Account",
+      "label": "Sign out",
+      "type": "text",
+      "placeholder": "Sign out",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_orders",
+      "group": "Customer / Account",
+      "label": "Orders",
+      "type": "text",
+      "placeholder": "Orders",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_noorders",
+      "group": "Customer / Account",
+      "label": "No orders",
+      "type": "text",
+      "placeholder": "You haven't placed any orders yet.",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_startshopping",
+      "group": "Customer / Account",
+      "label": "Start shopping",
+      "type": "text",
+      "placeholder": "Start shopping",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_older",
+      "group": "Customer / Account",
+      "label": "Older",
+      "type": "text",
+      "placeholder": "Older orders",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_details",
+      "group": "Customer / Account",
+      "label": "Details",
+      "type": "text",
+      "placeholder": "Details",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_signedinas",
+      "group": "Customer / Account",
+      "label": "Signed in as",
+      "type": "text",
+      "placeholder": "Signed in as {{ email }}",
+      "info": "Leave blank to translate automatically. Keep {{ email }}"
+    },
+    {
+      "id": "customer_account_name",
+      "group": "Customer / Account",
+      "label": "Name",
+      "type": "text",
+      "placeholder": "Name",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_phone",
+      "group": "Customer / Account",
+      "label": "Phone",
+      "type": "text",
+      "placeholder": "Phone",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_save",
+      "group": "Customer / Account",
+      "label": "Save",
+      "type": "text",
+      "placeholder": "Save",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_account_saved",
+      "group": "Customer / Account",
+      "label": "Saved",
+      "type": "text",
+      "placeholder": "Your details were saved.",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_orders_order",
+      "group": "Customer / Orders",
+      "label": "Order",
+      "type": "text",
+      "placeholder": "Order",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_orders_date",
+      "group": "Customer / Orders",
+      "label": "Date",
+      "type": "text",
+      "placeholder": "Date",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_orders_status",
+      "group": "Customer / Orders",
+      "label": "Status",
+      "type": "text",
+      "placeholder": "Status",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_orders_total",
+      "group": "Customer / Orders",
+      "label": "Total",
+      "type": "text",
+      "placeholder": "Total",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_order_title",
+      "group": "Customer / Order",
+      "label": "Title",
+      "type": "text",
+      "placeholder": "Order #{{ number }}",
+      "info": "Leave blank to translate automatically. Keep {{ number }}"
+    },
+    {
+      "id": "customer_order_placedon",
+      "group": "Customer / Order",
+      "label": "Placed on",
+      "type": "text",
+      "placeholder": "Placed on {{ date }}",
+      "info": "Leave blank to translate automatically. Keep {{ date }}"
+    },
+    {
+      "id": "customer_order_howtopay",
+      "group": "Customer / Order",
+      "label": "How to pay",
+      "type": "text",
+      "placeholder": "How to pay",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_order_howtopaywith",
+      "group": "Customer / Order",
+      "label": "How to pay with",
+      "type": "text",
+      "placeholder": "How to pay ({{ method }})",
+      "info": "Leave blank to translate automatically. Keep {{ method }}"
+    },
+    {
+      "id": "customer_order_tracking",
+      "group": "Customer / Order",
+      "label": "Tracking",
+      "type": "text",
+      "placeholder": "Tracking",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_order_trackpackage",
+      "group": "Customer / Order",
+      "label": "Track package",
+      "type": "text",
+      "placeholder": "Track your package",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_order_items",
+      "group": "Customer / Order",
+      "label": "Items",
+      "type": "text",
+      "placeholder": "Items",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_order_subtotal",
+      "group": "Customer / Order",
+      "label": "Subtotal",
+      "type": "text",
+      "placeholder": "Subtotal",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_order_discounts",
+      "group": "Customer / Order",
+      "label": "Discounts",
+      "type": "text",
+      "placeholder": "Discounts",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_order_shipping",
+      "group": "Customer / Order",
+      "label": "Shipping",
+      "type": "text",
+      "placeholder": "Shipping",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_order_tax",
+      "group": "Customer / Order",
+      "label": "Tax",
+      "type": "text",
+      "placeholder": "Tax",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_order_total",
+      "group": "Customer / Order",
+      "label": "Total",
+      "type": "text",
+      "placeholder": "Total",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "customer_order_shippingaddress",
+      "group": "Customer / Order",
+      "label": "Shipping address",
+      "type": "text",
+      "placeholder": "Shipping address",
+      "info": "Leave blank to translate automatically. "
+    },
+    {
+      "id": "header_menu",
+      "label": "Header menu handle",
+      "group": "Navigation",
+      "type": "text",
+      "info": "Use an Online Store menu handle to replace the default links."
+    },
+    {
+      "id": "footer_menu",
+      "label": "Footer menu handle",
+      "group": "Navigation",
+      "type": "text",
+      "info": "Use an Online Store menu handle to replace the default links."
+    }
+  ],
+  "sections": {
+    "hero": {
+      "name": "Hero carousel",
+      "settings": [
+        {
+          "id": "tag",
+          "label": "Tag",
+          "type": "text",
+          "default": "New arrivals"
+        },
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Everyday,"
+        },
+        {
+          "id": "line_two",
+          "label": "Line two",
+          "type": "text",
+          "default": "upgraded."
+        },
+        {
+          "id": "intro",
+          "label": "Intro",
+          "type": "textarea",
+          "default": "New favourites for your wardrobe, your desk and everywhere in between."
+        },
+        {
+          "id": "primary",
+          "label": "Primary",
+          "type": "text",
+          "default": "Shop all"
+        },
+        {
+          "id": "primary_link",
+          "label": "Primary link",
+          "type": "url",
+          "default": "/products"
+        },
+        {
+          "id": "secondary",
+          "label": "Secondary",
+          "type": "text",
+          "default": "Collections"
+        },
+        {
+          "id": "secondary_link",
+          "label": "Secondary link",
+          "type": "url",
+          "default": "/pages/collections"
+        },
+        {
+          "id": "background",
+          "label": "Background",
+          "type": "image",
+          "default": ""
+        },
+        {
+          "id": "ends_at",
+          "label": "Ends at",
+          "type": "text",
+          "default": "",
+          "info": "Optional ISO date with timezone, e.g. 2027-12-03T23:59:00+05:30. Display only."
+        },
+        {
+          "id": "timer_label",
+          "label": "Timer label",
+          "type": "text",
+          "default": "Sale ends in"
+        },
+        {
+          "id": "end_message",
+          "label": "End message",
+          "type": "text",
+          "default": ""
+        }
+      ],
+      "blocks": {
+        "slide": {
+          "name": "Slide",
+          "settings": [
+            {
+              "id": "product_handle",
+              "label": "Product handle",
+              "type": "text",
+              "default": "",
+              "info": "The handle after /products/ in the storefront URL."
+            },
+            {
+              "id": "photo",
+              "label": "Photo",
+              "type": "image",
+              "default": ""
+            },
+            {
+              "id": "caption",
+              "label": "Caption",
+              "type": "text",
+              "default": ""
+            },
+            {
+              "id": "colour",
+              "label": "Colour",
+              "type": "text",
+              "default": ""
+            },
+            {
+              "id": "cutout",
+              "label": "Cutout",
+              "type": "checkbox",
+              "default": false
+            }
+          ]
+        }
+      }
+    },
+    "ribbon": {
+      "name": "Store benefits",
+      "settings": [],
+      "blocks": {
+        "message": {
+          "name": "Message",
+          "settings": [
+            {
+              "id": "text",
+              "label": "Text",
+              "type": "text",
+              "default": ""
+            }
+          ]
+        }
+      }
+    },
+    "picks": {
+      "name": "Product selection",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Our picks"
+        },
+        {
+          "id": "button",
+          "label": "Button",
+          "type": "text",
+          "default": "Shop all"
+        },
+        {
+          "id": "link",
+          "label": "Link",
+          "type": "url",
+          "default": "/products"
+        }
+      ],
+      "blocks": {
+        "item": {
+          "name": "Item",
+          "settings": [
+            {
+              "id": "product_handle",
+              "label": "Product handle",
+              "type": "text",
+              "default": "",
+              "info": "The handle after /products/ in the storefront URL."
+            },
+            {
+              "id": "photo",
+              "label": "Photo",
+              "type": "image",
+              "default": ""
+            }
+          ]
+        }
+      }
+    },
+    "promotion": {
+      "name": "Image promotion",
+      "settings": [
+        {
+          "id": "tag",
+          "label": "Tag",
+          "type": "text",
+          "default": "Style"
+        },
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Out for"
+        },
+        {
+          "id": "line_two",
+          "label": "Line two",
+          "type": "text",
+          "default": "the day."
+        },
+        {
+          "id": "copy",
+          "label": "Copy",
+          "type": "textarea",
+          "default": "A roomy canvas tote and a soft cotton cap for sunny days out."
+        },
+        {
+          "id": "photo",
+          "label": "Photo",
+          "type": "image",
+          "default": "/shopnex/assets/forma/dayout.webp"
+        },
+        {
+          "id": "button",
+          "label": "Button",
+          "type": "text",
+          "default": "Shop Style"
+        },
+        {
+          "id": "link",
+          "label": "Link",
+          "type": "url",
+          "default": "/collections/style"
+        }
+      ],
+      "blocks": {}
+    },
+    "categories": {
+      "name": "Collection tiles",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Shop by category"
+        },
+        {
+          "id": "button",
+          "label": "Button",
+          "type": "text",
+          "default": "All collections"
+        },
+        {
+          "id": "link",
+          "label": "Link",
+          "type": "url",
+          "default": "/pages/collections"
+        }
+      ],
+      "blocks": {
+        "tile": {
+          "name": "Tile",
+          "settings": [
+            {
+              "id": "category",
+              "label": "Category",
+              "type": "collection",
+              "default": ""
+            },
+            {
+              "id": "photo",
+              "label": "Photo",
+              "type": "image",
+              "default": ""
+            }
+          ]
+        }
+      }
+    },
+    "questions": {
+      "name": "FAQ",
+      "settings": [
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Need a hand?"
+        },
+        {
+          "id": "button",
+          "label": "Button",
+          "type": "text",
+          "default": "Visit help centre"
+        },
+        {
+          "id": "link",
+          "label": "Link",
+          "type": "url",
+          "default": "/pages/help"
+        }
+      ],
+      "blocks": {
+        "question": {
+          "name": "Question",
+          "settings": [
+            {
+              "id": "title",
+              "label": "Title",
+              "type": "text",
+              "default": ""
+            },
+            {
+              "id": "answer",
+              "label": "Answer",
+              "type": "textarea",
+              "default": ""
+            }
+          ]
+        }
+      }
+    },
+    "story": {
+      "name": "About the shop",
+      "settings": [
+        {
+          "id": "title",
+          "label": "Title",
+          "type": "text",
+          "default": "About"
+        },
+        {
+          "id": "intro",
+          "label": "Intro",
+          "type": "text",
+          "default": "An independent store for everyday goods."
+        },
+        {
+          "id": "banner",
+          "label": "Banner",
+          "type": "image",
+          "default": ""
+        },
+        {
+          "id": "photo",
+          "label": "Photo",
+          "type": "image",
+          "default": "/shopnex/assets/forma/dayout.webp"
+        },
+        {
+          "id": "heading",
+          "label": "Heading",
+          "type": "text",
+          "default": "Why we choose it."
+        },
+        {
+          "id": "first",
+          "label": "First",
+          "type": "textarea",
+          "default": "We look for objects that earn a spot in your daily routine. A bag with comfortable straps. A lamp that fits on a narrow shelf. A pair of headphones you reach for every morning."
+        },
+        {
+          "id": "second",
+          "label": "Second",
+          "type": "textarea",
+          "default": "Every selection starts with a practical detail and a colour we love."
+        },
+        {
+          "id": "button",
+          "label": "Button",
+          "type": "text",
+          "default": "Explore the shop"
+        },
+        {
+          "id": "link",
+          "label": "Link",
+          "type": "url",
+          "default": "/products"
+        },
+        {
+          "id": "faq",
+          "label": "Faq",
+          "type": "text",
+          "default": "Shopping with us"
+        }
+      ],
+      "blocks": {}
+    },
+    "policies": {
+      "name": "Store policies",
+      "settings": [],
+      "blocks": {
+        "policy": {
+          "name": "Policy",
+          "settings": [
+            {
+              "id": "title",
+              "label": "Title",
+              "type": "text",
+              "default": ""
+            },
+            {
+              "id": "answer",
+              "label": "Answer",
+              "type": "textarea",
+              "default": ""
+            }
+          ]
+        }
+      }
+    },
+    "answers": {
+      "name": "Shared answers",
+      "settings": [],
+      "blocks": {
+        "question": {
+          "name": "Question",
+          "settings": [
+            {
+              "id": "title",
+              "label": "Title",
+              "type": "text",
+              "default": ""
+            },
+            {
+              "id": "answer",
+              "label": "Answer",
+              "type": "textarea",
+              "default": ""
+            }
+          ]
+        }
+      }
+    },
+    "tiles": {
+      "name": "Collection covers",
+      "settings": [],
+      "blocks": {
+        "tile": {
+          "name": "Tile",
+          "settings": [
+            {
+              "id": "category",
+              "label": "Category",
+              "type": "collection",
+              "default": ""
+            },
+            {
+              "id": "photo",
+              "label": "Photo",
+              "type": "image",
+              "default": ""
+            }
+          ]
+        }
+      }
+    }
+  },
+  "pages": {
+    "home": {
+      "name": "Home",
+      "path": "/",
+      "sections": [
+        {
+          "id": "hero",
+          "type": "hero",
+          "settings": {},
+          "blocks": [
+            {
+              "id": "item0",
+              "type": "slide",
+              "settings": {
+                "product_handle": "halo-headphones",
+                "cutout": true
+              }
+            },
+            {
+              "id": "item1",
+              "type": "slide",
+              "settings": {
+                "product_handle": "day-tote",
+                "cutout": false
+              }
+            },
+            {
+              "id": "item2",
+              "type": "slide",
+              "settings": {
+                "product_handle": "snap-camera",
+                "cutout": false
+              }
+            }
+          ]
+        },
+        {
+          "id": "ribbon",
+          "type": "ribbon",
+          "settings": {},
+          "blocks": [
+            {
+              "id": "item0",
+              "type": "message",
+              "settings": {
+                "text": "Explore the collection"
+              }
+            },
+            {
+              "id": "item1",
+              "type": "message",
+              "settings": {
+                "text": "Shipping options"
+              }
+            },
+            {
+              "id": "item2",
+              "type": "message",
+              "settings": {
+                "text": "Order support"
+              }
+            }
+          ]
+        },
+        {
+          "id": "picks",
+          "type": "picks",
+          "settings": {},
+          "blocks": [
+            {
+              "id": "item0",
+              "type": "item",
+              "settings": {
+                "product_handle": "loop-speaker"
+              }
+            },
+            {
+              "id": "item1",
+              "type": "item",
+              "settings": {
+                "product_handle": "day-tote"
+              }
+            },
+            {
+              "id": "item2",
+              "type": "item",
+              "settings": {
+                "product_handle": "dome-lamp"
+              }
+            },
+            {
+              "id": "item3",
+              "type": "item",
+              "settings": {
+                "product_handle": "field-cap"
+              }
+            }
+          ]
+        },
+        {
+          "id": "promotion",
+          "type": "promotion",
+          "settings": {},
+          "blocks": []
+        },
+        {
+          "id": "categories",
+          "type": "categories",
+          "settings": {},
+          "blocks": [
+            {
+              "id": "item0",
+              "type": "tile",
+              "settings": {
+                "category": "tech"
+              }
+            },
+            {
+              "id": "item1",
+              "type": "tile",
+              "settings": {
+                "category": "style"
+              }
+            },
+            {
+              "id": "item2",
+              "type": "tile",
+              "settings": {
+                "category": "living"
+              }
+            }
+          ]
+        },
+        {
+          "id": "questions",
+          "type": "questions",
+          "settings": {},
+          "blocks": [
+            {
+              "id": "item0",
+              "type": "question",
+              "settings": {
+                "title": "When will my order arrive?",
+                "answer": "Contact the store for a delivery estimate."
+              }
+            },
+            {
+              "id": "item1",
+              "type": "question",
+              "settings": {
+                "title": "Can I return my order?",
+                "answer": "Contact the store with your order number for return options."
+              }
+            },
+            {
+              "id": "item2",
+              "type": "question",
+              "settings": {
+                "title": "How can I pay?",
+                "answer": "Choose an available payment method at checkout."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "static": {
+      "name": "Static",
+      "path": "/",
+      "sections": [
+        {
+          "id": "answers",
+          "type": "answers",
+          "settings": {},
+          "blocks": [
+            {
+              "id": "item0",
+              "type": "question",
+              "settings": {
+                "title": "When will my order arrive?",
+                "answer": "Contact the store for a delivery estimate."
+              }
+            },
+            {
+              "id": "item1",
+              "type": "question",
+              "settings": {
+                "title": "Can I return my order?",
+                "answer": "Contact the store with your order number for return options."
+              }
+            },
+            {
+              "id": "item2",
+              "type": "question",
+              "settings": {
+                "title": "How can I pay?",
+                "answer": "Choose an available payment method at checkout."
+              }
+            },
+            {
+              "id": "item3",
+              "type": "question",
+              "settings": {
+                "title": "How do I track an order?",
+                "answer": "Sign in with the email you used at checkout and open Orders."
+              }
+            },
+            {
+              "id": "item4",
+              "type": "question",
+              "settings": {
+                "title": "How do I choose an option?",
+                "answer": "Choose a size or pack before adding the item to your bag. The displayed total updates with your selection."
+              }
+            }
+          ]
+        },
+        {
+          "id": "tiles",
+          "type": "tiles",
+          "settings": {},
+          "blocks": [
+            {
+              "id": "item0",
+              "type": "tile",
+              "settings": {
+                "category": "tech"
+              }
+            },
+            {
+              "id": "item1",
+              "type": "tile",
+              "settings": {
+                "category": "style"
+              }
+            },
+            {
+              "id": "item2",
+              "type": "tile",
+              "settings": {
+                "category": "living"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "about": {
+      "name": "About",
+      "path": "/pages/about",
+      "sections": [
+        {
+          "id": "story",
+          "type": "story",
+          "settings": {},
+          "blocks": []
+        }
+      ]
+    },
+    "privacy": {
+      "name": "Privacy",
+      "path": "/pages/privacy",
+      "sections": [
+        {
+          "id": "policies",
+          "type": "policies",
+          "settings": {},
+          "blocks": [
+            {
+              "id": "item0",
+              "type": "policy",
+              "settings": {
+                "title": "Your data",
+                "answer": "Saved products are stored on this device."
+              }
+            },
+            {
+              "id": "item1",
+              "type": "policy",
+              "settings": {
+                "title": "Orders",
+                "answer": "Contact the store about an existing order."
+              }
+            },
+            {
+              "id": "item2",
+              "type": "policy",
+              "settings": {
+                "title": "External links",
+                "answer": "Email drafts open in your email app for review."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "catalog": {
+      "name": "Catalog extras",
+      "path": "/products",
+      "sections": []
+    },
+    "product": {
+      "name": "Product extras",
+      "path": "/products/day-tote",
+      "sections": []
+    },
+    "account": {
+      "name": "Account extras",
+      "path": "/account/login",
+      "sections": []
+    },
+    "help": {
+      "name": "Help extras",
+      "path": "/pages/help",
+      "sections": []
+    },
+    "contact": {
+      "name": "Contact extras",
+      "path": "/pages/contact",
+      "sections": []
+    },
+    "collections": {
+      "name": "Collections extras",
+      "path": "/pages/collections",
+      "sections": []
+    },
+    "wishlist": {
+      "name": "Wishlist extras",
+      "path": "/pages/wishlist",
+      "sections": []
+    },
+    "bag": {
+      "name": "Bag extras",
+      "path": "/pages/bag",
+      "sections": []
+    }
+  },
+  "checkout": {
+    "accent": "accent",
+    "background": "paper",
+    "text": "ink",
+    "logo": "logo"
+  },
+  "presets": {
+    "reference": {
+      "name": "Forma sample store",
+      "description": "Reference copy with sample delivery and return terms. Review before publishing.",
+      "settings": {
+        "shipping": "Free shipping across India",
+        "delivery": "Shipping included",
+        "benefits": "Free shipping and 14-day returns",
+        "customer_login_title": "Welcome",
+        "customer_login_intro": "Sign in to manage your profile and view your orders.",
+        "customer_login_sendcode": "Get code",
+        "customer_login_email": "Email address",
+        "customer_account_title": "My account",
+        "customer_account_details": "Profile",
+        "customer_account_save": "Save profile",
+        "brand": "Forma"
+      },
+      "pages": {
+        "home": {
+          "sections": [
+            {
+              "id": "hero",
+              "type": "hero",
+              "settings": {},
+              "blocks": [
+                {
+                  "id": "item0",
+                  "type": "slide",
+                  "settings": {
+                    "product_handle": "halo-headphones",
+                    "cutout": true
+                  }
+                },
+                {
+                  "id": "item1",
+                  "type": "slide",
+                  "settings": {
+                    "product_handle": "day-tote",
+                    "cutout": false
+                  }
+                },
+                {
+                  "id": "item2",
+                  "type": "slide",
+                  "settings": {
+                    "product_handle": "snap-camera",
+                    "cutout": false
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ribbon",
+              "type": "ribbon",
+              "settings": {},
+              "blocks": [
+                {
+                  "id": "item0",
+                  "type": "message",
+                  "settings": {
+                    "text": "Free shipping across India"
+                  }
+                },
+                {
+                  "id": "item1",
+                  "type": "message",
+                  "settings": {
+                    "text": "14-day returns"
+                  }
+                },
+                {
+                  "id": "item2",
+                  "type": "message",
+                  "settings": {
+                    "text": "Pay on delivery"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "picks",
+              "type": "picks",
+              "settings": {},
+              "blocks": [
+                {
+                  "id": "item0",
+                  "type": "item",
+                  "settings": {
+                    "product_handle": "loop-speaker"
+                  }
+                },
+                {
+                  "id": "item1",
+                  "type": "item",
+                  "settings": {
+                    "product_handle": "day-tote"
+                  }
+                },
+                {
+                  "id": "item2",
+                  "type": "item",
+                  "settings": {
+                    "product_handle": "dome-lamp"
+                  }
+                },
+                {
+                  "id": "item3",
+                  "type": "item",
+                  "settings": {
+                    "product_handle": "field-cap"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "promotion",
+              "type": "promotion",
+              "settings": {},
+              "blocks": []
+            },
+            {
+              "id": "categories",
+              "type": "categories",
+              "settings": {},
+              "blocks": [
+                {
+                  "id": "item0",
+                  "type": "tile",
+                  "settings": {
+                    "category": "tech"
+                  }
+                },
+                {
+                  "id": "item1",
+                  "type": "tile",
+                  "settings": {
+                    "category": "style"
+                  }
+                },
+                {
+                  "id": "item2",
+                  "type": "tile",
+                  "settings": {
+                    "category": "living"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "questions",
+              "type": "questions",
+              "settings": {},
+              "blocks": [
+                {
+                  "id": "item0",
+                  "type": "question",
+                  "settings": {
+                    "title": "When will my order arrive?",
+                    "answer": "Standard shipping is free across India. Allow 3 to 7 working days for delivery after dispatch."
+                  }
+                },
+                {
+                  "id": "item1",
+                  "type": "question",
+                  "settings": {
+                    "title": "Can I return my order?",
+                    "answer": "Contact us within 14 days of delivery with your order number. Keep unused products in their original packaging."
+                  }
+                },
+                {
+                  "id": "item2",
+                  "type": "question",
+                  "settings": {
+                    "title": "How can I pay?",
+                    "answer": "Choose an available payment method at checkout."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "static": {
+          "sections": [
+            {
+              "id": "answers",
+              "type": "answers",
+              "settings": {},
+              "blocks": [
+                {
+                  "id": "item0",
+                  "type": "question",
+                  "settings": {
+                    "title": "When will my order arrive?",
+                    "answer": "Standard shipping is free across India. Allow 3 to 7 working days for delivery after dispatch."
+                  }
+                },
+                {
+                  "id": "item1",
+                  "type": "question",
+                  "settings": {
+                    "title": "Can I return my order?",
+                    "answer": "Contact us within 14 days of delivery with your order number. Keep unused products in their original packaging."
+                  }
+                },
+                {
+                  "id": "item2",
+                  "type": "question",
+                  "settings": {
+                    "title": "How can I pay?",
+                    "answer": "Choose an available payment method at checkout."
+                  }
+                },
+                {
+                  "id": "item3",
+                  "type": "question",
+                  "settings": {
+                    "title": "How do I track an order?",
+                    "answer": "Sign in with the email you used at checkout and open Orders."
+                  }
+                },
+                {
+                  "id": "item4",
+                  "type": "question",
+                  "settings": {
+                    "title": "How do I choose an option?",
+                    "answer": "Choose a size or pack before adding the item to your bag. The displayed total updates with your selection."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "tiles",
+              "type": "tiles",
+              "settings": {},
+              "blocks": [
+                {
+                  "id": "item0",
+                  "type": "tile",
+                  "settings": {
+                    "category": "tech"
+                  }
+                },
+                {
+                  "id": "item1",
+                  "type": "tile",
+                  "settings": {
+                    "category": "style"
+                  }
+                },
+                {
+                  "id": "item2",
+                  "type": "tile",
+                  "settings": {
+                    "category": "living"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

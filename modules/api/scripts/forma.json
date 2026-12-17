@@ -1,0 +1,126 @@
+{
+  "collections": [
+    {
+      "title": "Tech",
+      "cover": "p2"
+    },
+    {
+      "title": "Style",
+      "cover": "p5"
+    },
+    {
+      "title": "Living",
+      "cover": "p8"
+    }
+  ],
+  "products": [
+    {
+      "name": "Halo Headphones",
+      "colour": "Lavender",
+      "price": 4999,
+      "category": 1,
+      "image": "headset",
+      "description": "Soft over-ear cushions and a padded headband for long playlists, train rides and quiet afternoons.",
+      "handle": "halo-headphones"
+    },
+    {
+      "name": "Loop Speaker",
+      "colour": "Tangerine",
+      "price": 1999,
+      "category": 1,
+      "image": "p0",
+      "description": "A compact wireless speaker with a woven grille and a carry loop. Hang it by your desk or drop it in a weekend bag.",
+      "handle": "loop-speaker"
+    },
+    {
+      "name": "Cloud Buds",
+      "colour": "Ivory",
+      "price": 2499,
+      "category": 1,
+      "image": "p1",
+      "description": "Lightweight wireless earbuds that tuck into a pocket-sized charging case between calls.",
+      "handle": "cloud-buds"
+    },
+    {
+      "name": "Snap Camera",
+      "colour": "Lime",
+      "price": 6499,
+      "category": 1,
+      "image": "p2",
+      "description": "A point-and-shoot camera with a bright shell and simple controls for spontaneous photos.",
+      "handle": "snap-camera"
+    },
+    {
+      "name": "Day Tote",
+      "colour": "Butter",
+      "price": 999,
+      "category": 2,
+      "image": "p3",
+      "alternate": "dayout",
+      "options": ["Small", "Large"],
+      "extra": [0, 300],
+      "description": "Wide canvas straps and a flat base give everyday essentials a little extra room. Choose small for errands or large for a day out.",
+      "handle": "day-tote"
+    },
+    {
+      "name": "Field Cap",
+      "colour": "Lilac",
+      "price": 799,
+      "category": 2,
+      "image": "p4",
+      "alternate": "dayout",
+      "description": "A softly curved brim and an adjustable back strap make this cotton cap easy to wear.",
+      "handle": "field-cap"
+    },
+    {
+      "name": "Air Jacket",
+      "colour": "Cobalt",
+      "price": 2799,
+      "category": 2,
+      "image": "p5",
+      "options": ["S", "M", "L", "XL"],
+      "description": "An easy zip-through layer with a stand collar and elastic cuffs. Cut with room for a sweatshirt underneath.",
+      "handle": "air-jacket"
+    },
+    {
+      "name": "Dome Lamp",
+      "colour": "Cherry",
+      "price": 2299,
+      "category": 3,
+      "image": "p6",
+      "description": "A glossy rounded shade directs a pool of warm light onto your desk or bedside table.",
+      "handle": "dome-lamp"
+    },
+    {
+      "name": "Sunday Mug",
+      "colour": "Oat",
+      "price": 549,
+      "category": 3,
+      "image": "p7",
+      "options": ["Single", "Set of 2"],
+      "extra": [0, 450],
+      "description": "A rounded ceramic mug with a generous handle and tiny flecks in the glaze. Available individually or as a pair.",
+      "handle": "sunday-mug"
+    },
+    {
+      "name": "Trail Bottle",
+      "colour": "Pine",
+      "price": 1299,
+      "category": 3,
+      "image": "p8",
+      "options": ["500 ml", "750 ml"],
+      "extra": [0, 200],
+      "description": "An insulated bottle with a wide loop lid for the walk to work or a day on the trail.",
+      "handle": "trail-bottle"
+    }
+  ],
+  "pages": {
+    "about": "About",
+    "help": "Help",
+    "contact": "Contact us",
+    "privacy": "Privacy & terms",
+    "collections": "Collections",
+    "wishlist": "Wishlist",
+    "bag": "Shopping bag"
+  }
+}
