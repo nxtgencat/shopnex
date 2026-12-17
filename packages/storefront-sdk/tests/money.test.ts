@@ -16,13 +16,19 @@ describe('Storefront SDK Money Helpers', () => {
   describe('formatMoney', () => {
     test('formats standard 2-decimal currencies (USD, EUR, GBP)', () => {
       assert.equal(formatMoney({ amountMinor: 1999, currencyCode: 'USD' }), '$19.99')
-      assert.equal(formatMoney({ amountMinor: 5000, currencyCode: 'EUR' }), '€50.00')
+      assert.equal(formatMoney({ amountMinor: 5000, currencyCode: 'EUR' }), '€50')
       assert.equal(formatMoney({ amountMinor: 1550, currencyCode: 'GBP' }), '£15.50')
     })
 
     test('formats zero amount for 2-decimal currencies', () => {
-      assert.equal(formatMoney({ amountMinor: 0, currencyCode: 'USD' }), '$0.00')
-      assert.equal(formatMoney({ amountMinor: 0, currencyCode: 'EUR' }), '€0.00')
+      assert.equal(formatMoney({ amountMinor: 0, currencyCode: 'USD' }), '$0')
+      assert.equal(formatMoney({ amountMinor: 0, currencyCode: 'EUR' }), '€0')
+    })
+
+    test('drops the fraction when the amount is whole (no paise/cents)', () => {
+      assert.equal(formatMoney({ amountMinor: 200000, currencyCode: 'INR' }), '₹2,000')
+      assert.equal(formatMoney({ amountMinor: 200050, currencyCode: 'INR' }), '₹2,000.50')
+      assert.match(formatMoney({ amountMinor: 3000, currencyCode: 'BHD' }), /BHD[\s\u00A0]3$/)
     })
 
     test('formats small amounts less than 1 major unit', () => {
@@ -32,7 +38,7 @@ describe('Storefront SDK Money Helpers', () => {
     })
 
     test('formats large values with grouping separators', () => {
-      assert.equal(formatMoney({ amountMinor: 100000000, currencyCode: 'USD' }), '$1,000,000.00')
+      assert.equal(formatMoney({ amountMinor: 100000000, currencyCode: 'USD' }), '$1,000,000')
       assert.equal(formatMoney({ amountMinor: 250000050, currencyCode: 'USD' }), '$2,500,000.50')
     })
 
@@ -108,9 +114,11 @@ describe('Storefront SDK Money Helpers', () => {
   })
 
   describe('formatMoney and moneyAmount agree', () => {
+    // Whole amounts are the exception: formatMoney drops the trailing fraction ($1,234 vs 1234.00);
+    // moneyAmount keeps full precision for forms and structured data.
     test('formatMoney contains the same digits as moneyAmount for each currency precision', () => {
       for (const currencyCode of ['USD', 'JPY', 'BHD']) {
-        for (const amountMinor of [0, 1, 99, 1999, 123456]) {
+        for (const amountMinor of [1, 99, 1999, 123456]) {
           const money = { amountMinor, currencyCode }
           const digitsOnly = (value: string) => value.replace(/[^\d]/g, '')
           assert.equal(digitsOnly(formatMoney(money)), digitsOnly(moneyAmount(money)), `${currencyCode} ${amountMinor}`)
@@ -142,7 +150,7 @@ describe('Storefront SDK Money Helpers', () => {
 
     test('handles single whole-unit amounts with exact trailing zeros', () => {
       assert.equal(moneyAmount({ amountMinor: 100, currencyCode: 'USD' }), '1.00')
-      assert.equal(formatMoney({ amountMinor: 100, currencyCode: 'USD' }), '$1.00')
+      assert.equal(formatMoney({ amountMinor: 100, currencyCode: 'USD' }), '$1')
       assert.equal(moneyAmount({ amountMinor: 1000, currencyCode: 'BHD' }), '1.000')
     })
   })

@@ -68,7 +68,7 @@ Names follow Shopify's Liquid, so Shopify theme developers feel at home (`src/co
   `pt-BR`). Layouts set `<html lang="{{ shop.language }}">`, and `| money` writes a price the way that language writes
   it (1,234.50 in English, 1 234,50 in French). In scripts, `formatMoney` follows the page's `lang`.
 - `product` (and `recommendations.products`), `collection` (with `sort_options`, `filters`, `active_filters`,
-  `clear_filters_url` and `paginate` on catalog pages; `search` (`performed`, `terms`) on `/search`), `page`, in their templates. `section` (`id`, `type`, `settings`) in sections; `{% sections 'home' %}`
+  `clear_filters_url` and `paginate` (`next`, `previous`, `first`) on catalog pages; `search` (`performed`, `terms`) on `/search`), `page`, in their templates. `section` (`id`, `type`, `settings`) in sections; `{% sections 'home' %}`
   renders a page's sections in the merchant's order.
 - Settings arrive ready to use: `collection` settings are the collection, `url` and `image` settings only safe
   URLs, `code` settings output as is.

@@ -95,6 +95,10 @@ export class Loader {
     return this.#once('product:' + handle, () => orNull(shopnex.products.getByHandle({ handle })))
   }
 
+  /** One product by handle (a `product` theme setting's value), or null when deleted/unpublished */
+  productByHandle(handle: string) {
+    return this.#once(`product:${handle}`, () => orNull(shopnex.products.getByHandle({ handle })).catch(() => null))
+  }
   /** Newest first for all products, the collection's own order otherwise. A deleted collection has none. */
   products(collection?: string) {
     return this.#once(`products:${collection ?? ''}`, () =>
@@ -478,6 +482,15 @@ export function collectionsObject(loader: Loader) {
   })
 }
 
+/** A product setting's value: the product, or nil when empty or deleted */
+function productSetting(handle: unknown, loader: Loader) {
+  if (typeof handle !== 'string' || !handle) return null
+  return new Lazy(async () => {
+    const found = await loader.productByHandle(handle)
+    return found ? new ProductDrop(found, undefined, loader) : null
+  })
+}
+
 /** A collection setting's value: the collection, or nil when empty or deleted */
 function collectionSetting(handle: unknown, loader: Loader) {
   if (typeof handle !== 'string' || !handle) return null
@@ -586,6 +599,8 @@ export function settingsObject(fields: readonly ThemeSettingField[], values: The
       switch (field.type) {
         case 'collection':
           return [field.id, collectionSetting(value, loader)]
+        case 'product':
+          return [field.id, productSetting(value, loader)]
         case 'url':
           return [field.id, safeUrl(value as string) ?? '']
         case 'image':

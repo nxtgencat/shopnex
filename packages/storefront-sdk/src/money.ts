@@ -27,15 +27,18 @@ const fraction = (currencyCode: string) => {
   return { minimumFractionDigits: digits, maximumFractionDigits: digits }
 }
 
-function format(currencyCode: string, locale: string) {
-  const key = `${locale}|${currencyCode}`
+function format(currencyCode: string, locale: string, whole = false) {
+  const key = `${whole ? 'whole|' : ''}${locale}|${currencyCode}`
   let f = formats.get(key)
   if (!f) {
+    const options: Intl.NumberFormatOptions = whole
+      ? { style: 'currency', currency: currencyCode, maximumFractionDigits: 0, minimumFractionDigits: 0 }
+      : { style: 'currency', currency: currencyCode, ...fraction(currencyCode) }
     try {
-      f = new Intl.NumberFormat(locale, { style: 'currency', currency: currencyCode, ...fraction(currencyCode) })
+      f = new Intl.NumberFormat(locale, options)
     } catch {
       // A tag the runtime can't parse must not break a price: fall back to English
-      f = new Intl.NumberFormat('en', { style: 'currency', currency: currencyCode, ...fraction(currencyCode) })
+      f = new Intl.NumberFormat('en', options)
     }
     formats.set(key, f)
   }
@@ -48,7 +51,13 @@ function format(currencyCode: string, locale: string) {
  */
 export function formatMoney(money: Money, locale: string = pageLanguage()) {
   const digits = currencyDigits(money.currencyCode)
-  return format(money.currencyCode, locale).format(money.amountMinor / 10 ** digits)
+  const perUnit = 10 ** digits
+  // A whole amount (no paise/cents) shows no fraction: ₹2,000, not ₹2,000.00. Amounts with a
+  // fraction keep the currency's full precision (₹2,000.50). moneyAmount is unaffected.
+  if (digits > 0 && money.amountMinor % perUnit === 0) {
+    return format(money.currencyCode, locale, true).format(money.amountMinor / perUnit)
+  }
+  return format(money.currencyCode, locale).format(money.amountMinor / perUnit)
 }
 
 /** "19.99": the amount in major units with the currency's own number of decimals, no symbol or grouping */
