@@ -23,7 +23,7 @@
     "@shopnex/marketplace-sdk": "workspace:*",
     "@shopnex/storefront-sdk": "workspace:*",
     "fumadocs-core": "16.18.4",
-    "fumadocs-mdx": "15.5.3",
+    "fumadocs-mdx": "16.1.2",
     "fumadocs-ui": "16.18.4",
     "hono": "catalog:",
     "lucide-react": "^1.70.0",
