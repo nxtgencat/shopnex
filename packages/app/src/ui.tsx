@@ -425,12 +425,19 @@ export function TextField({
   placeholder,
   multiline,
   autocomplete,
+  step,
 }: FieldProps & {
   type?: 'text' | 'email' | 'url' | 'number' | 'password'
   value?: string | number | null
   placeholder?: string
   multiline?: boolean
   autocomplete?: string
+  /**
+   * For a number field, the increment the browser accepts. Without it a number input's step base is the value it
+   * rendered with, so a field sitting at 1.3 would refuse 1.4 and 1.25 — pass "any" for a value the merchant types
+   * rather than nudges.
+   */
+  step?: string | number
 }) {
   const id = fieldId(name)
   const input = multiline ? (
@@ -446,6 +453,7 @@ export function TextField({
       value={value ?? undefined}
       placeholder={placeholder}
       required={required}
+      step={step}
       autocomplete={autocomplete ?? (type === 'password' ? 'off' : undefined)}
     />
   )

@@ -736,6 +736,14 @@ const BUNDLED_APPS = [
     scopes: ['read_orders', 'write_payment_sessions'] as ApiScope[],
   },
   {
+    clientId: 'app_cashfree',
+    urlEnv: 'CASHFREE_APP_URL',
+    internalUrl: 'http://cashfree:5200',
+    name: 'Cashfree',
+    description: 'Accept cards, UPI, netbanking and wallets with Cashfree Checkout.',
+    scopes: ['read_orders', 'write_payment_sessions'] as ApiScope[],
+  },
+  {
     clientId: 'app_cj_dropshipping',
     urlEnv: 'CJ_DROPSHIPPING_APP_URL',
     internalUrl: 'http://cj-dropshipping:4700',
@@ -750,6 +758,14 @@ const BUNDLED_APPS = [
     internalUrl: 'http://shippo:4900',
     name: 'Shippo',
     description: 'Live shipping rates at checkout from the carriers on your Shippo account (USPS, UPS, FedEx, DHL…).',
+    scopes: ['write_shipping'] as ApiScope[],
+  },
+  {
+    clientId: 'app_kitna',
+    urlEnv: 'KITNA_APP_URL',
+    internalUrl: 'http://kitna:4800',
+    name: 'Kitna',
+    description: 'India domestic delivery prices at checkout from a rate card you control: PIN to PIN, in rupees.',
     scopes: ['write_shipping'] as ApiScope[],
   },
   {
