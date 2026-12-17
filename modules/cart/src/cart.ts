@@ -180,7 +180,7 @@ async function setLines(conn: Conn, cart: Cart, lines: LineInput[]) {
     // Only what's published on the cart's channel can be bought there
     (await variantService.getManyByIds(cart.shopId, ids, conn, { channelId: cart.channelId }))
       .filter((r) => r.productStatus === 'active')
-      .map((r) => [r.variant.id, r.variant]),
+      .map((r) => [r.variant.id, r]),
   )
   const missing = ids.filter((id) => !found.has(id))
   if (missing.length) {
@@ -188,7 +188,8 @@ async function setLines(conn: Conn, cart: Cart, lines: LineInput[]) {
   }
 
   for (const l of lines) {
-    const variant = found.get(l.variantId)!
+    const row = found.get(l.variantId)!
+    const variant = row.variant
     if (l.quantity <= 0) {
       await conn.delete(cartLines).where(and(eq(cartLines.cartId, cart.id), eq(cartLines.variantId, l.variantId)))
       continue
@@ -196,7 +197,10 @@ async function setLines(conn: Conn, cart: Cart, lines: LineInput[]) {
     const quantity = Math.min(l.quantity, MAX_LINE_QUANTITY)
     // Friendly early check; the real guarantee is the atomic reservation at checkout
     if (variant.inventoryQuantity != null && variant.inventoryQuantity < quantity) {
-      throw new CartError('OUT_OF_STOCK', `Only ${variant.inventoryQuantity} left of "${variant.title}"`, {
+      // Name the product (a default variant's title is the literal "Default Title", which tells
+      // the buyer nothing); a named variant keeps its label beside the product name.
+      const what = variant.optionsKey ? `${row.productTitle} (${variant.title})` : row.productTitle
+      throw new CartError('OUT_OF_STOCK', `Only ${variant.inventoryQuantity} left of "${what}"`, {
         variantId: variant.id,
         available: variant.inventoryQuantity,
       })
