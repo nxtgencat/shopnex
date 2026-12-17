@@ -236,6 +236,13 @@ export function createLiquid(themeId: string, dir: string, files: Record<string,
       .replace(/^-|-$/g, ''),
   )
 
+  /**
+   * Percent-encode for a data URI (`data:image/svg+xml;utf8,{{ svg | uri_encode }}`): spaces become %20.
+   * The built-in `url_encode` writes spaces as `+`, which browsers treat literally inside a data URI —
+   * an SVG encoded that way fails to load as an image/favicon at all.
+   */
+  liquid.registerFilter('uri_encode', (value: unknown) => encodeURIComponent(text(value)))
+
   liquid.registerTag('sections', SectionsTag)
   liquid.registerTag('section', SectionTag)
   liquid.registerTag('schema', SchemaTag)

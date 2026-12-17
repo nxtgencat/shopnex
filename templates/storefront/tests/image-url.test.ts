@@ -27,3 +27,13 @@ describe('image_url', () => {
     assert.equal(await render('{{ src | image_url: width: 600 }}', s3), s3)
   })
 })
+
+describe('uri_encode', () => {
+  test('percent-encodes for data URIs: spaces as %20, quotes and # encoded, never +', async () => {
+    const svg = '<svg viewBox="0 0 64 64"><rect fill="#0d3c21"/></svg>'
+    const out = await render('{{ src | uri_encode }}', svg)
+    assert.equal(out, encodeURIComponent(svg))
+    assert.ok(!out.includes('+'), 'a + in a data URI is a literal plus, which breaks SVG favicons')
+    assert.ok(out.includes('%20') && out.includes('%23'), out)
+  })
+})

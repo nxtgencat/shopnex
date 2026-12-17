@@ -9,7 +9,7 @@
       "info": "Image URL shown in the header and footer. Without one, the brand word below is shown. Paste SVG code in the next field to override it.",
       "group": "Brand",
       "type": "image",
-      "default": "/shopnex/assets/srishti/brand-wordmark.svg"
+      "default": ""
     },
     {
       "id": "logo_width",
@@ -36,7 +36,7 @@
       "group": "Brand",
       "type": "image",
       "info": "The small icon in the browser tab, as an image URL. Wins over the SVG code below when both are set.",
-      "default": "/shopnex/assets/srishti/favicon.svg"
+      "default": ""
     },
     {
       "id": "favicon_svg",
