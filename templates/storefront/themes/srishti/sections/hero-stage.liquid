@@ -25,7 +25,7 @@
     {%- elsif block.settings.bg_from != blank -%}
       {%- assign slide_bg = block.settings.bg_from -%}
     {%- endif -%}
-    {%- if picked != blank -%}
+    {%- if picked -%}
       {%- comment -%} The slide's own image (above) wins over the product photo; the product photo
         only fills in when no custom image is set (and then never with the cut-out disc). {%- endcomment -%}
       {%- if slide_image == blank and picked.featured_image -%}
