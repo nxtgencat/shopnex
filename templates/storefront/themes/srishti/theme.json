@@ -253,9 +253,15 @@
           "settings": [
             {
               "id": "product",
-              "label": "Product handle",
-              "info": "Handle (slug) of a product to fill this slide's blank fields (name, description, link, photo). Leave empty for a fully manual slide; the slide's own fields always win.",
-              "type": "text"
+              "label": "Product",
+              "info": "Pick a product to fill this slide's fields below. Edit them afterwards, or pick another product to refill",
+              "type": "product",
+              "fills": {
+                "word": "titleWord",
+                "text": "description",
+                "piece_url": "url",
+                "image": "image"
+              }
             },
             {
               "id": "image",

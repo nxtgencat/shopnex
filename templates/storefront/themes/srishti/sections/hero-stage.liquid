@@ -12,7 +12,7 @@
   {%- assign shown = 0 -%}
   {%- assign dots_html = '' -%}
   {%- for block in section.blocks %}
-    {%- assign picked = all_products[block.settings.product] -%}
+    {%- assign picked = block.settings.product -%}
     {%- assign slide_image = block.settings.image -%}
     {%- assign slide_word = block.settings.word -%}
     {%- assign slide_text = block.settings.text -%}
@@ -25,7 +25,7 @@
     {%- elsif block.settings.bg_from != blank -%}
       {%- assign slide_bg = block.settings.bg_from -%}
     {%- endif -%}
-    {%- if picked -%}
+    {%- if picked != blank -%}
       {%- comment -%} The slide's own image (above) wins over the product photo; the product photo
         only fills in when no custom image is set (and then never with the cut-out disc). {%- endcomment -%}
       {%- if slide_image == blank and picked.featured_image -%}
