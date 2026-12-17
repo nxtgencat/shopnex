@@ -15,8 +15,8 @@ import { productFillValues, type ProductFillInput } from './theme-product-fills'
 
 // Select items can't be empty strings
 const NONE = '__none'
-// ThemeSettingValue's limit for strings
-const MAX_CODE_LENGTH = 10_000
+// ThemeSettingValue's limit for strings (a pasted inline SVG logo can be tens of thousands of chars)
+const MAX_CODE_LENGTH = 100_000
 
 export function SettingFields({
   fields,
